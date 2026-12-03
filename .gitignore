@@ -1,0 +1,8 @@
+packages/
+obj/
+bin/
+publish/
+tmp/
+driver/**/*.zip
+*.user
+.vs/

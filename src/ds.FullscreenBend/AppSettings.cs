@@ -1,0 +1,77 @@
+// Program settings: language, Explorer restart option, close button behaviour, frame style, recently used .fb files,
+// the current bend setup and the main window size. Stored as JSON in %LOCALAPPDATA%\ds.FullscreenBend\settings.json.
+// Depends on: BendConfig, Texts (AppLanguage), Log.
+
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace ds.FullscreenBend;
+
+internal sealed class AppSettings
+{
+    private static readonly string FilePath = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ds.FullscreenBend", "settings.json");
+
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        WriteIndented = true,
+        Converters = { new JsonStringEnumConverter() }
+    };
+
+    public AppLanguage Language { get; set; } = AppLanguage.System;
+
+    public bool RestartExplorer { get; set; } = true;
+
+    public bool CloseMinimizesToTray { get; set; } = true;
+
+    public FrameStyle Frame { get; set; } = FrameStyle.Thin;
+
+    public List<string> RecentConfigs { get; set; } = [];
+
+    public BendConfig Bend { get; set; } = new();
+
+    public double WindowWidth { get; set; }
+
+    public double WindowHeight { get; set; }
+
+    public void AddRecentConfig(string path)
+    {
+        RecentConfigs.RemoveAll(entry => string.Equals(entry, path, StringComparison.OrdinalIgnoreCase));
+        RecentConfigs.Insert(0, path);
+
+        if (RecentConfigs.Count > MaxRecentConfigs)
+            RecentConfigs.RemoveRange(MaxRecentConfigs, RecentConfigs.Count - MaxRecentConfigs);
+    }
+
+    public List<string> GetExistingRecentConfigs()
+    {
+        return RecentConfigs.Where(File.Exists).ToList();
+    }
+
+    private const int MaxRecentConfigs = 10;
+
+    public static AppSettings Load()
+    {
+        try
+        {
+            if (File.Exists(FilePath))
+            {
+                var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath), JsonOptions) ?? new AppSettings();
+                settings.Bend = (settings.Bend ?? new BendConfig()).Normalize();
+                return settings;
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Warning($"Settings could not be read, using defaults: {ex.Message}");
+        }
+
+        return new AppSettings();
+    }
+
+    public void Save()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        File.WriteAllText(FilePath, JsonSerializer.Serialize(this, JsonOptions));
+    }
+}

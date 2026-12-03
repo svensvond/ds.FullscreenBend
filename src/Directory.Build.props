@@ -1,0 +1,8 @@
+﻿<Project>
+  <PropertyGroup>
+    <Version>0.3.3.0</Version>
+    <InformationalVersion>0.3.3.0-alpha</InformationalVersion>
+    <Company>determ sense</Company>
+    <Product>ds.FullscreenBend</Product>
+  </PropertyGroup>
+</Project>

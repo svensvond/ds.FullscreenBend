@@ -1,0 +1,881 @@
+// Main window logic: changes in both tabs (setup, language, close button, frame, Explorer option) take effect only with
+// "Apply" (which also fetches the app) and can be reset; start/stop, close button (to the notification area or exit), exit,
+// driver actions, .fb configurations (recently used list), window title (picker on click, warning when no window
+// matches, checked every 2 s), log tab (coloured parts, level chips, search, clear), status pill with running border,
+// window size remembered, hotkeys
+// (Ctrl+Alt+F11 show, Ctrl+Alt+F12 exit), command line options from start and later starts.
+// Depends on: AppSettings, BendConfig, BendController, CommandOptions, TrayIcon, WindowPickerDialog, InfoWindows, Texts,
+// Native, Log, Theme.xaml.
+
+using System.Reflection;
+using System.Text.RegularExpressions;
+using System.Windows.Interop;
+using System.Windows.Threading;
+using Wpf = System.Windows;
+using WpfControls = System.Windows.Controls;
+using WpfMedia = System.Windows.Media;
+
+namespace ds.FullscreenBend;
+
+internal partial class MainWindow : Wpf.Window
+{
+    private const int ShowHotkeyId = 911;
+    private const int ExitHotkeyId = 912;
+
+    private readonly AppSettings _settings;
+    private readonly BendController _controller;
+    private readonly CommandOptions _startOptions;
+    private readonly TrayIcon _tray;
+    private const int LogLines = 1000;
+
+    private static readonly Regex LogValue = new(@"„[^“]*“|""[^""]*""|\d+(?:[.,]\d+)?(?: ?%| × \d+)?", RegexOptions.Compiled);
+
+    private readonly List<LogEntry> _logEntries = [];
+    private readonly DispatcherTimer _windowCheck = new() { Interval = TimeSpan.FromSeconds(2) };
+    private HwndSource? _source;
+    private bool _showingConfig;
+    private bool _exiting;
+
+    public MainWindow(AppSettings settings, BendController controller, CommandOptions startOptions)
+    {
+        _settings = settings;
+        _controller = controller;
+        _startOptions = startOptions;
+
+        InitializeComponent();
+
+        VersionText.Text = GetVersionText();
+        PercentSlider.Minimum = BendConfig.MinPercent;
+        PercentSlider.Maximum = BendConfig.MaxPercent;
+
+        ShowConfig(settings.Bend);
+        ShowProgramSettings();
+
+        _controller.RestartExplorer = settings.RestartExplorer;
+        _controller.Frame = settings.Frame;
+
+        _tray = new TrayIcon(BuildTrayMenu, ShowFromTray);
+
+        ApplyTexts();
+        WireEvents();
+
+        ShowLog();
+        Log.Written += entry => RunOnUi(() => AppendLog(entry));
+
+        RestoreSize();
+        _windowCheck.Tick += (_, _) => UpdateWindowWarning();
+        _windowCheck.Start();
+
+        _controller.StatusChanged += status => RunOnUi(() => StatusText.Text = status);
+        _controller.PercentChanged += percent => RunOnUi(() => OnPercentDragged(percent));
+        _controller.DriverStateChanged += () => RunOnUi(UpdateDriverState);
+        _controller.ActiveChanged += () => RunOnUi(UpdateActiveState);
+    }
+
+
+    // --- Setup
+
+    private void WireEvents()
+    {
+        LeftOption.Checked += (_, _) => OnEdited();
+        RightOption.Checked += (_, _) => OnEdited();
+        PercentSlider.ValueChanged += (_, _) => OnEdited();
+        FullHeightSwitch.Click += (_, _) => OnEdited();
+        WindowTitleBox.TextChanged += (_, _) =>
+        {
+            OnEdited();
+            UpdateWindowWarning();
+        };
+        WindowTitleBox.PreviewMouseLeftButtonUp += (_, _) => ChooseWindow();
+        Diagram.SizeChanged += (_, _) => UpdateSizeText();
+
+        ClearTitleButton.Click += (_, _) => WindowTitleBox.Clear();
+        StartStopButton.Click += async (_, _) => await StartStopAsync();
+        MinimizeButton.Click += (_, _) => WindowState = Wpf.WindowState.Minimized;
+        CloseButton.Click += (_, _) => CloseOrHide();
+        QuitButton.Click += (_, _) => Exit();
+        ApplyButton.Click += async (_, _) => await ApplyChangesAsync();
+        ResetButton.Click += (_, _) => ResetChanges();
+        NameText.MouseLeftButtonUp += (_, _) => InfoWindows.ShowInfo(this, VersionText.Text);
+        VersionPill.MouseLeftButtonUp += (_, _) => InfoWindows.ShowChangelog(this);
+
+        LanguageSystem.Checked += (_, _) => OnEdited();
+        LanguageGerman.Checked += (_, _) => OnEdited();
+        LanguageEnglish.Checked += (_, _) => OnEdited();
+        CloseSwitch.Click += (_, _) => OnEdited();
+        ExplorerSwitch.Click += (_, _) => OnEdited();
+        FrameThin.Checked += (_, _) => OnEdited();
+        FrameGlow.Checked += (_, _) => OnEdited();
+        FrameOff.Checked += (_, _) => OnEdited();
+
+        RestartDriverButton.Click += async (_, _) => await _controller.RestartDriverAsync();
+        UninstallButton.Click += async (_, _) => await UninstallAsync();
+        InstallButton.Click += async (_, _) => await _controller.InstallDriverAsync();
+
+        LoadButton.Click += async (_, _) => await LoadConfigAsync();
+        SaveButton.Click += (_, _) => SaveConfig();
+
+        Tabs.SelectionChanged += (_, e) =>
+        {
+            if (e.Source == Tabs && LogTab.IsSelected)
+                Dispatcher.BeginInvoke(ScrollLogToEnd, DispatcherPriority.Loaded);
+        };
+        foreach (var chip in new[] { LogVerbose, LogInfo, LogWarning, LogError })
+            chip.Click += (_, _) => ShowLog();
+
+        LogSearch.TextChanged += (_, _) =>
+        {
+            LogSearchHint.Visibility = LogSearch.Text.Length == 0 ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
+            ShowLog();
+        };
+        ClearLogButton.Click += (_, _) => ClearLog();
+        CopyLogButton.Click += (_, _) => CopyLog();
+        OpenLogFolderButton.Click += (_, _) => OpenLogFolder();
+    }
+
+    private static string GetVersionText()
+    {
+        var informational = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "";
+        informational = informational.Split('+')[0];
+
+        var version = Assembly.GetExecutingAssembly().GetName().Version;
+        var suffix = informational.Contains('-') ? informational[informational.IndexOf('-')..] : "";
+
+        return version == null ? informational : $"{version.Major}.{version.Minor}.{version.Build}{suffix}";
+    }
+
+    private void ApplyTexts()
+    {
+        var german = Texts.IsGerman;
+
+        UseTab.Header = Texts.Get("TabUse");
+        SettingsTab.Header = Texts.Get("TabSettings");
+        LogTab.Header = Texts.Get("TabLog");
+        QuitButton.ToolTip = Texts.Get("QuitTip");
+        ApplyButton.Content = Texts.Get("Apply");
+        ApplyButton.ToolTip = Texts.Get("ApplyTip");
+        ResetButton.Content = Texts.Get("Reset");
+        ResetButton.ToolTip = Texts.Get("ResetTip");
+        NameText.ToolTip = Texts.Get("InfoTip");
+        VersionPill.ToolTip = Texts.Get("ChangelogTip");
+        CopyLogButton.Content = Texts.Get("CopyLog");
+        OpenLogFolderButton.Content = Texts.Get("OpenLogFolder");
+        ClearLogButton.Content = Texts.Get("ClearLog");
+        ClearLogButton.ToolTip = Texts.Get("ClearLogTip");
+        LogSearchHint.Text = Texts.Get("SearchLog");
+        MinimizeButton.ToolTip = Texts.Get("Minimize");
+        CloseButton.ToolTip = Texts.Get("Close");
+
+        MonitorTitle.Text = Texts.Get("VirtualMonitor");
+        LegendArea.Text = Texts.Get("LegendArea");
+        LegendVirtual.Text = Texts.Get("LegendVirtual");
+        LegendTaskbar.Text = Texts.Get("LegendTaskbar");
+        SideLabel.Text = Texts.Get("Side");
+        LeftOption.Content = Texts.Get("Left");
+        RightOption.Content = Texts.Get("Right");
+        ShareLabel.Text = Texts.Get("Share");
+        FullHeightLabel.Text = Texts.Get("TaskbarOverlap");
+        AppTitle.Text = Texts.Get("App");
+        WindowLabel.Text = Texts.Get("Window");
+        WindowLabel.ToolTip = Texts.Get("WindowTip");
+        WindowTitleBox.ToolTip = Texts.Get("WindowTip");
+        ClearTitleButton.ToolTip = Texts.Get("ClearTitle");
+
+        GeneralTitle.Text = Texts.Get("General");
+        LanguageLabel.Text = Texts.Get("Language");
+        LanguageSystem.Content = Texts.Get("LanguageSystem");
+        CloseLabel.Text = Texts.Get("CloseMinimizes");
+        CloseLabel.ToolTip = Texts.Get("CloseMinimizesTip");
+        CloseSwitch.ToolTip = Texts.Get("CloseMinimizesTip");
+        FrameLabel.Text = Texts.Get("Frame");
+        FrameLabel.ToolTip = Texts.Get("FrameTip");
+        FrameThin.Content = Texts.Get("FrameThin");
+        FrameGlow.Content = Texts.Get("FrameGlow");
+        FrameOff.Content = Texts.Get("FrameOff");
+        ExplorerLabel.Text = Texts.Get("RestartExplorer");
+        ExplorerLabel.ToolTip = Texts.Get("RestartExplorerTip");
+        ExplorerSwitch.ToolTip = Texts.Get("RestartExplorerTip");
+
+        DriverTitle.Text = Texts.Get("Driver");
+        DriverStatusLabel.Text = Texts.Get("Status");
+        RestartDriverButton.ToolTip = Texts.Get("RestartDriver");
+        UninstallButton.ToolTip = Texts.Get("Uninstall");
+        InstallButton.Content = Texts.Get("Install");
+
+        ConfigTitle.Text = Texts.Get("Config");
+        LoadButton.Content = Texts.Get("Load");
+        SaveButton.Content = Texts.Get("Save");
+        SaveButton.ToolTip = Texts.Get("ConfigTip");
+
+        HotkeysTitle.Text = Texts.Get("Hotkeys");
+        ShowKeys.Text = german ? "Strg+Alt+F11" : "Ctrl+Alt+F11";
+        QuitKeys.Text = german ? "Strg+Alt+F12" : "Ctrl+Alt+F12";
+        HotkeyShowText.Text = Texts.Get("HotkeyShow");
+        HotkeyQuitText.Text = Texts.Get("HotkeyQuit");
+
+        UpdateFullHeightTip();
+        UpdateSizeText();
+        UpdateDriverState();
+        UpdateActiveState();
+        UpdateConfigList();
+        UpdateEditState();
+        UpdateWindowWarning();
+        _tray.SetText("ds.FullscreenBend");
+    }
+
+
+    // --- Config <-> controls
+
+    private void ShowConfig(BendConfig config)
+    {
+        _showingConfig = true;
+
+        LeftOption.IsChecked = config.MirrorOnLeft;
+        RightOption.IsChecked = !config.MirrorOnLeft;
+        PercentSlider.Value = config.Percent;
+        FullHeightSwitch.IsChecked = config.TaskbarOverlap;
+        WindowTitleBox.Text = config.WindowTitle;
+
+        _showingConfig = false;
+
+        UpdateSizeText();
+        UpdateFullHeightTip();
+    }
+
+    private void ShowProgramSettings()
+    {
+        _showingConfig = true;
+
+        LanguageSystem.IsChecked = _settings.Language == AppLanguage.System;
+        LanguageGerman.IsChecked = _settings.Language == AppLanguage.German;
+        LanguageEnglish.IsChecked = _settings.Language == AppLanguage.English;
+        CloseSwitch.IsChecked = _settings.CloseMinimizesToTray;
+        ExplorerSwitch.IsChecked = _settings.RestartExplorer;
+        FrameThin.IsChecked = _settings.Frame == FrameStyle.Thin;
+        FrameGlow.IsChecked = _settings.Frame == FrameStyle.Glow;
+        FrameOff.IsChecked = _settings.Frame == FrameStyle.Off;
+
+        _showingConfig = false;
+    }
+
+    private BendConfig ReadConfig()
+    {
+        return new BendConfig
+        {
+            MirrorOnLeft = LeftOption.IsChecked == true,
+            Percent = (int)Math.Round(PercentSlider.Value),
+            TaskbarOverlap = FullHeightSwitch.IsChecked == true,
+            WindowTitle = WindowTitleBox.Text.Trim()
+        }.Normalize();
+    }
+
+    private AppLanguage ReadLanguage()
+    {
+        return LanguageGerman.IsChecked == true ? AppLanguage.German : LanguageEnglish.IsChecked == true ? AppLanguage.English : AppLanguage.System;
+    }
+
+    private FrameStyle ReadFrame()
+    {
+        return FrameGlow.IsChecked == true ? FrameStyle.Glow : FrameOff.IsChecked == true ? FrameStyle.Off : FrameStyle.Thin;
+    }
+
+    private bool HasChanges()
+    {
+        var config = ReadConfig();
+        var saved = _settings.Bend;
+
+        return config.MirrorOnLeft != saved.MirrorOnLeft || config.Percent != saved.Percent || config.TaskbarOverlap != saved.TaskbarOverlap
+            || config.WindowTitle != saved.WindowTitle || ReadLanguage() != _settings.Language || ReadFrame() != _settings.Frame
+            || (CloseSwitch.IsChecked == true) != _settings.CloseMinimizesToTray || (ExplorerSwitch.IsChecked == true) != _settings.RestartExplorer;
+    }
+
+    private void OnEdited()
+    {
+        if (_showingConfig)
+            return;
+
+        UpdateSizeText();
+        UpdateFullHeightTip();
+        UpdateEditState();
+    }
+
+    private void UpdateEditState()
+    {
+        var changed = HasChanges();
+
+        ResetButton.IsEnabled = changed;
+        ApplyButton.IsEnabled = !_controller.IsBusy && (changed || (_controller.IsActive && WindowTitleBox.Text.Trim().Length > 0));
+    }
+
+    private void CommitSettings()
+    {
+        var languageChanged = ReadLanguage() != _settings.Language;
+
+        _settings.Bend = ReadConfig();
+        _settings.Language = ReadLanguage();
+        _settings.CloseMinimizesToTray = CloseSwitch.IsChecked == true;
+        _settings.RestartExplorer = ExplorerSwitch.IsChecked == true;
+        _settings.Frame = ReadFrame();
+        _settings.Save();
+
+        _controller.RestartExplorer = _settings.RestartExplorer;
+        _controller.Frame = _settings.Frame;
+
+        if (languageChanged)
+        {
+            Texts.Language = _settings.Language;
+            ApplyTexts();
+        }
+    }
+
+    private async Task ApplyChangesAsync()
+    {
+        var config = ReadConfig();
+        CommitSettings();
+        UpdateEditState();
+
+        if (!_controller.IsActive)
+        {
+            StatusText.Text = Texts.Get("StatusSaved");
+            return;
+        }
+
+        var running = _controller.Config;
+
+        if (config.MirrorOnLeft != running.MirrorOnLeft || config.Percent != running.Percent || config.TaskbarOverlap != running.TaskbarOverlap)
+        {
+            await _controller.ApplyAsync(config, true);
+            return;
+        }
+
+        _controller.SetWindowTitle(config.WindowTitle);
+
+        if (config.WindowTitle.Length > 0)
+            await _controller.MoveWindowAsync(config.WindowTitle, 10);
+    }
+
+    private void ResetChanges()
+    {
+        ShowConfig(_settings.Bend);
+        ShowProgramSettings();
+        UpdateEditState();
+    }
+
+    private void UpdateSizeText()
+    {
+        var config = ReadConfig();
+        var size = _controller.GetVirtualSize(config);
+
+        SizeText.Text = $"{config.Percent} %  →  {size.Width} × {size.Height}";
+        DrawDiagram(config, size);
+    }
+
+    private void UpdateFullHeightTip()
+    {
+        var tip = Texts.Get(FullHeightSwitch.IsChecked == true ? "FullHeightOnTip" : "FullHeightOffTip");
+        FullHeightLabel.ToolTip = tip;
+        FullHeightSwitch.ToolTip = tip;
+    }
+
+    private void OnPercentDragged(int percent)
+    {
+        _showingConfig = true;
+        PercentSlider.Value = percent;
+        _showingConfig = false;
+
+        _settings.Bend.Percent = percent;
+        _settings.Save();
+
+        UpdateSizeText();
+        UpdateEditState();
+    }
+
+
+    // --- State display
+
+    private void UpdateActiveState()
+    {
+        var active = _controller.IsActive;
+
+        StartStopText.Text = Texts.Get(active ? "Stop" : "Start");
+        StopSymbol.Visibility = active ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
+        StartSymbol.Visibility = active ? Wpf.Visibility.Collapsed : Wpf.Visibility.Visible;
+
+        string pill;
+        string dotKey;
+
+        if (!active)
+        {
+            pill = Texts.Get("PillStopped");
+            dotKey = "Muted";
+        }
+        else
+        {
+            var config = _controller.Config;
+            var size = _controller.GetVirtualSize(config);
+            pill = Texts.Get("PillActive", config.Percent, Texts.Get(config.MirrorOnLeft ? "Left" : "Right"), size.Width, size.Height);
+            dotKey = "Accent2";
+        }
+
+        StatusPillText.Text = pill;
+        StatusDot.Fill = (WpfMedia.Brush)FindResource(dotKey);
+        StatusDot.Effect = active ? new WpfMedia.Effects.DropShadowEffect { Color = ((WpfMedia.SolidColorBrush)StatusDot.Fill).Color, BlurRadius = 8, ShadowDepth = 0 } : null;
+        _tray.SetText($"ds.FullscreenBend · {pill}");
+
+        SetStatusRunner(active);
+        UpdateEditState();
+    }
+
+    private void SetStatusRunner(bool running)
+    {
+        if (!running)
+        {
+            StatusRunner.BeginAnimation(Wpf.Shapes.Shape.StrokeDashOffsetProperty, null);
+            StatusRunner.Visibility = Wpf.Visibility.Collapsed;
+            return;
+        }
+
+        StatusRunner.Visibility = Wpf.Visibility.Visible;
+        StatusRunner.UpdateLayout();
+
+        var perimeter = 2 * (StatusRunner.ActualWidth + StatusRunner.ActualHeight) / StatusRunner.StrokeThickness;
+
+        if (perimeter <= 0)
+            return;
+
+        var dash = perimeter * 0.18;
+        StatusRunner.StrokeDashArray = new WpfMedia.DoubleCollection { dash, perimeter - dash };
+
+        var spin = new WpfMedia.Animation.DoubleAnimation(0, -perimeter, TimeSpan.FromSeconds(3)) { RepeatBehavior = WpfMedia.Animation.RepeatBehavior.Forever };
+        StatusRunner.BeginAnimation(Wpf.Shapes.Shape.StrokeDashOffsetProperty, spin);
+    }
+
+    private void UpdateDriverState()
+    {
+        var state = _controller.GetDriverState();
+
+        DriverState.Text = Texts.Get(state switch
+        {
+            ds.FullscreenBend.DriverState.Installed => "DriverInstalled",
+            ds.FullscreenBend.DriverState.Missing => "DriverMissing",
+            _ => "DriverError"
+        });
+
+        DriverState.Foreground = (WpfMedia.Brush)FindResource(state switch
+        {
+            ds.FullscreenBend.DriverState.Installed => "Accent2",
+            ds.FullscreenBend.DriverState.Missing => "Muted",
+            _ => "Red"
+        });
+
+        var missing = state == ds.FullscreenBend.DriverState.Missing;
+        RestartDriverButton.Visibility = missing ? Wpf.Visibility.Collapsed : Wpf.Visibility.Visible;
+        UninstallButton.Visibility = missing ? Wpf.Visibility.Collapsed : Wpf.Visibility.Visible;
+        InstallButton.Visibility = missing ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
+    }
+
+    private void UpdateConfigList()
+    {
+        ConfigList.Items.Clear();
+
+        foreach (var path in _settings.GetExistingRecentConfigs())
+        {
+            var button = new WpfControls.Button
+            {
+                Content = new WpfControls.StackPanel
+                {
+                    Orientation = WpfControls.Orientation.Horizontal,
+                    Children =
+                    {
+                        new Wpf.Shapes.Rectangle { Width = 14, Height = 11, RadiusX = 2, RadiusY = 2, Fill = (WpfMedia.Brush)FindResource("Accent"), Margin = new Wpf.Thickness(0, 0, 8, 0), VerticalAlignment = Wpf.VerticalAlignment.Center },
+                        new WpfControls.TextBlock { Text = Path.GetFileNameWithoutExtension(path), TextTrimming = Wpf.TextTrimming.CharacterEllipsis, MaxWidth = 180 }
+                    }
+                },
+                ToolTip = path,
+                Style = (Wpf.Style)FindResource("QuietButton"),
+                Margin = new Wpf.Thickness(0, 0, 6, 4),
+                FontSize = 13.5
+            };
+
+            button.Click += (_, _) => HandleCommand(new CommandOptions { ConfigPath = path });
+            ConfigList.Items.Add(button);
+        }
+    }
+
+
+    // --- Actions
+
+    private async Task ApplyAsync(BendConfig config, bool moveWindow)
+    {
+        _settings.Bend = config;
+        _settings.Save();
+        UpdateEditState();
+
+        await _controller.ApplyAsync(config, moveWindow);
+    }
+
+    private async Task StartStopAsync()
+    {
+        if (_controller.IsActive)
+        {
+            _controller.Stop();
+            return;
+        }
+
+        CommitSettings();
+        await ApplyAsync(ReadConfig(), true);
+    }
+
+    public async void HandleCommand(CommandOptions options)
+    {
+        if (options.IsEmpty)
+        {
+            ShowFromTray();
+            return;
+        }
+
+        var config = ReadConfig();
+
+        if (options.ConfigPath != null)
+        {
+            try
+            {
+                config = BendConfig.Load(options.ConfigPath);
+                _settings.AddRecentConfig(options.ConfigPath);
+                StatusText.Text = Texts.Get("StatusConfigLoaded", options.ConfigPath);
+                UpdateConfigList();
+            }
+            catch (Exception ex)
+            {
+                StatusText.Text = Texts.Get("StatusConfigError", ex.Message);
+                return;
+            }
+        }
+
+        if (options.WindowTitle != null)
+            config.WindowTitle = options.WindowTitle;
+
+        if (options.Percent != null)
+            config.Percent = options.Percent.Value;
+
+        ShowConfig(config);
+        await ApplyAsync(config, true);
+    }
+
+    private void ChooseWindow()
+    {
+        using var dialog = new WindowPickerDialog(WindowTitleBox.Text);
+
+        if (dialog.ShowDialog(new OwnerHandle(new WindowInteropHelper(this).Handle)) == System.Windows.Forms.DialogResult.OK)
+            WindowTitleBox.Text = dialog.SelectedPattern;
+    }
+
+    private void UpdateWindowWarning()
+    {
+        var pattern = WindowTitleBox.Text.Trim();
+        var missing = pattern.Length > 0 && WindowFinder.FindFirst(pattern) == null;
+
+        WindowWarning.Text = missing ? Texts.Get("WindowNotFound", pattern) : "";
+        WindowWarning.Visibility = missing ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
+    }
+
+    private void RestoreSize()
+    {
+        if (_settings.WindowWidth >= MinWidth)
+            Width = _settings.WindowWidth;
+
+        if (_settings.WindowHeight >= MinHeight)
+            Height = _settings.WindowHeight;
+    }
+
+    private void SaveSize()
+    {
+        var bounds = WindowState == Wpf.WindowState.Normal ? new Wpf.Rect(Left, Top, Width, Height) : RestoreBounds;
+
+        if (bounds.Width < MinWidth || bounds.Height < MinHeight)
+            return;
+
+        _settings.WindowWidth = Math.Round(bounds.Width);
+        _settings.WindowHeight = Math.Round(bounds.Height);
+        _settings.Save();
+    }
+
+    private async Task LoadConfigAsync()
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = Texts.Get("ConfigFilter") };
+
+        if (dialog.ShowDialog(this) != true)
+            return;
+
+        await Task.Yield();
+        HandleCommand(new CommandOptions { ConfigPath = dialog.FileName });
+    }
+
+    private void SaveConfig()
+    {
+        var dialog = new Microsoft.Win32.SaveFileDialog { Filter = Texts.Get("ConfigFilter"), DefaultExt = "fb", AddExtension = true };
+
+        if (dialog.ShowDialog(this) != true)
+            return;
+
+        ReadConfig().Save(dialog.FileName);
+        _settings.AddRecentConfig(dialog.FileName);
+        _settings.Save();
+        UpdateConfigList();
+        StatusText.Text = Texts.Get("StatusConfigSaved", dialog.FileName);
+    }
+
+    private async Task UninstallAsync()
+    {
+        if (Wpf.MessageBox.Show(this, Texts.Get("UninstallConfirm"), Title, Wpf.MessageBoxButton.OKCancel, Wpf.MessageBoxImage.Warning) != Wpf.MessageBoxResult.OK)
+            return;
+
+        await _controller.UninstallDriverAsync();
+    }
+
+    public void ReportError(string message)
+    {
+        StatusText.Text = Texts.Get("StatusError", message);
+    }
+
+    private void RunOnUi(Action action)
+    {
+        Dispatcher.BeginInvoke(action);
+    }
+
+
+    // --- Log tab
+
+    private void ShowLog()
+    {
+        if (_logEntries.Count == 0)
+            _logEntries.AddRange(Log.ReadTail(LogLines));
+
+        LogList.Items.Clear();
+
+        foreach (var entry in _logEntries.Where(IsLogVisible))
+            LogList.Items.Add(CreateLogLine(entry));
+
+        ScrollLogToEnd();
+    }
+
+    private void AppendLog(LogEntry entry)
+    {
+        _logEntries.Add(entry);
+
+        if (_logEntries.Count > LogLines * 2)
+        {
+            _logEntries.RemoveRange(0, _logEntries.Count - LogLines);
+            ShowLog();
+            return;
+        }
+
+        if (!IsLogVisible(entry))
+            return;
+
+        LogList.Items.Add(CreateLogLine(entry));
+        ScrollLogToEnd();
+    }
+
+    private bool IsLogVisible(LogEntry entry)
+    {
+        var levelShown = entry.Level switch
+        {
+            LogLevel.Verbose => LogVerbose.IsChecked == true,
+            LogLevel.Warning => LogWarning.IsChecked == true,
+            LogLevel.Error => LogError.IsChecked == true,
+            _ => LogInfo.IsChecked == true
+        };
+
+        var search = LogSearch.Text.Trim();
+
+        return levelShown && (search.Length == 0 || entry.Line.Contains(search, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private WpfControls.TextBlock CreateLogLine(LogEntry entry)
+    {
+        var levelKey = entry.Level switch
+        {
+            LogLevel.Verbose => "Muted",
+            LogLevel.Warning => "Warn",
+            LogLevel.Error => "Red",
+            _ => "Accent2"
+        };
+
+        var (time, message) = Log.Split(entry.Line);
+        var block = new WpfControls.TextBlock { TextWrapping = Wpf.TextWrapping.Wrap, Tag = entry.Line };
+
+        block.Inlines.Add(new Wpf.Documents.Run(time + " ") { Foreground = (WpfMedia.Brush)FindResource("Muted") });
+        block.Inlines.Add(new Wpf.Documents.Run($"[{entry.Level.ToString().ToUpperInvariant()}] ") { Foreground = (WpfMedia.Brush)FindResource(levelKey) });
+
+        var textBrush = (WpfMedia.Brush)FindResource(entry.Level == LogLevel.Verbose ? "Muted" : "Text");
+        var position = 0;
+
+        foreach (Match match in LogValue.Matches(message))
+        {
+            if (match.Index > position)
+                block.Inlines.Add(new Wpf.Documents.Run(message[position..match.Index]) { Foreground = textBrush });
+
+            var isName = match.Value.StartsWith('„') || match.Value.StartsWith('"');
+            block.Inlines.Add(new Wpf.Documents.Run(match.Value) { Foreground = (WpfMedia.Brush)FindResource(isName ? "Value" : "Accent2") });
+            position = match.Index + match.Length;
+        }
+
+        if (position < message.Length)
+            block.Inlines.Add(new Wpf.Documents.Run(message[position..]) { Foreground = textBrush });
+
+        return block;
+    }
+
+    private void ScrollLogToEnd()
+    {
+        if (LogList.Items.Count > 0)
+            LogList.ScrollIntoView(LogList.Items[^1]);
+    }
+
+    private void CopyLog()
+    {
+        var lines = LogList.Items.OfType<WpfControls.TextBlock>().Select(line => (string)line.Tag);
+        Wpf.Clipboard.SetText(string.Join(Environment.NewLine, lines));
+    }
+
+    private void ClearLog()
+    {
+        Log.Clear();
+        _logEntries.Clear();
+        LogList.Items.Clear();
+    }
+
+    private static void OpenLogFolder()
+    {
+        var folder = Path.GetDirectoryName(Log.FilePath)!;
+        Directory.CreateDirectory(folder);
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"\"{folder}\"") { UseShellExecute = true });
+    }
+
+
+    // --- Tray, close and exit
+
+    private List<TrayMenuEntry> BuildTrayMenu()
+    {
+        var entries = new List<TrayMenuEntry>
+        {
+            new(StatusPillText.Text, null, Header: true),
+            new(Texts.Get("Open"), ShowFromTray, Bold: true),
+            new(Texts.Get(_controller.IsActive ? "Stop" : "Start"), async () => await StartStopAsync()),
+            TrayMenuEntry.Separator
+        };
+
+        var configs = _settings.GetExistingRecentConfigs();
+
+        if (configs.Count > 0)
+        {
+            entries.Add(new(Texts.Get("LoadConfigMenu"), null, Header: true));
+
+            foreach (var path in configs)
+                entries.Add(new(Path.GetFileNameWithoutExtension(path), () => HandleCommand(new CommandOptions { ConfigPath = path })));
+
+            entries.Add(TrayMenuEntry.Separator);
+        }
+
+        entries.Add(new(Texts.Get("Quit"), Exit));
+        return entries;
+    }
+
+    private void ShowFromTray()
+    {
+        Show();
+
+        if (WindowState == Wpf.WindowState.Minimized)
+            WindowState = Wpf.WindowState.Normal;
+
+        Activate();
+    }
+
+    private void CloseOrHide()
+    {
+        if (_settings.CloseMinimizesToTray)
+            Hide();
+        else
+            Exit();
+    }
+
+    private void Exit()
+    {
+        if (_exiting)
+            return;
+
+        _exiting = true;
+        _windowCheck.Stop();
+        SaveSize();
+        UnregisterHotkeys();
+        _controller.Dispose();
+        _tray.Dispose();
+
+        Close();
+        Wpf.Application.Current.Shutdown();
+    }
+
+    protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+    {
+        if (!_exiting)
+        {
+            e.Cancel = true;
+            CloseOrHide();
+        }
+
+        base.OnClosing(e);
+    }
+
+
+    // --- Lifecycle and hotkeys
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+
+        _source = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
+        _source?.AddHook(WndProc);
+
+        var handle = new WindowInteropHelper(this).Handle;
+        Native.RegisterHotKey(handle, ShowHotkeyId, Native.MOD_CONTROL | Native.MOD_ALT | Native.MOD_NOREPEAT, Native.VK_F11);
+        Native.RegisterHotKey(handle, ExitHotkeyId, Native.MOD_CONTROL | Native.MOD_ALT | Native.MOD_NOREPEAT, Native.VK_F12);
+    }
+
+    protected override void OnContentRendered(EventArgs e)
+    {
+        base.OnContentRendered(e);
+
+        if (_startOptions.IsEmpty)
+            StatusText.Text = Texts.Get("StatusReady");
+        else
+            HandleCommand(_startOptions);
+    }
+
+    private void UnregisterHotkeys()
+    {
+        var handle = new WindowInteropHelper(this).Handle;
+        Native.UnregisterHotKey(handle, ShowHotkeyId);
+        Native.UnregisterHotKey(handle, ExitHotkeyId);
+    }
+
+    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == Native.WM_HOTKEY)
+        {
+            var id = wParam.ToInt32();
+
+            if (id == ShowHotkeyId)
+                ShowFromTray();
+            else if (id == ExitHotkeyId)
+                Exit();
+        }
+
+        return IntPtr.Zero;
+    }
+
+    private sealed class OwnerHandle(IntPtr handle) : System.Windows.Forms.IWin32Window
+    {
+        public IntPtr Handle { get; } = handle;
+    }
+}

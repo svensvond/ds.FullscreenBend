@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3cc6e0"/><stop offset=".55" stop-color="#1a78c8"/><stop offset="1" stop-color="#0f3f86"/></linearGradient>
+    <linearGradient id="g2gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="g2screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b2236"/><stop offset="1" stop-color="#123a5a"/></linearGradient>
+    <linearGradient id="g2band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bfe9ff"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#000" flood-opacity=".45"/></filter>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#g2)"/>
+  <path d="M1 15A14 14 0 0 1 15 1h34a14 14 0 0 1 14 14v8C44 30 20 30 1 25z" fill="url(#g2gloss)"/>
+  <g filter="url(#shadow)">
+    <rect x="9" y="14" width="46" height="30" rx="4" fill="#e9f6ff"/>
+    <rect x="11.5" y="16.5" width="41" height="25" rx="2" fill="url(#g2screen)"/>
+    <rect x="35" y="16.5" width="17.5" height="25" rx="2" fill="url(#g2band)"/>
+    <path d="M27 44h10l2 7H25z" fill="#d6ecfb"/>
+    <rect x="21" y="50" width="22" height="3.5" rx="1.75" fill="#e9f6ff"/>
+  </g>
+  <path d="M17 35c2-8 9-11 15-10" fill="none" stroke="#7fe3ff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M28.5 21l4 4-4 4" fill="none" stroke="#7fe3ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

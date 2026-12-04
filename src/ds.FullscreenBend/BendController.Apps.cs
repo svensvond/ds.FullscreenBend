@@ -28,6 +28,7 @@ internal sealed partial class BendController
     {
         _watchTimer?.Dispose();
         _watchTimer = null;
+        LeaveWindowMode();
     }
 
     private void ForgetWindows()
@@ -38,6 +39,9 @@ internal sealed partial class BendController
 
     private async Task WatchAsync()
     {
+        if (IsRunning && _layout is { Floating: true } floating)
+            KeepWindowMode(floating);
+
         if (_moving || !IsRunning || !_config.AutoMove || !_config.HasTarget || _layout is not { } layout)
             return;
 

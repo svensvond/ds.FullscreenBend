@@ -2,15 +2,15 @@
 
 ## Current state
 
-0.4.1.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of the 4K monitor or into a movable window.
+0.4.2.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of the 4K monitor or into a movable window.
 
-- 0.4.0 committed locally (not pushed); 0.4.1.0 built (no errors or warnings), not committed, not tested live.
-- After first test: "Herauslösen" fixed for maximized apps, system card now fixed at the bottom above the footer (built, not tested).
-- 0.4.1: picture follows at once while resizing the movable window, lit area edge while dragging, taskbar inside the area stays, automatic moving also for windows opened later, accent edge instead of the dotted rectangle, horizontal rocker I | O, button "Herauslösen".
+- 0.4.1 committed locally (not pushed); 0.4.2.0 built (no errors or warnings), in publish (17:53), not tested live.
+- Movable window: every window in it is kept maximized (built, not yet in publish – program running).
+- 0.4.2: system bar as a floating pill with halo (message for now in its tooltip); movable window without taskbar and minimizing.
 
 Next:
-- Sven tests 0.4.1 (tests q, r, u, v, w, x in Tests.md) and the rest of 0.4.0 (c, e, t); then commit.
-- 24 tests wait for acceptance.
+- Sven tests u, y (and the open ones of 0.4.0/0.4.1).
+- Open: where the last message goes, "Schließen"/"Minimieren" in the window, Explorer restart on resizing, automatic moving.
 
 ## Inbox
 
@@ -29,33 +29,36 @@ Next:
    - Where does the last status message go instead: short notice above the footer that fades out, in the footer between Exit and Reset, or only in the tab "Log"?
    Answer:
 
-## Details (0.4.1)
+4. NEW Movable window: "Schließen" in its title bar (point c)
+   - What should "Schließen" do: stop the area (like the system switch), or only close the window and go back to the strip at the edge?
+   Answer:
+
+5. NEW Movable window: "Minimieren" in its title bar (point c)
+   - The window has no taskbar button of its own. How does it come back: by a click on the system bar in the main window, by the tray menu, or should it get a taskbar button of its own?
+   Answer:
+
+## Details (0.4.3)
 
 ### FIX
 
-d) FIX "Automatisch verschieben" switched on, app stays on the main desktop (Concept 2.1, Plan 0.4.1 d)
+d) FIX "Automatisch verschieben" switched on, app stays on the main desktop (Concept 2.1, Plan 0.4.3 c)
    - What: after switching "Automatisch verschieben" on, the Claude window stayed on the 4K monitor.
    - Assumption: Apply was not pressed, or the window had been taken out with "Herauslösen" before (then it is left outside on purpose).
 
 ### CHANGE
 
-e) CHANGE System bar at the bottom: new look, no message line (Concept 2.1, Plan 0.4.1 f)
-   - Mockup: http://127.0.0.1:8779/system-bar.html
-   - What: the card "Aktiv" above the footer does not please at all any more; the line with the last status message does not belong there. Wanted: a different layout of the bar, a different button and a different effect – the glow of today cannot be seen.
-   - Decided: version 13 "Schwebende Pille": a centred pill floating above the footer with a round on/off button, "Aktiv" and the values in one line; while active a halo of light swells and fades around it.
-
-## Details (0.4.2)
-
-### CHANGE
-
-a) CHANGE Movable window: faster new size after letting go (Concept 2.1, Plan 0.4.1 a)
+a) CHANGE Movable window: faster new size after letting go (Concept 2.1, Plan 0.4.3 b)
    - What: even with the picture following at once, setting the new size after letting go still takes some seconds (driver reload, Explorer restart).
+
+e) CHANGE System bar: place of the last message (Concept 2.1, Plan 0.4.3 d)
+   - What: the message line is gone from the system bar; for now the last message is only in its tooltip and in the tab "Log".
+
+f) CHANGE Exit from the tray menu without a question (Concept 2.1, Plan 0.4.3 e)
+   - Status: ready to build
+   - What: "Beenden" in the tray menu ends the program at once, without the question "Wirklich beenden?". Exit in the main window keeps its question.
+   - Test: tray menu → "Beenden" → program ends at once, the area stops.
 
 ### NEW
 
-b) NEW Movable window: no taskbar on the virtual display, no minimizing (Concept 2.1, Plan 0.4.2)
-   - Status: ready to build
-   - What: as a movable window the area shows only the app: the taskbar of the virtual display is hidden and the app fills the whole display. The app in the area cannot be minimized.
-   - Decided: for now only in the mode "Verschiebbares Fenster" (strip mode maybe later); taskbar back at once on Stop, in the strip mode and when the program ends. Minimizing: the app comes back at once (works also for apps with their own title bar, where the minimize button cannot be removed).
-   - Risk: Windows has no setting for one taskbar per display; hiding it is done by the program and Windows may show it again (e.g. after an Explorer restart) – then it is hidden again.
-   - Test: movable window running, app in it → no taskbar in the window, app fills it; minimize the app → it stays; Stop → taskbar back.
+c) NEW Movable window: "Minimieren" and "Schließen" in the title bar (Concept 2.1, Plan 0.4.3 a)
+   - What: next to "Immer oben" in the title bar of the movable window two more buttons: minimize and close.

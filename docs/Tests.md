@@ -1,9 +1,9 @@
 # Tests
 
-From 0.4.0 "▶" / "■" means a click on the system state (rocker switch) on the tab "Start".
+From 0.4.0 "▶" / "■" means a click on the system bar (pill at the bottom) on the tab "Start".
 
 a) Setup, virtual display, stuck driver (0.2.0, 0.2.1, 0.2.3, 0.2.7, 0.2.8, 0.3.0, 0.3.1, 0.3.9.8)
-   - Where: start `publish\ds.FullscreenBend.exe`, tab "Start", start/stop by a click on the system state (rocker switch).
+   - Where: start `publish\ds.FullscreenBend.exe`, tab "Start", start/stop by a click on the system bar (pill at the bottom).
    - Do: Side "links", ▶; look in the Windows display settings; in Citrix choose "Benutzerdefiniertes Layout" 2 + 3. Then side "rechts" and Apply, look again, in Citrix choose 1 + 3. Change the share several times; Exit.
    - Expected: With "links" the virtual display sits left of monitor 2, with "rechts" right of monitor 1, both aligned at the top; the monitor picture in the tab shows the same position. Citrix accepts the combination. No administrator prompt when changing. If the driver does not come back: a warning "Treiber reagiert nicht" (yellow stripe on top, yellow "!", text: only the driver of the virtual display is restarted) asks at once; "Treiber neu starten" restarts it (administrator prompt), "Später" leaves the hint "Treiber hängt …" in the system state and ↻ in "Einstellungen" → "Treiber". After Exit the display is gone.
    - Checked by me: builds without errors; monitor picture shows the virtual display left of 2. Connecting on the side not live.
@@ -142,10 +142,10 @@ t) Monitor picture by dragging (0.4.0)
    - Checked by me: builds without errors; not looked at, not live.
    Result:
 
-u) System state with rocker switch (0.4.0, 0.4.1)
-   - Where: tab "Start", card below "App".
-   - Do: Click the card (start), watch it during the setup, then click again (stop). Uninstall the driver (or on a machine without it) and click.
-   - Expected: Horizontal rocker switch "I | O" (I lit orange while active, O marked while stopped), the card fixed at the bottom of the tab directly above the footer, free space between "App" and it; big "Aktiv" (orange) / "Wird aufgebaut …" / "Gestoppt", next to it "Bereich läuft" / "Bereich und virtuelle Anzeige getrennt" with the values (share and side or "Fenster", pixel size) – also when stopped; below it the last status message. While running the "I" glows softly on and off. Without driver the card is faded and does not start (tooltip says why).
+u) System bar (0.4.0, 0.4.1, 0.4.2)
+   - Where: tab "Start", bottom above the footer.
+   - Do: Click the pill (start), watch it during the setup, then click again (stop); hover over it. Uninstall the driver (or on a machine without it) and click.
+   - Expected: A pill centred above the footer with a round on/off button, "Aktiv" (orange) / "Wird aufgebaut …" / "Gestoppt" and the values (share and side or "Fenster", pixel size) in one line – also when stopped. While running a halo of light clearly swells and fades around the pill. No message line; the tooltip shows start/stop and the last message. Without driver the pill is faded and does not start.
    - Checked by me: builds without errors; not looked at, not live.
    Result:
 
@@ -168,4 +168,11 @@ x) Keyboard focus mark (0.4.1)
    - Do: Press Tab several times; click buttons with the mouse after pressing Alt.
    - Expected: No dotted rectangle anywhere; the control reached with the keyboard has a thin accent-coloured rounded edge.
    - Checked by me: builds without errors; not live.
+   Result:
+
+y) Movable window without taskbar and minimizing (0.4.2)
+   - Where: area running as "Verschiebbares Fenster", an app in it (maximized).
+   - Do: Look at the window; minimize the app in it (button or Win+↓); restore it with its button or a double click on its title bar. Switch "Verschiebbares Fenster" off and Apply; switch it on again; Stop.
+   - Expected: No taskbar inside the window, the app fills it down to the lower edge. Minimizing: the app comes back at once. Restoring: it is maximized again at once. In the strip mode and after Stop the taskbar of the virtual display is there again.
+   - Checked by me: builds without errors; not live (whether the app really covers the place of the hidden taskbar depends on the app).
    Result:

@@ -150,6 +150,21 @@
 - g) CHANGE Button "Herauslösen" next to "Jetzt verschieben" (Concept 2.1) [built – test]
 
 
+## 0.4.2
+
+- a) CHANGE System bar as a floating pill with halo, no message line (Concept 2.1) [built – test]
+- b) NEW Movable window: no taskbar on the virtual display, no minimizing (Concept 2.1) [built – test]
+
+
+## 0.4.3
+
+- a) NEW Movable window: "Minimieren" and "Schließen" in the title bar (Concept 2.1) [waiting for decision]
+- b) CHANGE Movable window: faster new size after letting go (Concept 2.1) [waiting for decision]
+- c) FIX "Automatisch verschieben" switched on, app stays outside (Concept 2.1) [waiting for decision]
+- d) CHANGE System bar: place of the last message (Concept 2.1) [waiting for decision]
+- e) CHANGE Exit from the tray menu without a question (Concept 2.1) [ready to build]
+
+
 ## Later
 
 - NEW More control via the tray (the tray icon itself came with 0.3.0 c): share, side, autostart, catch new sessions automatically (Concept 2.1) [open]

@@ -93,29 +93,26 @@
                 <!-- Operation -->
                 <TabItem x:Name="UseTab">
                     <DockPanel>
-                        <Border x:Name="SystemCard" Style="{StaticResource Card}" Cursor="Hand" Padding="18,14" Margin="0,4,8,8" DockPanel.Dock="Bottom">
-                            <DockPanel>
-                                <Border x:Name="Rocker" Width="70" Height="34" CornerRadius="7" Background="#40000000" BorderBrush="{StaticResource Edge2}" BorderThickness="1" Padding="3" Margin="0,0,16,0" VerticalAlignment="Center">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition />
-                                            <ColumnDefinition />
-                                        </Grid.ColumnDefinitions>
-                                        <Border x:Name="RockerOn" CornerRadius="5" Margin="0,0,1,0">
-                                            <TextBlock x:Name="RockerOnText" Text="I" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                        </Border>
-                                        <Border x:Name="RockerOff" Grid.Column="1" CornerRadius="5" Margin="1,0,0,0">
-                                            <TextBlock x:Name="RockerOffText" Text="O" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                        </Border>
-                                    </Grid>
-                                </Border>
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock x:Name="SystemStateText" FontSize="21" FontWeight="Bold" />
-                                    <TextBlock x:Name="SystemDetailText" Style="{StaticResource MutedText}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock x:Name="StatusText" Foreground="{StaticResource Soft}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                        <Grid DockPanel.Dock="Bottom" HorizontalAlignment="Center" Margin="0,6,8,12">
+                            <Border x:Name="SystemHalo" CornerRadius="26" Background="{DynamicResource Accent}" Opacity="0" Margin="-4" RenderTransformOrigin="0.5,0.5">
+                                <Border.Effect>
+                                    <BlurEffect Radius="22" />
+                                </Border.Effect>
+                                <Border.RenderTransform>
+                                    <ScaleTransform />
+                                </Border.RenderTransform>
+                            </Border>
+                            <Border x:Name="SystemCard" Cursor="Hand" CornerRadius="26" Background="#FF2B2D31" BorderThickness="1" Padding="8,8,20,8">
+                                <StackPanel Orientation="Horizontal">
+                                    <Border x:Name="PowerRing" Width="36" Height="36" CornerRadius="18" BorderThickness="2" Margin="0,0,12,0">
+                                        <Path x:Name="PowerIcon" Data="{StaticResource IconPower}" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="18" Height="18" Stretch="Uniform" />
+                                    </Border>
+                                    <TextBlock x:Name="SystemStateText" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                    <TextBlock x:Name="SystemDetailText" Style="{StaticResource MutedText}" FontSize="12.5" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="StatusText" Visibility="Collapsed" />
                                 </StackPanel>
-                            </DockPanel>
-                        </Border>
+                            </Border>
+                        </Grid>
                         <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
                             <StackPanel>
                                 <Border Style="{StaticResource Card}">

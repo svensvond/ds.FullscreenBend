@@ -9,7 +9,8 @@
 // picture would stay beside the new area). If a new size fails, the previous one is applied again.
 // Depends on: BendConfig, DisplayLayout, VirtualDisplay, DriverConfig, DriverSetup, MirrorWindow, SplitterWindow,
 // FrameWindow, FloatingFrameWindow, BackdropWindow, BusyOverlay, WindowFinder, VirtualWallpaper, Texts. Runs on the UI thread.
-// Windows of the chosen app (automatic moving, "Herauslösen"): BendController.Apps.cs.
+// Windows of the chosen app (automatic moving, "Herauslösen"): BendController.Apps.cs; taskbar and minimizing in the
+// movable window: BendController.WindowMode.cs.
 
 using System.Drawing;
 

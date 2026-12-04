@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.2.0-alpha
+
+### CHANGE
+
+1. CHANGE System bar as a floating pill: Instead of the card, a pill centred above the footer with a round on/off button, "Aktiv" / "Gestoppt" and the values in one line; while active a clearly visible halo of light swells and fades around it. The line with the last message is gone (for now the message is in the tooltip of the pill).
+
+### NEW
+
+1. NEW Movable window shows only the app: The taskbar of the virtual display is hidden and the app is always maximized and fills the whole window (restoring it maximizes it again); an app there that gets minimized comes back at once. The taskbar is back on Stop, in the strip mode and when the program ends.
+
 ## 0.4.1.0-alpha
 
 ### FIX

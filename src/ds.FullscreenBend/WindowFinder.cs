@@ -150,7 +150,7 @@ internal static class WindowFinder
         return rect.Left == bounds.Left && rect.Top == bounds.Top && rect.Right == bounds.Right && rect.Bottom == bounds.Bottom;
     }
 
-    private static bool IsBorderless(IntPtr handle)
+    public static bool IsBorderless(IntPtr handle)
     {
         var style = Native.GetWindowLongPtr(handle, Native.GWL_STYLE).ToInt64();
 

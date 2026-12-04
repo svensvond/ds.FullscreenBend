@@ -42,7 +42,6 @@ internal sealed class BendController : IDisposable
 
     public bool IsRunning => _mirrorWindow != null && !_busy;
 
-    public Func<bool>? ConfirmInstall { get; set; }
 
     public bool RestartExplorer { get; set; } = true;
 
@@ -97,9 +96,9 @@ internal sealed class BendController : IDisposable
 
     public async Task ApplyAsync(BendConfig config, bool moveWindow)
     {
-        if (!_busy && GetDriverState() == DriverState.Missing && ConfirmInstall != null && !ConfirmInstall())
+        if (!_busy && GetDriverState() == DriverState.Missing)
         {
-            Report("StatusInstallDeclined");
+            Report("StatusDriverMissing");
             return;
         }
 

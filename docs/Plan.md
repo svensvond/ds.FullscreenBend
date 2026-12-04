@@ -64,7 +64,25 @@
 
 ## 0.3.5
 
-- a) CHANGE Flatter driver folder (Developer) [waiting for decision] – moved from 0.3.4 (0.3.4 built without it)
+- a) CHANGE Driver files directly in driver\ without a version folder (Developer) [built – test]
+- b) FIX Tab "Start" empty after program start (Concept 2.1) [built – test]
+- c) CHANGE Start disabled without driver, hint to install it in the settings (Concept 2.1) [built – test]
+- d) CHANGE Dialogs in the program design instead of the Windows standard, also a question before installing (Concept 2.1) [built – test]
+- e) CHANGE Log lines wrap at the window width, more space between lines (Concept 2.1) [built – test]
+- f) FIX Cursor in the log search field at the wrong spot (Concept 2.1) [built – test]
+- g) CHANGE Log search field zooms open on click, chips step aside (Concept 2.1) [built – test]
+- h) CHANGE Main window keeps its position; centred if no longer visible on a monitor (Concept 2.1) [built – test]
+- i) NEW Delete configurations: entry from the list and the .fb file if it exists (Concept 2.1) [built – test]
+- j) CHANGE Settings card "Allgemein" split into "Aussehen" and "Verhalten" (Concept 2.1) [built – test]
+
+## 0.3.6
+
+- a) FIX Log search field does not let go on click outside (Concept 2.1) [ready to build]
+- b) CHANGE Clear log: eraser icon and a question before clearing (Concept 2.1) [ready to build]
+- d) FIX Taskbar covers the area with "Full height" after a click on the taskbar, also once the app has the focus again (Concept 2.1) [ready to build]
+- c) NEW Setting: drag windows into the area automatically, otherwise only with Ctrl; default off (Concept 2.1) [ready to build]
+- e) CHANGE Exit button clearly red on mouse-over (Concept 2.1) [ready to build]
+- f) NEW Question before exit while the area is active (Concept 2.1) [ready to build]
 
 ## Later
 

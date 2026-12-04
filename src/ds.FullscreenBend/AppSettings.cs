@@ -1,5 +1,5 @@
 // Program settings: language, Explorer restart option, close button behaviour, frame style, recently used .fb files,
-// the current bend setup and the main window size. Stored as JSON in %LOCALAPPDATA%\ds.FullscreenBend\settings.json.
+// the current bend setup and the main window size and position. Stored as JSON in %LOCALAPPDATA%\ds.FullscreenBend\settings.json.
 // Depends on: BendConfig, Texts (AppLanguage), Log.
 
 using System.Text.Json;
@@ -37,6 +37,10 @@ internal sealed class AppSettings
     public double WindowWidth { get; set; }
 
     public double WindowHeight { get; set; }
+
+    public double? WindowLeft { get; set; }
+
+    public double? WindowTop { get; set; }
 
     public void AddRecentConfig(string path)
     {

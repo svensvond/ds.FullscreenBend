@@ -67,7 +67,7 @@ internal partial class MainWindow : Wpf.Window
         ShowLog();
         Log.Written += entry => RunOnUi(() => AppendLog(entry));
 
-        RestoreSize();
+        RestorePlacement();
         _windowCheck.Tick += (_, _) => UpdateWindowWarning();
         _windowCheck.Start();
 
@@ -75,7 +75,6 @@ internal partial class MainWindow : Wpf.Window
         _controller.PercentChanged += percent => RunOnUi(() => OnPercentDragged(percent));
         _controller.DriverStateChanged += () => RunOnUi(UpdateDriverState);
         _controller.ActiveChanged += () => RunOnUi(UpdateActiveState);
-        _controller.ConfirmInstall = ConfirmInstall;
     }
 
 
@@ -116,7 +115,7 @@ internal partial class MainWindow : Wpf.Window
 
         RestartDriverButton.Click += async (_, _) => await _controller.RestartDriverAsync();
         UninstallButton.Click += async (_, _) => await UninstallAsync();
-        InstallButton.Click += async (_, _) => await _controller.InstallDriverAsync();
+        InstallButton.Click += async (_, _) => await InstallAsync();
 
         LoadButton.Click += async (_, _) => await LoadConfigAsync();
         SaveButton.Click += (_, _) => SaveConfig();
@@ -130,6 +129,13 @@ internal partial class MainWindow : Wpf.Window
             LogSearchHint.Visibility = LogSearch.Text.Length == 0 ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
             ShowLog();
         };
+        LogSearch.GotKeyboardFocus += (_, _) => AnimateLogSearch(true);
+        LogSearch.LostKeyboardFocus += (_, _) =>
+        {
+            if (LogSearch.Text.Length == 0)
+                AnimateLogSearch(false);
+        };
+        LogToolBar.SizeChanged += (_, _) => AnimateLogSearch(LogSearch.IsKeyboardFocused || LogSearch.Text.Length > 0, false);
         ClearLogButton.Click += (_, _) => ClearLog();
         CopyLogButton.Click += (_, _) => CopyLog();
         OpenLogFolderButton.Click += (_, _) => OpenLogFolder();
@@ -181,7 +187,8 @@ internal partial class MainWindow : Wpf.Window
         WindowTitleBox.ToolTip = Texts.Get("WindowTip");
         ClearTitleButton.ToolTip = Texts.Get("ClearTitle");
 
-        GeneralTitle.Text = Texts.Get("General");
+        AppearanceTitle.Text = Texts.Get("Appearance");
+        BehaviourTitle.Text = Texts.Get("Behaviour");
         AccentLabel.Text = Texts.Get("AccentLabel");
         BaseLabel.Text = Texts.Get("BaseLabel");
         UpdateColourNames();
@@ -405,11 +412,11 @@ internal partial class MainWindow : Wpf.Window
     {
         var active = _controller.IsActive;
 
-        StartStopButton.ToolTip = Texts.Get(active ? "StopTip" : "StartTip");
         StopSymbol.Visibility = active ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
         StartSymbol.Visibility = active ? Wpf.Visibility.Collapsed : Wpf.Visibility.Visible;
 
         ShowStatePill(_controller.IsRunning, active && !_controller.IsRunning);
+        UpdateStartButton();
 
         if (active)
         {
@@ -421,6 +428,16 @@ internal partial class MainWindow : Wpf.Window
             _tray.SetText($"ds.FullscreenBend · {Texts.Get("PillStopped")}");
 
         UpdateEditState();
+    }
+
+    private bool StartBlocked => !_controller.IsActive && _controller.GetDriverState() == ds.FullscreenBend.DriverState.Missing;
+
+    private void UpdateStartButton()
+    {
+        var blocked = StartBlocked;
+
+        StartStopButton.IsEnabled = !blocked;
+        StartStopButton.ToolTip = Texts.Get(blocked ? "StatusDriverMissing" : _controller.IsActive ? "StopTip" : "StartTip");
     }
 
     private void UpdateDriverState()
@@ -448,6 +465,7 @@ internal partial class MainWindow : Wpf.Window
         RestartDriverButton.Visibility = missing ? Wpf.Visibility.Collapsed : Wpf.Visibility.Visible;
         UninstallButton.Visibility = missing ? Wpf.Visibility.Collapsed : Wpf.Visibility.Visible;
         InstallButton.Visibility = missing ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
+        UpdateStartButton();
     }
 
     private void UpdateConfigList()
@@ -469,13 +487,54 @@ internal partial class MainWindow : Wpf.Window
                 },
                 ToolTip = path,
                 Style = (Wpf.Style)FindResource("BaseButton"),
-                Margin = new Wpf.Thickness(0, 0, 6, 6),
+                Margin = new Wpf.Thickness(0, 0, 4, 0),
                 FontSize = 13.5
             };
 
+            var delete = new WpfControls.Button
+            {
+                Content = new Wpf.Shapes.Path { Style = (Wpf.Style)FindResource("SmallGlyph"), Data = (WpfMedia.Geometry)FindResource("IconTrash") },
+                ToolTip = Texts.Get("DeleteConfig"),
+                Style = (Wpf.Style)FindResource("QuietIconButton"),
+                Width = 32,
+                Height = 32
+            };
+
             button.Click += (_, _) => HandleCommand(new CommandOptions { ConfigPath = path });
-            ConfigList.Items.Add(button);
+            delete.Click += (_, _) => DeleteConfig(path);
+
+            var entry = new WpfControls.StackPanel { Orientation = WpfControls.Orientation.Horizontal, Margin = new Wpf.Thickness(0, 0, 10, 6) };
+            entry.Children.Add(button);
+            entry.Children.Add(delete);
+            ConfigList.Items.Add(entry);
         }
+    }
+
+    private void DeleteConfig(string path)
+    {
+        var name = Path.GetFileNameWithoutExtension(path);
+
+        if (!ConfirmWindow.Show(this, Texts.Get("DeleteConfigTitle"), Texts.Get("DeleteConfigConfirm", name, path), Texts.Get("Delete")))
+            return;
+
+        try
+        {
+            if (File.Exists(path))
+                File.Delete(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Error($"Configuration could not be deleted: {path}: {ex.Message}");
+            StatusText.Text = Texts.Get("StatusConfigDeleteFailed", path);
+            return;
+        }
+
+        _settings.RecentConfigs.RemoveAll(entry => string.Equals(entry, path, StringComparison.OrdinalIgnoreCase));
+        _settings.Save();
+        UpdateConfigList();
+
+        Log.Write($"Configuration deleted: {path}");
+        StatusText.Text = Texts.Get("StatusConfigDeleted", name);
     }
 
 
@@ -490,14 +549,12 @@ internal partial class MainWindow : Wpf.Window
         await _controller.ApplyAsync(config, moveWindow);
     }
 
-    private bool ConfirmInstall()
+    private async Task InstallAsync()
     {
-        var text = Texts.Get("InstallConfirm");
-        var answer = IsVisible
-            ? Wpf.MessageBox.Show(this, text, Title, Wpf.MessageBoxButton.YesNo, Wpf.MessageBoxImage.Question)
-            : Wpf.MessageBox.Show(text, Title, Wpf.MessageBoxButton.YesNo, Wpf.MessageBoxImage.Question);
+        if (!ConfirmWindow.Show(this, Texts.Get("InstallTitle"), Texts.Get("InstallConfirm"), Texts.Get("Install")))
+            return;
 
-        return answer == Wpf.MessageBoxResult.Yes;
+        await _controller.InstallDriverAsync();
     }
 
     private async Task StartStopAsync()
@@ -563,16 +620,44 @@ internal partial class MainWindow : Wpf.Window
         WindowWarning.Visibility = missing ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
     }
 
-    private void RestoreSize()
+    private void RestorePlacement()
     {
         if (_settings.WindowWidth >= MinWidth)
             Width = _settings.WindowWidth;
 
         if (_settings.WindowHeight >= MinHeight)
             Height = _settings.WindowHeight;
+
+        if (_settings.WindowLeft is not { } left || _settings.WindowTop is not { } top)
+            return;
+
+        WindowStartupLocation = Wpf.WindowStartupLocation.Manual;
+        Left = left;
+        Top = top;
     }
 
-    private void SaveSize()
+    private void EnsureOnScreen(IntPtr handle)
+    {
+        if (!Native.GetWindowRect(handle, out var rect))
+            return;
+
+        var titleBar = Rectangle.FromLTRB(rect.Left, rect.Top, rect.Right, Math.Min(rect.Bottom, rect.Top + 48));
+        var visible = Screen.AllScreens.Any(screen =>
+        {
+            var overlap = Rectangle.Intersect(screen.WorkingArea, titleBar);
+            return overlap.Width >= 120 && overlap.Height >= 24;
+        });
+
+        if (visible)
+            return;
+
+        var area = Wpf.SystemParameters.WorkArea;
+        Left = area.Left + Math.Max(0, (area.Width - Width) / 2);
+        Top = area.Top + Math.Max(0, (area.Height - Height) / 2);
+        Log.Write("Main window was off screen; centred on the main monitor.");
+    }
+
+    private void SavePlacement()
     {
         var bounds = WindowState == Wpf.WindowState.Normal ? new Wpf.Rect(Left, Top, Width, Height) : RestoreBounds;
 
@@ -581,6 +666,8 @@ internal partial class MainWindow : Wpf.Window
 
         _settings.WindowWidth = Math.Round(bounds.Width);
         _settings.WindowHeight = Math.Round(bounds.Height);
+        _settings.WindowLeft = Math.Round(bounds.Left);
+        _settings.WindowTop = Math.Round(bounds.Top);
         _settings.Save();
     }
 
@@ -611,7 +698,7 @@ internal partial class MainWindow : Wpf.Window
 
     private async Task UninstallAsync()
     {
-        if (Wpf.MessageBox.Show(this, Texts.Get("UninstallConfirm"), Title, Wpf.MessageBoxButton.OKCancel, Wpf.MessageBoxImage.Warning) != Wpf.MessageBoxResult.OK)
+        if (!ConfirmWindow.Show(this, Texts.Get("UninstallTitle"), Texts.Get("UninstallConfirm"), Texts.Get("UninstallShort")))
             return;
 
         await _controller.UninstallDriverAsync();
@@ -680,7 +767,9 @@ internal partial class MainWindow : Wpf.Window
         return levelShown && (search.Length == 0 || entry.Line.Contains(search, StringComparison.OrdinalIgnoreCase));
     }
 
-    private WpfControls.TextBlock CreateLogLine(LogEntry entry)
+    private const double LogLineHeight = 19;
+
+    private WpfControls.Grid CreateLogLine(LogEntry entry)
     {
         var levelKey = entry.Level switch
         {
@@ -691,10 +780,11 @@ internal partial class MainWindow : Wpf.Window
         };
 
         var (time, message) = Log.Split(entry.Line);
-        var block = new WpfControls.TextBlock { TextWrapping = Wpf.TextWrapping.Wrap, Tag = entry.Line };
+        var head = new WpfControls.TextBlock { LineHeight = LogLineHeight };
+        var block = new WpfControls.TextBlock { TextWrapping = Wpf.TextWrapping.Wrap, LineHeight = LogLineHeight };
 
-        block.Inlines.Add(new Wpf.Documents.Run(time + " ") { Foreground = (WpfMedia.Brush)FindResource("Muted") });
-        block.Inlines.Add(new Wpf.Documents.Run($"[{entry.Level.ToString().ToUpperInvariant()}] ") { Foreground = (WpfMedia.Brush)FindResource(levelKey) });
+        head.Inlines.Add(new Wpf.Documents.Run(time + " ") { Foreground = (WpfMedia.Brush)FindResource("Muted") });
+        head.Inlines.Add(new Wpf.Documents.Run($"[{entry.Level.ToString().ToUpperInvariant()}] ".PadRight(10)) { Foreground = (WpfMedia.Brush)FindResource(levelKey) });
 
         var textBrush = (WpfMedia.Brush)FindResource(entry.Level == LogLevel.Verbose ? "Muted" : "Text");
         var position = 0;
@@ -712,7 +802,14 @@ internal partial class MainWindow : Wpf.Window
         if (position < message.Length)
             block.Inlines.Add(new Wpf.Documents.Run(message[position..]) { Foreground = textBrush });
 
-        return block;
+        var line = new WpfControls.Grid { Tag = entry.Line };
+        line.ColumnDefinitions.Add(new WpfControls.ColumnDefinition { Width = Wpf.GridLength.Auto });
+        line.ColumnDefinitions.Add(new WpfControls.ColumnDefinition());
+        WpfControls.Grid.SetColumn(block, 1);
+        line.Children.Add(head);
+        line.Children.Add(block);
+
+        return line;
     }
 
     private void ScrollLogToEnd()
@@ -723,7 +820,7 @@ internal partial class MainWindow : Wpf.Window
 
     private void CopyLog()
     {
-        var lines = LogList.Items.OfType<WpfControls.TextBlock>().Select(line => (string)line.Tag);
+        var lines = LogList.Items.OfType<Wpf.FrameworkElement>().Select(line => (string)line.Tag);
         Wpf.Clipboard.SetText(string.Join(Environment.NewLine, lines));
     }
 
@@ -806,7 +903,7 @@ internal partial class MainWindow : Wpf.Window
 
         _exiting = true;
         _windowCheck.Stop();
-        SaveSize();
+        SavePlacement();
         UnregisterHotkeys();
         _controller.Dispose();
         _tray.Dispose();
@@ -834,6 +931,7 @@ internal partial class MainWindow : Wpf.Window
         base.OnSourceInitialized(e);
 
         WindowBackdrop.Enable(this);
+        EnsureOnScreen(new WindowInteropHelper(this).Handle);
 
         _source = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
         _source?.AddHook(WndProc);
@@ -848,7 +946,7 @@ internal partial class MainWindow : Wpf.Window
         base.OnContentRendered(e);
 
         if (_startOptions.IsEmpty)
-            StatusText.Text = Texts.Get("StatusReady");
+            StatusText.Text = Texts.Get(StartBlocked ? "StatusDriverMissing" : "StatusReady");
         else
             HandleCommand(_startOptions);
     }

@@ -86,6 +86,40 @@ internal partial class MainWindow
     }
 
 
+    // --- Log search field: narrow next to the level chips at rest; while focused or filled the chips step aside and the
+    // field zooms open to the whole free width
+
+    private const double LogSearchNarrow = 200;
+
+    private void AnimateLogSearch(bool open, bool animate = true)
+    {
+        LogChips.Visibility = open ? Wpf.Visibility.Collapsed : Wpf.Visibility.Visible;
+        LogChips.Measure(new Wpf.Size(double.PositiveInfinity, double.PositiveInfinity));
+
+        var chips = open ? 0 : LogChips.DesiredSize.Width;
+        var free = Math.Max(60, LogToolBar.ActualWidth - chips - LogActions.ActualWidth - LogSearchBox.Margin.Left);
+        var target = open ? free : Math.Min(LogSearchNarrow, free);
+
+        if (!animate)
+        {
+            LogSearchBox.BeginAnimation(Wpf.FrameworkElement.WidthProperty, null);
+            LogSearchBox.Width = target;
+            return;
+        }
+
+        var ease = new WpfAnimation.CubicEase { EasingMode = WpfAnimation.EasingMode.EaseOut };
+        var duration = new Wpf.Duration(TimeSpan.FromMilliseconds(260));
+        LogSearchBox.BeginAnimation(Wpf.FrameworkElement.WidthProperty, new WpfAnimation.DoubleAnimation(target, duration) { EasingFunction = ease });
+
+        if (!open || LogSearchBox.RenderTransform is not WpfMedia.ScaleTransform scale)
+            return;
+
+        var pop = new WpfAnimation.DoubleAnimation(0.94, 1, duration) { EasingFunction = ease };
+        scale.BeginAnimation(WpfMedia.ScaleTransform.ScaleXProperty, pop);
+        scale.BeginAnimation(WpfMedia.ScaleTransform.ScaleYProperty, pop);
+    }
+
+
     // --- State pill
 
     private void ShowStatePill(bool active, bool busy)

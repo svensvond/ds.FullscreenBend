@@ -14,10 +14,10 @@ b) Mirror picture, mouse switch with focus (0.1.0, 0.2.0, 0.2.7, 0.2.9, 0.3.1)
    - Checked by me: builds without errors; not live.
    Result:
 
-c) Glass design, footer, Start/Stop, Apply/Reset, window size, state pill (0.2.0–0.3.4)
+c) Glass design, footer, Start/Stop, Apply/Reset, window size and position, state pill, settings cards (0.2.0–0.3.5)
    - Where: main window "ds.FullscreenBend".
-   - Do: Start the program; switch through all three tabs. Side "rechts", share 60 %, in "Einstellungen" frame "Leuchtend" – then Reset (↺); same again and Apply (✓) – also with the area running. Drag the window larger. Exit and restart. ▶, ■, ▶; hover over all footer buttons. ▶ and watch the state pill while the area is set up; ▶ again and press ■ during the setup.
-   - Expected: Translucent, blurred window with rounded corners, no version in the title bar. Tab change: the orange pill slides to the new tab, the content slides in. Footer: Exit (⏻) left, only red on hover; right Reset, Apply, divider, Start/Stop (▶ ↔ ■), each with tooltip. Changes only take effect with Apply; Reset is only active with changes. First tab is called "Start" ("Main" in English). State pill right: "Wird aufgebaut …" during setup, "AKTIV" in green with a running heartbeat line only once the area runs, or "Gestoppt"; ■ during setup switches pill and button to "Gestoppt" / ▶ at once. Size and values stay after restart.
+   - Do: Start the program; switch through all three tabs. Side "rechts", share 60 %, in "Einstellungen" frame "Leuchtend" – then Reset (↺); same again and Apply (✓) – also with the area running. Drag the window larger and move it. Exit and restart (look at the tab "Start" right after the start). Move the window onto a second monitor, exit, disconnect that monitor (or change the layout), start again. ▶, ■, ▶; hover over all footer buttons. ▶ and watch the state pill while the area is set up; ▶ again and press ■ during the setup.
+   - Expected: Translucent, blurred window with rounded corners, no version in the title bar. Tab change: the orange pill slides to the new tab, the content slides in. Footer: Exit (⏻) left, only red on hover; right Reset, Apply, divider, Start/Stop (▶ ↔ ■), each with tooltip. Changes only take effect with Apply; Reset is only active with changes. First tab is called "Start" ("Main" in English) and shows its content right after the start. Size and position stay after restart; if the window would be off screen, it opens centred on the main monitor. Settings show the cards "Aussehen" (colours, language) and "Verhalten" (close minimizes, frame, Explorer). State pill right: "Wird aufgebaut …" during setup, "AKTIV" in green with a running heartbeat line only once the area runs, or "Gestoppt"; ■ during setup switches pill and button to "Gestoppt" / ▶ at once. Size and values stay after restart.
    - Checked by me: builds without errors, starts without error in the log; not looked at (no screenshot), glass effect unchecked.
    Result:
 
@@ -49,17 +49,17 @@ g) Language (0.2.2, 0.3.0, 0.3.1)
    - Checked by me: builds without errors; not live.
    Result:
 
-h) Configurations (.fb) (0.2.2, 0.3.0, 0.3.1)
+h) Configurations (.fb) (0.2.2, 0.3.0, 0.3.1, 0.3.5)
    - Where: tab "Einstellungen" → "Konfiguration (.fb)"; Explorer.
-   - Do: Set values, "Speichern …"; change values, click a file in the list; "Laden …" with another file; exit, double click a file.
-   - Expected: Saved and loaded files show as a list (most recent first, name without extension, path on hover). A click restores side, share, full height and window title and applies them at once. Double click starts the program with the file.
+   - Do: Set values, "Speichern …"; change values, click a file in the list; "Laden …" with another file; exit, double click a file. Bin next to an entry – "Abbrechen", then again and "Löschen".
+   - Expected: Saved and loaded files show as a list (most recent first, name without extension, path on hover). A click restores side, share, full height and window title and applies them at once. Double click starts the program with the file. The bin asks in the program design; "Löschen" removes the entry and deletes the file, "Abbrechen" changes nothing.
    - Checked by me: builds without errors; not live.
    Result:
 
-i) Driver (0.2.2, 0.3.0, 0.3.3, 0.3.4)
+i) Driver (0.2.2, 0.3.0, 0.3.3, 0.3.5)
    - Where: tab "Einstellungen" → "Treiber".
-   - Do: Bin icon, confirm the notice and the administrator prompt; then ▶ with the driver missing – first "Nein", then ▶ again and "Ja"; uninstall again, "Installieren", confirm; press ↻.
-   - Expected: Installed: green badge "● installiert" with ↻ and bin; not installed: grey "○ nicht installiert" with "Installieren" only. ▶ without driver first asks in the program; "Nein" changes nothing (footer "Treiber nicht installiert …"), "Ja" leads to the administrator prompt. ↻ restarts the driver (administrator prompt). After that ▶ sets up the area again.
+   - Do: Bin icon, confirm the notice and the administrator prompt; then look at ▶ and the footer; "Installieren" – first "Abbrechen", then again "Installieren" in the dialog; press ↻. Also restart the program without driver.
+   - Expected: Installed: green badge "● installiert" with ↻ and bin; not installed: grey "○ nicht installiert" with "Installieren" only. Without driver ▶ is greyed out, footer and tooltip: "Treiber nicht installiert – bitte unter „Einstellungen“ → „Treiber“ installieren." Uninstall and install ask in a dialog in the program design (Enter confirms, Esc cancels); only "Installieren"/"Deinstallieren" in the dialog leads to the administrator prompt. ↻ restarts the driver (administrator prompt). After that ▶ sets up the area again.
    - Checked by me: builds without errors; actions not live (need admin).
    Result:
 
@@ -91,11 +91,11 @@ m) Frame around the area (0.3.0, 0.3.1)
    - Checked by me: builds without errors; not live.
    Result:
 
-n) Tab "Log" (0.3.1, 0.3.2, 0.3.3)
+n) Tab "Log" (0.3.1, 0.3.2, 0.3.3, 0.3.5)
    - Where: tab "Log"; folder with log.txt.
-   - Do: ▶, drag the border; switch the chips Details/Info/Warnung/Fehler on and off; type "Explorer" in the search; copy (⧉) and paste into an editor; clear (list with ✕); "Log-Dateien".
-   - Expected: Lines: time grey, [LEVEL] coloured (Verbose grey, Info green, Warning yellow, Error red), text normal, numbers green and quoted names light blue. New lines appear at once. Chips show their counts and filter at once; Details is off at first. Copy takes the shown lines, clear empties view and log.txt, "Log-Dateien" opens the folder.
-   - Checked by me: builds without errors; not looked at.
+   - Do: ▶, drag the border; switch the chips Details/Info/Warnung/Fehler on and off; click into the search and type "Explorer", then delete the text and click elsewhere; make the window narrow; copy (⧉) and paste into an editor; clear (list with ✕); "Log-Dateien".
+   - Expected: Lines: time grey, [LEVEL] coloured (Verbose grey, Info green, Warning yellow, Error red), text normal, numbers green and quoted names light blue. Long lines wrap, the continuation indented under the text, enough space between the lines. New lines appear at once. Clicking into the search: the chips step aside, the field zooms open to the free width, the cursor sits right after the text; empty and without focus it shrinks back. Chips show their counts and filter at once; Details is off at first. Copy takes the shown lines, clear empties view and log.txt, "Log-Dateien" opens the folder.
+   - Checked by me: screenshots of wrapped lines, open search field and cursor position; filters, copy, clear not live.
    Result:
 
 o) Info dialog and changelog (0.3.1, 0.3.3)

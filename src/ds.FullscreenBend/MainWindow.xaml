@@ -104,7 +104,7 @@
                             <Path Style="{StaticResource Glyph}" Data="{StaticResource IconApply}" />
                         </Button>
                         <Rectangle Width="1" Height="22" Fill="{StaticResource Edge2}" Margin="10,0" VerticalAlignment="Center" />
-                        <Button x:Name="StartStopButton" Style="{StaticResource MainIconButton}">
+                        <Button x:Name="StartStopButton" Style="{StaticResource MainIconButton}" ToolTipService.ShowOnDisabled="True">
                             <Grid>
                                 <Path x:Name="StartSymbol" Style="{StaticResource Glyph}" Data="{StaticResource IconPlay}" />
                                 <Path x:Name="StopSymbol" Style="{StaticResource Glyph}" Data="{StaticResource IconStop}" Visibility="Collapsed" />
@@ -115,7 +115,7 @@
                 </DockPanel>
             </Border>
 
-            <TabControl x:Name="Tabs" Margin="16,0,8,4">
+            <TabControl x:Name="Tabs" Margin="16,0,8,4" SelectedIndex="0">
 
                 <!-- Operation -->
                 <TabItem x:Name="UseTab">
@@ -179,7 +179,7 @@
                         <StackPanel>
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
-                                    <TextBlock x:Name="GeneralTitle" Style="{StaticResource CardTitle}" />
+                                    <TextBlock x:Name="AppearanceTitle" Style="{StaticResource CardTitle}" />
                                     <StackPanel Style="{StaticResource Row}">
                                         <TextBlock x:Name="AccentLabel" Style="{StaticResource RowLabel}" />
                                         <StackPanel x:Name="AccentSwatches" Orientation="Horizontal" VerticalAlignment="Center" />
@@ -200,6 +200,12 @@
                                             </StackPanel>
                                         </Border>
                                     </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock x:Name="BehaviourTitle" Style="{StaticResource CardTitle}" />
                                     <StackPanel Style="{StaticResource Row}">
                                         <TextBlock x:Name="CloseLabel" Style="{StaticResource RowLabel}" />
                                         <CheckBox x:Name="CloseSwitch" Style="{StaticResource Switch}" />
@@ -284,14 +290,14 @@
                 <!-- Log -->
                 <TabItem x:Name="LogTab">
                     <DockPanel Margin="0,0,8,0">
-                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                        <DockPanel x:Name="LogToolBar" DockPanel.Dock="Top" Margin="0,0,0,12">
+                            <StackPanel x:Name="LogChips" DockPanel.Dock="Left" Orientation="Horizontal">
                                 <CheckBox x:Name="LogVerbose" Style="{StaticResource Chip}" />
                                 <CheckBox x:Name="LogInfo" Style="{StaticResource Chip}" IsChecked="True" />
                                 <CheckBox x:Name="LogWarning" Style="{StaticResource Chip}" IsChecked="True" />
                                 <CheckBox x:Name="LogError" Style="{StaticResource Chip}" IsChecked="True" />
                             </StackPanel>
-                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <StackPanel x:Name="LogActions" DockPanel.Dock="Right" Orientation="Horizontal">
                                 <Button x:Name="CopyLogButton" Style="{StaticResource GhostIconButton}" Width="34" Height="34" Margin="8,0,0,0">
                                     <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconCopy}" />
                                 </Button>
@@ -305,8 +311,11 @@
                                     </StackPanel>
                                 </Button>
                             </StackPanel>
-                            <Grid Margin="2,0,0,0">
-                                <TextBox x:Name="LogSearch" Padding="34,6,12,6" />
+                            <Grid x:Name="LogSearchBox" Margin="2,0,0,0" HorizontalAlignment="Left" Width="200" RenderTransformOrigin="0,0.5">
+                                <Grid.RenderTransform>
+                                    <ScaleTransform />
+                                </Grid.RenderTransform>
+                                <TextBox x:Name="LogSearch" Padding="17,3,6,3" />
                                 <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconSearch}" Stroke="{StaticResource Muted}" HorizontalAlignment="Left" Margin="12,0,0,0" IsHitTestVisible="False" />
                                 <TextBlock x:Name="LogSearchHint" Style="{StaticResource MutedText}" Margin="35,0,0,0" IsHitTestVisible="False" TextTrimming="CharacterEllipsis" />
                             </Grid>
@@ -316,10 +325,11 @@
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True">
                                 <ListBox.ItemContainerStyle>
                                     <Style TargetType="ListBoxItem">
+                                        <Setter Property="Width" Value="{Binding ViewportWidth, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" />
                                         <Setter Property="Template">
                                             <Setter.Value>
                                                 <ControlTemplate TargetType="ListBoxItem">
-                                                    <ContentPresenter Margin="2,2" />
+                                                    <ContentPresenter Margin="2,4" />
                                                 </ControlTemplate>
                                             </Setter.Value>
                                         </Setter>

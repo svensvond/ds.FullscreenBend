@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.3.5-alpha
+
+### FIX
+
+1. FIX Tab "Start" empty after program start: The content of the first tab shows at once, without switching tabs.
+2. FIX Cursor in the log search field: The text cursor sits right after the typed text again.
+
+### CHANGE
+
+1. CHANGE Start disabled without driver: If the driver is not installed, ▶ is greyed out; footer and tooltip ask to install it under "Einstellungen" → "Treiber". The question at Start from 0.3.4 is gone.
+2. CHANGE Dialogs in the program design: The questions before installing and uninstalling the driver appear in the glass design of the program instead of the Windows standard dialog; Enter confirms, Esc cancels. Installing now also asks first.
+3. CHANGE Log easier to read: Long lines wrap at the window width, the continuation stays indented in the text column; more space between the lines.
+4. CHANGE Log search field zooms open: Clicking into the search field lets the level chips step aside and the field grows to the whole free width; empty and without focus it shrinks back.
+5. CHANGE Window position remembered: The main window keeps its position after a restart (besides the size); if it would no longer be visible on a monitor, it opens centred on the main monitor.
+6. CHANGE Settings card "Allgemein" split: "Aussehen" (accent colour, base colour, language) and "Verhalten" (close minimizes, frame, restart Explorer).
+7. CHANGE Driver folder flatter: In the project the driver files and the zip lie directly in driver\ (no version folder).
+
+### NEW
+
+1. NEW Delete configurations: Each entry in the list of recently used .fb files has a bin; after a question it removes the entry and deletes the file.
+
 ## 0.3.4-alpha
 
 ### FIX

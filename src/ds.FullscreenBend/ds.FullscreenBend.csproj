@@ -31,7 +31,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\..\driver\VirtualDisplayDriver-25.7.23\files\VirtualDisplayDriver\*" Link="driver\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\driver\*" Exclude="..\..\driver\*.zip" Link="driver\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

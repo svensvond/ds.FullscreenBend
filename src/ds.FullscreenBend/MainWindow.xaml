@@ -105,7 +105,14 @@
                             <Border x:Name="SystemCard" Cursor="Hand" CornerRadius="26" Background="#FF2B2D31" BorderThickness="1" Padding="8,8,20,8">
                                 <StackPanel Orientation="Horizontal">
                                     <Border x:Name="PowerRing" Width="36" Height="36" CornerRadius="18" BorderThickness="2" Margin="0,0,12,0">
-                                        <Path x:Name="PowerIcon" Data="{StaticResource IconPower}" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="18" Height="18" Stretch="Uniform" />
+                                        <Grid>
+                                            <Path x:Name="PowerIcon" Data="{StaticResource IconPower}" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="18" Height="18" Stretch="Uniform" />
+                                            <Ellipse x:Name="BusyArc" Width="36" Height="36" Margin="-2" Stroke="#FFFFD2B0" StrokeThickness="2.5" StrokeDashArray="10 60" StrokeDashCap="Round" Visibility="Collapsed" RenderTransformOrigin="0.5,0.5">
+                                                <Ellipse.RenderTransform>
+                                                    <RotateTransform />
+                                                </Ellipse.RenderTransform>
+                                            </Ellipse>
+                                        </Grid>
                                     </Border>
                                     <TextBlock x:Name="SystemStateText" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,12,0" />
                                     <TextBlock x:Name="SystemDetailText" Style="{StaticResource MutedText}" FontSize="12.5" VerticalAlignment="Center" />

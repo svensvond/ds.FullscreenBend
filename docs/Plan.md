@@ -165,6 +165,11 @@
 - e) CHANGE Exit from the tray menu without a question (Concept 2.1) [built – test]
 
 
+## 0.4.4
+
+- a) CHANGE System bar: animation while "Wird aufgebaut …" (Concept 2.1) [built – test]
+
+
 ## Later
 
 - NEW More control via the tray (the tray icon itself came with 0.3.0 c): share, side, autostart, catch new sessions automatically (Concept 2.1) [open]

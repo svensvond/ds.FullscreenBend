@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.4.0-alpha
+
+### FIX
+
+1. FIX Movable window hangs: After opening, the app vanished, only the taskbar was left and everything hung. The program now sets the full work area of the virtual display only once and without notifying every window, then maximizes the app there once more.
+
+### CHANGE
+
+1. CHANGE System bar moves while the area is set up: During "Wird aufgebaut …" a bright arc runs round the on/off ring and the halo pulses faster and softer; with "Aktiv" it changes to the slow halo.
+
 ## 0.4.3.0-alpha
 
 ### FIX

@@ -12,7 +12,22 @@ internal sealed partial class BendController
     private const int SW_HIDE = 0;
     private const int SW_SHOWNA = 8;
     private const uint SPI_SETWORKAREA = 0x002F;
-    private const uint SPIF_SENDCHANGE = 0x0002;
+    private const uint MONITOR_DEFAULTTONULL = 0;
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct MonitorInfo
+    {
+        public int Size;
+        public Native.RECT Monitor;
+        public Native.RECT Work;
+        public uint Flags;
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern IntPtr MonitorFromRect(ref Native.RECT rect, uint flags);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
 
     [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
     private static extern bool SystemParametersInfo(uint action, uint param, ref Native.RECT rect, uint winIni);
@@ -83,24 +98,48 @@ internal sealed partial class BendController
     }
 
     // The hidden taskbar keeps its place reserved: maximized windows would end above it. The work area of the virtual
-    // display is set to the whole display instead, so Windows maximizes over the taskbar's place.
+    // display is set to the whole display instead (without a broadcast to all windows, which can block), and the
+    // maximized windows there are maximized once more so they take the new size.
     private void ClaimWorkArea(Rectangle bounds)
     {
-        var screen = Screen.AllScreens.FirstOrDefault(screen => screen.Bounds == bounds);
-
-        if (screen == null || screen.WorkingArea == bounds)
+        if (GetWorkArea(bounds) is not { } work || work == bounds)
             return;
 
-        _savedWorkArea ??= screen.WorkingArea;
+        _savedWorkArea ??= work;
 
-        if (SetWorkArea(bounds))
-            Log.Write($"Work area of the virtual display set to the whole display {bounds} (was {screen.WorkingArea}).");
+        if (!SetWorkArea(bounds))
+            return;
+
+        Log.Write($"Work area of the virtual display set to the whole display {bounds} (was {work}).");
+
+        foreach (var window in WindowFinder.List())
+        {
+            if (Native.IsZoomed(window.Handle) && WindowFinder.IsOn(window.Handle, bounds))
+            {
+                Native.ShowWindow(window.Handle, Native.SW_RESTORE);
+                Native.ShowWindow(window.Handle, Native.SW_MAXIMIZE);
+            }
+        }
+    }
+
+    private static Rectangle? GetWorkArea(Rectangle bounds)
+    {
+        var rect = new Native.RECT { Left = bounds.Left, Top = bounds.Top, Right = bounds.Right, Bottom = bounds.Bottom };
+        var monitor = MonitorFromRect(ref rect, MONITOR_DEFAULTTONULL);
+        var info = new MonitorInfo { Size = System.Runtime.InteropServices.Marshal.SizeOf<MonitorInfo>() };
+
+        if (monitor == IntPtr.Zero || !GetMonitorInfo(monitor, ref info))
+            return null;
+
+        var area = Rectangle.FromLTRB(info.Work.Left, info.Work.Top, info.Work.Right, info.Work.Bottom);
+        var full = Rectangle.FromLTRB(info.Monitor.Left, info.Monitor.Top, info.Monitor.Right, info.Monitor.Bottom);
+        return full == bounds ? area : null;
     }
 
     private static bool SetWorkArea(Rectangle area)
     {
         var rect = new Native.RECT { Left = area.Left, Top = area.Top, Right = area.Right, Bottom = area.Bottom };
-        var ok = SystemParametersInfo(SPI_SETWORKAREA, 0, ref rect, SPIF_SENDCHANGE);
+        var ok = SystemParametersInfo(SPI_SETWORKAREA, 0, ref rect, 0);
 
         if (!ok)
             Log.Warning($"Setting the work area {area} failed (error {System.Runtime.InteropServices.Marshal.GetLastWin32Error()}).");

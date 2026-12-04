@@ -142,10 +142,10 @@ t) Monitor picture by dragging (0.4.0)
    - Checked by me: builds without errors; not looked at, not live.
    Result:
 
-u) System bar (0.4.0, 0.4.1, 0.4.2)
+u) System bar (0.4.0, 0.4.1, 0.4.2, 0.4.4)
    - Where: tab "Start", bottom above the footer.
    - Do: Click the pill (start), watch it during the setup, then click again (stop); hover over it. Uninstall the driver (or on a machine without it) and click.
-   - Expected: A pill centred above the footer with a round on/off button, "Aktiv" (orange) / "Wird aufgebaut …" / "Gestoppt" and the values (share and side or "Fenster", pixel size) in one line – also when stopped. While running a halo of light clearly swells and fades around the pill. No message line; the tooltip shows start/stop and the last message. Without driver the pill is faded and does not start.
+   - Expected: A pill centred above the footer with a round on/off button, "Aktiv" (orange) / "Wird aufgebaut …" / "Gestoppt" and the values (share and side or "Fenster", pixel size) in one line – also when stopped. While "Wird aufgebaut …" a bright arc runs round the on/off ring and the halo pulses faster and softer; while running a halo of light clearly swells and fades around the pill. No message line; the tooltip shows start/stop and the last message. Without driver the pill is faded and does not start.
    - Checked by me: builds without errors; not looked at, not live.
    Result:
 

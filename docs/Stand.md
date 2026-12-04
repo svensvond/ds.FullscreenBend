@@ -2,9 +2,10 @@
 
 ## Current state
 
-0.4.3.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of the 4K monitor or into a movable window.
+0.4.4.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of the 4K monitor or into a movable window.
 
-- 0.4.2 committed locally (not pushed); 0.4.3.0 built (no errors or warnings), in publish (18:32), not tested live.
+- 0.4.3 committed locally (not pushed); 0.4.4.0 built (no errors or warnings), in publish (18:35), not tested live.
+- 0.4.4: fix for the hang of the movable window in 0.4.3 (work area set once, quietly); system bar with a running arc and faster halo while "Wird aufgebaut …".
 - Movable window: every window in it is kept maximized (in 0.4.2).
 - 0.4.3: exit from the tray menu without a question; movable window with "Minimieren" (own taskbar button) and "Schließen" (stops the area); movable window: work area of the virtual display set to the whole display, so the maximized app also covers the place of the hidden taskbar (the strip stayed in 0.4.2).
 - 0.4.2: system bar as a floating pill with halo (message for now in its tooltip); movable window without taskbar and minimizing.
@@ -46,8 +47,8 @@ a) CHANGE Movable window: faster new size after letting go (Concept 2.1, Plan 0.
 e) CHANGE System bar: place of the last message (Concept 2.1, Plan 0.4.3 d)
    - What: the message line is gone from the system bar; for now the last message is only in its tooltip and in the tab "Log".
 
-f) CHANGE System bar: animation while "Wird aufgebaut …" (Concept 2.1, Plan 0.4.3 d)
+g) CHANGE Movable window: hover and press feedback on its title-bar buttons (Concept 2.1, Plan 0.4.4)
    - Status: ready to build
-   - What: while the area is being set up, the system bar shows no movement.
-   - Decided (proposal): a bright arc runs round the on/off ring and the halo pulses faster and softer; when "Aktiv" is reached it changes to the usual slow halo.
-   - Test: click the system bar to start → while "Wird aufgebaut …" the arc runs round the ring; with "Aktiv" the slow halo.
+   - What: "Immer oben", "–" and "×" in the title bar of the movable window show no reaction to the mouse.
+   - Decided (proposal): on mouse-over a light rounded surface lights up behind the button ("×" red, like the Exit button); while pressed it gets darker and the symbol sinks in a little; letting go outside does nothing.
+   - Test: move the mouse over the three buttons, press and hold, let go outside and inside.

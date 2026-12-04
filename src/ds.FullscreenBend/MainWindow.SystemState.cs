@@ -1,6 +1,7 @@
 // System bar on the "Operation" tab: a floating pill centred above the footer with a round on/off button, "Aktiv"/
 // "Gestoppt" and the values (share and side, or the movable window, and the pixel size). A click starts or stops; while
-// running a halo of light swells and fades around it. The last status message is shown in its tooltip for now.
+// running a halo of light swells and fades around it; while it is set up, an arc runs round the ring and the halo
+// pulses faster and softer. The last status message is shown in its tooltip for now.
 // Without driver the bar does not start (hint).
 // Depends on: BendController, AppTheme, Texts, Theme.xaml.
 
@@ -49,42 +50,53 @@ internal partial class MainWindow
         PowerIcon.Stroke = active ? accent : muted;
         SystemStateText.Foreground = running ? accent : busy ? (WpfMedia.Brush)FindResource("Soft") : (WpfMedia.Brush)FindResource("Text");
 
-        ShowHalo(running);
+        ShowHalo(running ? HaloState.Active : busy ? HaloState.Busy : HaloState.Off);
     }
 
-    private bool _haloOn;
+    private enum HaloState { Off, Busy, Active }
 
-    private void ShowHalo(bool on)
+    private HaloState _halo;
+
+    private void ShowHalo(HaloState state)
     {
-        if (on == _haloOn)
+        if (state == _halo)
             return;
 
-        _haloOn = on;
+        _halo = state;
         var scale = (WpfMedia.ScaleTransform)SystemHalo.RenderTransform;
+        var spin = (WpfMedia.RotateTransform)BusyArc.RenderTransform;
 
-        if (!on)
-        {
-            SystemHalo.BeginAnimation(Wpf.UIElement.OpacityProperty, null);
-            scale.BeginAnimation(WpfMedia.ScaleTransform.ScaleXProperty, null);
-            scale.BeginAnimation(WpfMedia.ScaleTransform.ScaleYProperty, null);
-            SystemHalo.Opacity = 0;
+        SystemHalo.BeginAnimation(Wpf.UIElement.OpacityProperty, null);
+        scale.BeginAnimation(WpfMedia.ScaleTransform.ScaleXProperty, null);
+        scale.BeginAnimation(WpfMedia.ScaleTransform.ScaleYProperty, null);
+        spin.BeginAnimation(WpfMedia.RotateTransform.AngleProperty, null);
+        SystemHalo.Opacity = 0;
+        BusyArc.Visibility = state == HaloState.Busy ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
+
+        if (state == HaloState.Off)
             return;
-        }
 
+        var busy = state == HaloState.Busy;
         var ease = new WpfAnimation.SineEase { EasingMode = WpfAnimation.EasingMode.EaseInOut };
-        var duration = new Wpf.Duration(TimeSpan.FromSeconds(1.1));
+        var duration = new Wpf.Duration(TimeSpan.FromSeconds(busy ? 0.5 : 1.1));
 
-        SystemHalo.BeginAnimation(Wpf.UIElement.OpacityProperty, new WpfAnimation.DoubleAnimation(0.08, 0.7, duration)
+        SystemHalo.BeginAnimation(Wpf.UIElement.OpacityProperty, new WpfAnimation.DoubleAnimation(busy ? 0.04 : 0.08, busy ? 0.35 : 0.7, duration)
         {
             AutoReverse = true, RepeatBehavior = WpfAnimation.RepeatBehavior.Forever, EasingFunction = ease
         });
 
-        var swell = new WpfAnimation.DoubleAnimation(0.98, 1.06, duration)
+        var swell = new WpfAnimation.DoubleAnimation(0.98, busy ? 1.03 : 1.06, duration)
         {
             AutoReverse = true, RepeatBehavior = WpfAnimation.RepeatBehavior.Forever, EasingFunction = ease
         };
 
         scale.BeginAnimation(WpfMedia.ScaleTransform.ScaleXProperty, swell);
         scale.BeginAnimation(WpfMedia.ScaleTransform.ScaleYProperty, swell);
+
+        if (busy)
+            spin.BeginAnimation(WpfMedia.RotateTransform.AngleProperty, new WpfAnimation.DoubleAnimation(0, 360, new Wpf.Duration(TimeSpan.FromSeconds(1)))
+            {
+                RepeatBehavior = WpfAnimation.RepeatBehavior.Forever
+            });
     }
 }

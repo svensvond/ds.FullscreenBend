@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.9.16-alpha
+## 0.3.9.17-alpha
 
 ### FIX
 
@@ -31,6 +31,7 @@
 10. CHANGE Driver question as a warning: "Treiber reagiert nicht" now has a yellow stripe and a yellow "!"; the text says that only the driver of the virtual display is restarted, the buttons are "Später" and "Treiber neu starten".
 11. CHANGE Option "Volle Höhe" removed: The area always ends above the taskbar; the switch in the tab "Start" is gone, and with it everything that put the area over the taskbar.
 12. CHANGE New menu of the notification area icon: A right click opens a menu like in Windows 11 right above the icon, with the program header on top (icon, name, state pill, accent stripe); "Öffnen", Start/Stop, "Konfiguration laden ›" with the recent files as a submenu, "Beenden". It closes on a click elsewhere, Esc or after choosing.
+13. CHANGE Dragging out follows the setting: "Fenster in den Bereich ziehen" now also applies to dragging a window out over the edge of the area – "Automatisch" always, "Mit Strg" only with Ctrl held, "Aus" never; otherwise the window stops at the edge.
 
 ### NEW
 
@@ -40,7 +41,7 @@
 4. NEW Mark text in the log: In the tab "Log" text can be marked with the mouse, also across lines, and copied with Ctrl+C.
 5. NEW Dark background on the virtual display: While the area runs, a plain dark surface lies over the virtual display behind all windows, so the area shows no wallpaper around the app – whatever the wallpaper settings are; the other monitors keep theirs. Desktop icons on the virtual display are hidden; on stopping the surface is gone.
 6. NEW Feedback when pressing a button: Every button in the program (and every tray menu entry) sinks in a little when pressed and a short ring in the accent colour lights up; both spring back on letting go.
-7. NEW Target outline when dragging a window into the area: While letting go would move a dragged window into the area ("Automatisch", or "Mit Strg" with Ctrl held), a dashed outline in the accent colour shows where it will land, with "Loslassen: in den Bereich".
+7. NEW Frame around a window that changes over: While a dragged window would go into the area when let go, or out of it over its edge ("Automatisch", or "Mit Strg" with Ctrl held), the window gets a frame in the accent colour with a light glow.
 
 ## 0.3.8-alpha
 

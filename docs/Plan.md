@@ -126,6 +126,19 @@
 - aa) NEW Feedback when pressing a button (Concept 2.1) [built – test]
 - ab) FIX Border bar visible while a new size is set up (Concept 2.1) [built – test]
 - ac) NEW Hint on a window when it would go into the area (Concept 2.1) [built – test]
+- ad) CHANGE Hint as a frame around the window, also when dragging out (Concept 2.1) [built – test]
+- ae) CHANGE Dragging out follows the setting too (Aus / Mit Strg / Automatisch) (Concept 2.1) [built – test]
+
+## 0.4.0
+
+- a) CHANGE Monitor picture: set side and share by dragging, big monitor numbers, clearer virtual monitor (Concept 2.1) [ready to build]
+- b) CHANGE Card "App": automatic moving on/off, app picker instead of the text field, no clear button, clearer send button (Concept 2.1) [ready to build]
+- c) CHANGE System state big below the card "App" as a rocker switch for Start/Stop, instead of the title-bar badge and the footer button (Concept 2.1) [ready to build]
+- d) CHANGE Dragged window becomes transparent instead of the lagging frame, into and out of the area (Concept 2.1) [ready to build]
+- e) CHANGE Tabs in a new form instead of the pill buttons (Concept 2.1) [ready to build]
+- f) NEW Animation in the row "Aktiv" while the system runs: glowing rocker switch (Concept 2.1) [ready to build]
+- g) NEW Mode "Verschiebbares Fenster": the mirrored area as a movable window, size free or fixed 16:9/4:3 sizes (Concept 2.1) [ready to build]
+
 
 ## Later
 

@@ -2,9 +2,9 @@
 // as an app bar (maximized local windows use only the rest) is switched off by ReserveArea: the app bar edge counts as a
 // screen edge for Windows snap; other windows may cover the area. When the app on the virtual display gets the focus it
 // comes to the front. A window dropped on the area is moved for the mouse router (MouseRouter); while one would be
-// dropped, DropTargetWindow shows where it lands.
+// moved between area and monitor, WindowHintWindow frames it.
 // After an Explorer restart (TaskbarCreated) it registers the app bar again.
-// Depends on: Native, DisplayLayout, DesktopMirror (rendering), MouseRouter (cursor switching), DropTargetWindow,
+// Depends on: Native, DisplayLayout, DesktopMirror (rendering), MouseRouter (cursor switching), WindowHintWindow,
 // SplitterWindow (bar width).
 
 namespace ds.FullscreenBend;
@@ -17,8 +17,8 @@ internal sealed class MirrorWindow : Form
 
     private DesktopMirror? _mirror;
     private MouseRouter? _router;
-    private DropTargetWindow? _dropTarget;
-    private System.Windows.Forms.Timer? _dropTimer;
+    private WindowHintWindow? _hint;
+    private System.Windows.Forms.Timer? _hintTimer;
     private bool _appBarRegistered;
     private IntPtr _foregroundHook;
     private Native.WinEventProc? _foregroundProc;
@@ -73,10 +73,10 @@ internal sealed class MirrorWindow : Form
         });
         _router.Install();
 
-        _dropTarget = new DropTargetWindow(_layout.MirrorArea);
-        _dropTimer = new System.Windows.Forms.Timer { Interval = 40 };
-        _dropTimer.Tick += (_, _) => _dropTarget.ShowTarget(_router?.GetDropTarget(Cursor.Position), this);
-        _dropTimer.Start();
+        _hint = new WindowHintWindow();
+        _hintTimer = new System.Windows.Forms.Timer { Interval = 15 };
+        _hintTimer.Tick += (_, _) => _hint.ShowAround(_router?.GetHintBounds(Cursor.Position));
+        _hintTimer.Start();
 
         _foregroundProc = (_, _, _, _, _, _, _) => OnForegroundChanged();
         _foregroundHook = Native.SetWinEventHook(Native.EVENT_SYSTEM_FOREGROUND, Native.EVENT_SYSTEM_FOREGROUND, IntPtr.Zero, _foregroundProc, 0, 0, Native.WINEVENT_OUTOFCONTEXT);
@@ -85,12 +85,12 @@ internal sealed class MirrorWindow : Form
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
-        _dropTimer?.Dispose();
-        _dropTimer = null;
+        _hintTimer?.Dispose();
+        _hintTimer = null;
 
-        _dropTarget?.Close();
-        _dropTarget?.Dispose();
-        _dropTarget = null;
+        _hint?.Close();
+        _hint?.Dispose();
+        _hint = null;
 
         if (_foregroundHook != IntPtr.Zero)
         {

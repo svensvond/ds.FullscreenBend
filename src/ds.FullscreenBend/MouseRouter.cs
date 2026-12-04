@@ -14,6 +14,8 @@
 // windows lying mostly elsewhere, never count as the app.
 // On dropping, Windows' own drag ends normally (the window stays where it was let go; cancelling would put it back where
 // the drag began first); the receiver moves it once the drag has ended (IsMoving).
+// Dragging out follows DragIntoArea too (MayCross); when it is not allowed the cursor is held so the window stops at the
+// edge of the virtual display. GetHintBounds tells the mirror window which dragged window to frame (would cross now).
 // The way out: as soon as a dragged window would cross the edge of the virtual display (its part beyond would really
 // lie on the neighbouring monitor), the cursor jumps to the matching spot on the area and Windows' own drag carries the
 // window along: it then lies on the local display where it was seen in the area (HandOver). A cursor reaching the edge
@@ -36,6 +38,8 @@ internal sealed class MouseRouter : IDisposable
     private const int ForwardGraceMilliseconds = 1000;
 
     private const int ResizeBorder = 10;
+
+    private const int HintEdge = 64;
 
     private static readonly HashSet<string> ShellClasses = ["Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "TaskbarExtendedUIFlyout"];
 
@@ -193,7 +197,7 @@ internal sealed class MouseRouter : IDisposable
         return GetDraggedWindow(false) != IntPtr.Zero;
     }
 
-    private static bool MayDropIntoArea()
+    private static bool MayCross()
     {
         return DragIntoArea == DragMode.Automatic
             || (DragIntoArea == DragMode.WithCtrl && (Native.GetAsyncKeyState(Native.VK_CONTROL) & 0x8000) != 0);
@@ -201,7 +205,7 @@ internal sealed class MouseRouter : IDisposable
 
     private static IntPtr GetDraggedWindow(bool gated)
     {
-        if (gated && !MayDropIntoArea())
+        if (gated && !MayCross())
             return IntPtr.Zero;
 
         var foreground = Native.GetForegroundWindow();
@@ -228,18 +232,6 @@ internal sealed class MouseRouter : IDisposable
         WindowDropped?.Invoke(window, bounds);
     }
 
-    public Rectangle? GetDropTarget(Point point)
-    {
-        if (!_layout.MirrorArea.Contains(point) || GetDropBounds(point) is not { } drop)
-            return null;
-
-        var bounds = drop.Bounds;
-
-        var mirror = _layout.MirrorArea;
-        var virtualBounds = _layout.VirtualBounds;
-        return new Rectangle(bounds.X - virtualBounds.X + mirror.X, bounds.Y - virtualBounds.Y + mirror.Y, bounds.Width, bounds.Height);
-    }
-
     private (IntPtr Window, Rectangle Bounds)? GetDropBounds(Point point)
     {
         var window = GetDraggedWindow(true);
@@ -255,6 +247,26 @@ internal sealed class MouseRouter : IDisposable
         var top = Math.Clamp(target.Y - (point.Y - rect.Top), virtualBounds.Top, virtualBounds.Bottom - height);
 
         return (window, new Rectangle(left, top, width, height));
+    }
+
+    public Rectangle? GetHintBounds(Point cursor)
+    {
+        if (!MayCross())
+            return null;
+
+        var window = GetDraggedWindow(false);
+
+        if (window == IntPtr.Zero || window == _mirrorHandle || Native.IsZoomed(window) || IsResizing(cursor)
+            || !Native.GetWindowRect(window, out var rect))
+            return null;
+
+        var bounds = Rectangle.FromLTRB(rect.Left, rect.Top, rect.Right, rect.Bottom);
+
+        if (_layout.MirrorArea.Contains(cursor))
+            return bounds;
+
+        var near = Rectangle.Inflate(_layout.VirtualBounds, -HintEdge, -HintEdge);
+        return _layout.VirtualBounds.Contains(cursor) && !near.Contains(bounds) ? bounds : null;
     }
 
     public static bool IsMoving(IntPtr window)
@@ -338,9 +350,11 @@ internal sealed class MouseRouter : IDisposable
 
         var onDisplay = Native.MonitorFromPoint(new Native.POINT { X = exit.X, Y = exit.Y }, Native.MONITOR_DEFAULTTONULL) != IntPtr.Zero;
 
-        if (onDisplay && !virtualBounds.Contains(exit) && !mirror.Contains(exit) && !IsResizing(clamped))
-            Jump(next, exit, GetDraggedWindow(false) is var window && window != IntPtr.Zero
-                ? $"window 0x{window.ToInt64():X} \"{WindowFinder.GetTitle(window)}\" dragged out of the virtual display, Windows' drag goes on"
+        var dragged = GetDraggedWindow(false);
+
+        if (onDisplay && !virtualBounds.Contains(exit) && !mirror.Contains(exit) && !IsResizing(clamped) && (dragged == IntPtr.Zero || MayCross()))
+            Jump(next, exit, dragged != IntPtr.Zero
+                ? $"window 0x{dragged.ToInt64():X} \"{WindowFinder.GetTitle(dragged)}\" dragged out of the virtual display, Windows' drag goes on"
                 : "left the virtual display at its edge");
         else
             Native.SetCursorPos(clamped.X, clamped.Y);
@@ -366,6 +380,14 @@ internal sealed class MouseRouter : IDisposable
 
         if (!crossing)
             return false;
+
+        if (!MayCross())
+        {
+            var allowedX = dx < 0 ? Math.Min(0, Math.Max(dx, virtualBounds.Left - rect.Left)) : Math.Max(0, Math.Min(dx, virtualBounds.Right - rect.Right));
+            var allowedY = dy < 0 ? Math.Min(0, Math.Max(dy, virtualBounds.Top - rect.Top)) : Math.Max(0, Math.Min(dy, virtualBounds.Bottom - rect.Bottom));
+            Native.SetCursorPos(cursor.X + allowedX, cursor.Y + allowedY);
+            return true;
+        }
 
         var target = Map(next, virtualBounds, _layout.MirrorArea);
         Jump(next, target, $"window 0x{window.ToInt64():X} \"{WindowFinder.GetTitle(window)}\" reaches the edge of the virtual display, handed over to the area spot, Windows' drag goes on");

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.4-alpha
+
+### FIX
+
+1. FIX Busy animation no longer hangs waiting for the app: The greyed-out area ends as soon as the area and (if on) Explorer are ready; the app is fetched afterwards in the background, the footer shows the step.
+2. FIX State "AKTIV" only once the area really runs: During setup the state pill shows "Wird aufgebaut …". Stop during setup switches pill and button to "Gestoppt" / ▶ at once.
+3. FIX Question before installing the driver: If the driver is missing, Start first asks in the program whether to install it (Windows then asks for administrator rights); "No" changes nothing.
+
+### CHANGE
+
+1. CHANGE Tab "Bedienung" is now called "Start" (English "Main").
+2. CHANGE Flat program icon: orange tile with a white monitor, the mirrored area as a full accent area, the rest light – no gloss, no gradients, no arrow. Title bar, taskbar, notification area and info dialog follow the accent colour; the .exe has it in orange.
+3. CHANGE Area no longer always on top: Without "Full height" the area is a normal window – its space stays reserved, but a window moved over it covers it; when the app gets the focus, the area comes to the front. With "Full height" the area lies above the taskbar only while the app has the focus.
+
 ## 0.3.3-alpha
 
 ### FIX

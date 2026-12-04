@@ -75,6 +75,7 @@ internal partial class MainWindow : Wpf.Window
         _controller.PercentChanged += percent => RunOnUi(() => OnPercentDragged(percent));
         _controller.DriverStateChanged += () => RunOnUi(UpdateDriverState);
         _controller.ActiveChanged += () => RunOnUi(UpdateActiveState);
+        _controller.ConfirmInstall = ConfirmInstall;
     }
 
 
@@ -408,7 +409,7 @@ internal partial class MainWindow : Wpf.Window
         StopSymbol.Visibility = active ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
         StartSymbol.Visibility = active ? Wpf.Visibility.Collapsed : Wpf.Visibility.Visible;
 
-        ShowStatePill(active);
+        ShowStatePill(_controller.IsRunning, active && !_controller.IsRunning);
 
         if (active)
         {
@@ -487,6 +488,16 @@ internal partial class MainWindow : Wpf.Window
         UpdateEditState();
 
         await _controller.ApplyAsync(config, moveWindow);
+    }
+
+    private bool ConfirmInstall()
+    {
+        var text = Texts.Get("InstallConfirm");
+        var answer = IsVisible
+            ? Wpf.MessageBox.Show(this, text, Title, Wpf.MessageBoxButton.YesNo, Wpf.MessageBoxImage.Question)
+            : Wpf.MessageBox.Show(text, Title, Wpf.MessageBoxButton.YesNo, Wpf.MessageBoxImage.Question);
+
+        return answer == Wpf.MessageBoxResult.Yes;
     }
 
     private async Task StartStopAsync()
@@ -748,7 +759,7 @@ internal partial class MainWindow : Wpf.Window
     {
         var entries = new List<TrayMenuEntry>
         {
-            new(Texts.Get(_controller.IsActive ? "PillActiveShort" : "PillStopped"), null, Header: true),
+            new(Texts.Get(_controller.IsRunning ? "PillActiveShort" : _controller.IsActive ? "PillBusy" : "PillStopped"), null, Header: true),
             new(Texts.Get("Open"), ShowFromTray, Bold: true),
             new(Texts.Get(_controller.IsActive ? "Stop" : "Start"), async () => await StartStopAsync()),
             TrayMenuEntry.Separator

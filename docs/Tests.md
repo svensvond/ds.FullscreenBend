@@ -1,7 +1,7 @@
 # Tests
 
 a) Setup, virtual display, stuck driver (0.2.0, 0.2.1, 0.2.3, 0.2.7, 0.2.8, 0.3.0, 0.3.1)
-   - Where: start `publish\ds.FullscreenBend.exe`, tab "Bedienung", Start/Stop (▶) in the footer.
+   - Where: start `publish\ds.FullscreenBend.exe`, tab "Start", Start/Stop (▶) in the footer.
    - Do: Side "links", ▶; look in the Windows display settings; in Citrix choose "Benutzerdefiniertes Layout" 2 + 3. Then side "rechts" and Apply, look again, in Citrix choose 1 + 3. Change the share several times; Exit.
    - Expected: With "links" the virtual display sits left of monitor 2, with "rechts" right of monitor 1, both aligned at the top; the monitor picture in the tab shows the same position. Citrix accepts the combination. No administrator prompt when changing. If the driver does not come back: footer "Treiber hängt …", ↻ in "Einstellungen" → "Treiber" restarts it (prompt only on click). After Exit the display is gone.
    - Checked by me: builds without errors; monitor picture shows the virtual display left of 2. Connecting on the side not live.
@@ -14,31 +14,31 @@ b) Mirror picture, mouse switch with focus (0.1.0, 0.2.0, 0.2.7, 0.2.9, 0.3.1)
    - Checked by me: builds without errors; not live.
    Result:
 
-c) Glass design, footer, Start/Stop, Apply/Reset, window size (0.2.0–0.3.3)
+c) Glass design, footer, Start/Stop, Apply/Reset, window size, state pill (0.2.0–0.3.4)
    - Where: main window "ds.FullscreenBend".
-   - Do: Start the program; switch through all three tabs. Side "rechts", share 60 %, in "Einstellungen" frame "Leuchtend" – then Reset (↺); same again and Apply (✓) – also with the area running. Drag the window larger. Exit and restart. ▶, ■, ▶; hover over all footer buttons.
-   - Expected: Translucent, blurred window with rounded corners, no version in the title bar. Tab change: the orange pill slides to the new tab, the content slides in. Footer: Exit (⏻) left, only red on hover; right Reset, Apply, divider, Start/Stop (▶ ↔ ■), each with tooltip. Changes only take effect with Apply; Reset is only active with changes. State pill right: "AKTIV" in green with a running heartbeat line, or "Gestoppt". Size and values stay after restart.
+   - Do: Start the program; switch through all three tabs. Side "rechts", share 60 %, in "Einstellungen" frame "Leuchtend" – then Reset (↺); same again and Apply (✓) – also with the area running. Drag the window larger. Exit and restart. ▶, ■, ▶; hover over all footer buttons. ▶ and watch the state pill while the area is set up; ▶ again and press ■ during the setup.
+   - Expected: Translucent, blurred window with rounded corners, no version in the title bar. Tab change: the orange pill slides to the new tab, the content slides in. Footer: Exit (⏻) left, only red on hover; right Reset, Apply, divider, Start/Stop (▶ ↔ ■), each with tooltip. Changes only take effect with Apply; Reset is only active with changes. First tab is called "Start" ("Main" in English). State pill right: "Wird aufgebaut …" during setup, "AKTIV" in green with a running heartbeat line only once the area runs, or "Gestoppt"; ■ during setup switches pill and button to "Gestoppt" / ▶ at once. Size and values stay after restart.
    - Checked by me: builds without errors, starts without error in the log; not looked at (no screenshot), glass effect unchecked.
    Result:
 
-d) Full height, Explorer load (0.2.2–0.2.6, 0.3.1)
-   - Where: tab "Bedienung", switch "Volle Höhe".
-   - Do: Switch off, ▶; then switch on + Apply, off + Apply, on + Apply; keep Task Manager open, work for a minute, press the Windows key.
-   - Expected: Every Apply rebuilds the area (greyed out with busy animation), the app adapts to the new height; Explorer stays calm. Off: area ends above the taskbar. On: area full height over the taskbar; after the Windows key the area comes back to the front within a second.
+d) Full height, Explorer load, area on top (0.2.2–0.2.6, 0.3.1, 0.3.4)
+   - Where: tab "Start", switch "Volle Höhe".
+   - Do: Switch off, ▶; then switch on + Apply, off + Apply, on + Apply; keep Task Manager open, work for a minute, press the Windows key. With "Volle Höhe" off: drag a local window over the area, then click into the area. With it on: click a local window, then into the area.
+   - Expected: Every Apply rebuilds the area (greyed out with busy animation), the app adapts to the new height; Explorer stays calm. Off: area ends above the taskbar. A local window can cover the area; a click into the area gives the app the focus and brings the area to the front. Space stays reserved (maximized windows leave it free). On: area full height over the taskbar only while the app has the focus – with a local window focused the taskbar is in front and reachable; after the Windows key (app focused) the area comes back to the front within a second.
    - Checked by me: builds without errors; not live.
    Result:
 
 e) Window by title, title dialog (0.2.2, 0.2.5, 0.3.1, 0.3.2, 0.3.3)
-   - Where: tab "Bedienung" → "App"; PowerShell.
+   - Where: tab "Start" → "App"; PowerShell.
    - Do: Click into the field "Fenstertitel", type "editor" right away, use ↓ and Enter; open again, click an entry; open again, Esc. Enter a title with no open window; then open the window. ✕ next to the field. With the program running `publish\ds.FullscreenBend.exe -window "adz*" -size 70`; exit and run the same command again.
    - Expected: The dialog in the glass design opens with the cursor in the input; the list filters while typing and highlights the match in orange; "Kein offenes Fenster passt." when nothing matches. Enter takes the entry chosen with ↓ (else the input), a click takes the title, Esc changes nothing. After Apply the window sits on the virtual display. Without a matching window a yellow warning below the field, gone within 2 s once the window opens. The command sets 70 % and fetches the first matching window.
    - Checked by me: builds without errors; dialog not looked at, not live.
    Result:
 
-f) Dragging the border, busy animation (0.2.2, 0.2.6, 0.3.1, 0.3.3)
+f) Dragging the border, busy animation (0.2.2, 0.2.6, 0.3.1, 0.3.3, 0.3.4)
    - Where: inner edge of the virtual area; Citrix in full screen on the virtual display, "Explorer neu starten" on, window title set.
    - Do: Drag the grip, let go; right after try to drag again; repeat quickly several times. Then ▶ from stopped.
-   - Expected: While dragging a preview with "percent · width × height". After letting go the old area stays visible, the new one is greyed out with spinner, share, resolution and the current step; the grip cannot be dragged meanwhile. The animation stays until Explorer has restarted and Citrix sits on the virtual display and fills it, then the area appears with the new share. The area never disappears completely; if a width fails, the old one comes back.
+   - Expected: While dragging a preview with "percent · width × height". After letting go the old area stays visible, the new one is greyed out with spinner, share, resolution and the current step; the grip cannot be dragged meanwhile. The animation stays until Explorer has restarted, then the area appears with the new share; Citrix is fetched afterwards (footer shows the step, e.g. "Warte auf Fenster …") – the animation never waits for it. The area never disappears completely; if a width fails, the old one comes back.
    - Checked by me: builds without errors; not live.
    Result:
 
@@ -56,10 +56,10 @@ h) Configurations (.fb) (0.2.2, 0.3.0, 0.3.1)
    - Checked by me: builds without errors; not live.
    Result:
 
-i) Driver (0.2.2, 0.3.0, 0.3.3)
+i) Driver (0.2.2, 0.3.0, 0.3.3, 0.3.4)
    - Where: tab "Einstellungen" → "Treiber".
-   - Do: Bin icon, confirm the notice and the administrator prompt; then "Installieren", confirm; press ↻.
-   - Expected: Installed: green badge "● installiert" with ↻ and bin; not installed: grey "○ nicht installiert" with "Installieren" only. ↻ restarts the driver (administrator prompt). After that ▶ sets up the area again.
+   - Do: Bin icon, confirm the notice and the administrator prompt; then ▶ with the driver missing – first "Nein", then ▶ again and "Ja"; uninstall again, "Installieren", confirm; press ↻.
+   - Expected: Installed: green badge "● installiert" with ↻ and bin; not installed: grey "○ nicht installiert" with "Installieren" only. ▶ without driver first asks in the program; "Nein" changes nothing (footer "Treiber nicht installiert …"), "Ja" leads to the administrator prompt. ↻ restarts the driver (administrator prompt). After that ▶ sets up the area again.
    - Checked by me: builds without errors; actions not live (need admin).
    Result:
 
@@ -77,11 +77,11 @@ k) Close, notification area, Exit (0.3.0, 0.3.1, 0.3.3)
    - Checked by me: builds without errors; not live.
    Result:
 
-l) Icon in the accent colour (0.3.0, 0.3.3)
+l) Flat icon in the accent colour (0.3.0, 0.3.3, 0.3.4)
    - Where: title bar, taskbar, notification area, info dialog, Explorer (`publish\ds.FullscreenBend.exe`).
    - Do: Start the program, look at the icons; choose another accent colour (test p).
-   - Expected: Title bar, taskbar, notification area and info dialog show the icon (monitor with light area and bend arrow) in the accent colour, sharp also small; they follow the colour at once. The .exe in Explorer keeps the fixed icon.
-   - Checked by me: builds without errors; not looked at.
+   - Expected: Title bar, taskbar, notification area and info dialog show the flat icon (tile, white monitor, mirrored area as full accent area, rest light; no gloss, no arrow) in the accent colour, sharp also small; they follow the colour at once. The .exe in Explorer shows the same icon in orange.
+   - Checked by me: .exe icon rendered and looked at in all sizes (16–256 px); program icons not looked at.
    Result:
 
 m) Frame around the area (0.3.0, 0.3.1)

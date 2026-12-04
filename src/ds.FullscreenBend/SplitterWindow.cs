@@ -28,7 +28,7 @@ internal sealed class SplitterWindow : Form
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.Manual;
         ShowInTaskbar = false;
-        TopMost = true;
+        TopMost = false;
         BackColor = BarColor;
         Cursor = Cursors.SizeWE;
         DoubleBuffered = true;
@@ -51,7 +51,7 @@ internal sealed class SplitterWindow : Form
         get
         {
             var parameters = base.CreateParams;
-            parameters.ExStyle |= Native.WS_EX_TOPMOST | Native.WS_EX_TOOLWINDOW | Native.WS_EX_NOACTIVATE;
+            parameters.ExStyle |= Native.WS_EX_TOOLWINDOW | Native.WS_EX_NOACTIVATE;
             return parameters;
         }
     }

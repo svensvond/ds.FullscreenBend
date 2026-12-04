@@ -29,7 +29,7 @@ internal sealed class FrameWindow : Form
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.Manual;
         ShowInTaskbar = false;
-        TopMost = true;
+        TopMost = false;
         Bounds = area;
     }
 
@@ -40,7 +40,7 @@ internal sealed class FrameWindow : Form
         get
         {
             var parameters = base.CreateParams;
-            parameters.ExStyle |= Native.WS_EX_TOPMOST | Native.WS_EX_TOOLWINDOW | Native.WS_EX_NOACTIVATE | Native.WS_EX_TRANSPARENT | Native.WS_EX_LAYERED;
+            parameters.ExStyle |= Native.WS_EX_TOOLWINDOW | Native.WS_EX_NOACTIVATE | Native.WS_EX_TRANSPARENT | Native.WS_EX_LAYERED;
             return parameters;
         }
     }

@@ -7,7 +7,6 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Color = System.Windows.Media.Color;
-using Pen = System.Windows.Media.Pen;
 using Application = System.Windows.Application;
 
 namespace ds.FullscreenBend;
@@ -88,22 +87,14 @@ internal static class AppTheme
         {
             dc.PushTransform(new ScaleTransform(size / 64.0, size / 64.0));
 
-            var body = new LinearGradientBrush(Mix(a, Colors.White, 0.3), Mix(a, Colors.Black, 0.45), 90);
-            dc.DrawRoundedRectangle(body, null, new Rect(0, 0, 64, 64), 15, 15);
-
-            var gloss = new LinearGradientBrush(Color.FromArgb(0x70, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), 90);
-            dc.DrawGeometry(gloss, null, Geometry.Parse("M1 15A14 14 0 0 1 15 1h34a14 14 0 0 1 14 14v8C44 30 20 30 1 25z"));
-
-            var frame = new SolidColorBrush(Color.FromRgb(0xF4, 0xF6, 0xF8));
-            dc.DrawRoundedRectangle(frame, null, new Rect(9, 14, 46, 30), 4, 4);
-            dc.DrawRoundedRectangle(new SolidColorBrush(Mix(a, Color.FromRgb(0x10, 0x12, 0x16), 0.82)), null, new Rect(11.5, 16.5, 41, 25), 2, 2);
-            dc.DrawRoundedRectangle(new LinearGradientBrush(Colors.White, Mix(a, Colors.White, 0.7), 90), null, new Rect(35, 16.5, 17.5, 25), 2, 2);
-            dc.DrawGeometry(new SolidColorBrush(Color.FromRgb(0xE2, 0xE6, 0xEA)), null, Geometry.Parse("M27 44h10l2 7H25z"));
-            dc.DrawRoundedRectangle(frame, null, new Rect(21, 50, 22, 3.5), 1.75, 1.75);
-
-            var arrow = new Pen(new SolidColorBrush(Mix(a, Colors.White, 0.45)), 3) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
-            dc.DrawGeometry(null, arrow, Geometry.Parse("M17 35c2-8 9-11 15-10"));
-            dc.DrawGeometry(null, arrow, Geometry.Parse("M28.5 21l4 4-4 4"));
+            var accent = new SolidColorBrush(a);
+            var white = System.Windows.Media.Brushes.White;
+            dc.DrawRoundedRectangle(accent, null, new Rect(0, 0, 64, 64), 15, 15);
+            dc.DrawRoundedRectangle(white, null, new Rect(9, 13, 46, 31), 4, 4);
+            dc.DrawRoundedRectangle(accent, null, new Rect(13, 17, 21, 23), 2, 2);
+            dc.DrawRoundedRectangle(new SolidColorBrush(Mix(a, Colors.White, 0.7)), null, new Rect(37, 17, 14, 23), 2, 2);
+            dc.DrawRectangle(white, null, new Rect(28, 44, 8, 6));
+            dc.DrawRoundedRectangle(white, null, new Rect(20, 49, 24, 4), 2, 2);
             dc.Pop();
         }
 

@@ -88,12 +88,12 @@ internal partial class MainWindow
 
     // --- State pill
 
-    private void ShowStatePill(bool active)
+    private void ShowStatePill(bool active, bool busy)
     {
         StatusPill.Background = (WpfMedia.Brush)FindResource(active ? "GreenSoft" : "Glass");
         StatusPill.BorderBrush = (WpfMedia.Brush)FindResource(active ? "GreenEdge" : "Edge");
-        StatusPillText.Text = Texts.Get(active ? "PillActiveShort" : "PillStopped");
-        StatusPillText.Foreground = (WpfMedia.Brush)FindResource(active ? "Accent2" : "Muted");
+        StatusPillText.Text = Texts.Get(active ? "PillActiveShort" : busy ? "PillBusy" : "PillStopped");
+        StatusPillText.Foreground = (WpfMedia.Brush)FindResource(active ? "Accent2" : busy ? "Accent" : "Muted");
         StatusPillText.FontWeight = active ? Wpf.FontWeights.Bold : Wpf.FontWeights.Normal;
         StatusDot.Visibility = active ? Wpf.Visibility.Collapsed : Wpf.Visibility.Visible;
         HeartbeatBox.Visibility = active ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;

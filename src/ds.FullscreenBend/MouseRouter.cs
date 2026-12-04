@@ -101,7 +101,7 @@ internal sealed class MouseRouter : IDisposable
         return true;
     }
 
-    private bool AppHasFocus()
+    public bool AppHasFocus()
     {
         var foreground = Native.GetForegroundWindow();
 

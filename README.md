@@ -1,12 +1,12 @@
 # ds.FullscreenBend
 
-Version 0.3.3-alpha – determ sense
+Version 0.3.4-alpha – determ sense
 
 Any app (e.g. a Citrix session in full screen) runs on a virtual display; ds.FullscreenBend shows its picture on an adjustable part of the main monitor. Next to it there is room for local programs, the mouse moves seamlessly between both.
 
 ## Features
 
-- Glass design (translucent on Windows 11) with selectable accent and base colour; program icon in the accent colour. Tabs "Operation", "Settings" and "Log" (coloured, filterable by level and text, clearable), monitor picture; window resizable; changes take effect with Apply, Reset discards them; info with version and changelog on a click on logo or name; notification area icon with menu.
+- Glass design (translucent on Windows 11) with selectable accent and base colour; program icon in the accent colour. Tabs "Main", "Settings" and "Log" (coloured, filterable by level and text, clearable), monitor picture; window resizable; changes take effect with Apply, Reset discards them; info with version and changelog on a click on logo or name; notification area icon with menu.
 - Own virtual display: install, restart and uninstall the driver from the program; the display sits outside on the chosen side, connected on Start, disconnected on Stop/Exit.
 - All actions as icons in the footer: Exit, Reset, Apply, Start/Stop; with command line or .fb file the area starts at once. State "ACTIVE" with heartbeat in the title bar.
 - The mouse only switches when the app on the virtual display has the focus; a click into the area gives it the focus. Windows can be dragged into the area.

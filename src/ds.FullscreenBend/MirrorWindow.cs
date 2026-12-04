@@ -1,6 +1,8 @@
-// Borderless, non-activating topmost window over the mirror area. Reserves the area (plus the splitter bar) as an app bar
-// so maximized local windows use only the rest. With taskbar overlapping it moves back above the taskbar only when the
-// taskbar is actually in front of it, and gives up after repeated attempts so it never fights Explorer.
+// Borderless, non-activating normal window over the mirror area (frame and splitter are owned by it). Reserves the area
+// (plus the splitter bar) as an app bar so maximized local windows use only the rest; other windows may cover it. When the
+// app on the virtual display gets the focus it comes to the front. With taskbar overlapping it is topmost only while the
+// app has the focus: then it moves back above the taskbar only when the taskbar is actually in front of it, and gives up
+// after repeated attempts so it never fights Explorer.
 // After an Explorer restart (TaskbarCreated) it registers the app bar again.
 // Depends on: Native, DisplayLayout, DesktopMirror (rendering), MouseRouter (cursor switching), SplitterWindow (bar width).
 
@@ -19,6 +21,9 @@ internal sealed class MirrorWindow : Form
     private DesktopMirror? _mirror;
     private MouseRouter? _router;
     private bool _appBarRegistered;
+    private bool _topmost;
+    private IntPtr _foregroundHook;
+    private Native.WinEventProc? _foregroundProc;
 
     public MirrorWindow(DisplayLayout layout, bool aboveTaskbar)
     {
@@ -28,7 +33,7 @@ internal sealed class MirrorWindow : Form
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.Manual;
         ShowInTaskbar = false;
-        TopMost = true;
+        TopMost = false;
         BackColor = Color.Black;
         Text = "ds.FullscreenBend";
         Bounds = layout.MirrorArea;
@@ -45,7 +50,7 @@ internal sealed class MirrorWindow : Form
         get
         {
             var parameters = base.CreateParams;
-            parameters.ExStyle |= Native.WS_EX_TOPMOST | Native.WS_EX_TOOLWINDOW | Native.WS_EX_NOACTIVATE;
+            parameters.ExStyle |= Native.WS_EX_TOOLWINDOW | Native.WS_EX_NOACTIVATE;
             return parameters;
         }
     }
@@ -66,13 +71,20 @@ internal sealed class MirrorWindow : Form
         _router = new MouseRouter(_layout, Handle);
         _router.Install();
 
-        if (_aboveTaskbar)
-            _zOrderTimer.Start();
+        _foregroundProc = (_, _, _, _, _, _, _) => OnForegroundChanged();
+        _foregroundHook = Native.SetWinEventHook(Native.EVENT_SYSTEM_FOREGROUND, Native.EVENT_SYSTEM_FOREGROUND, IntPtr.Zero, _foregroundProc, 0, 0, Native.WINEVENT_OUTOFCONTEXT);
+        OnForegroundChanged();
     }
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
         _zOrderTimer.Stop();
+
+        if (_foregroundHook != IntPtr.Zero)
+        {
+            Native.UnhookWinEvent(_foregroundHook);
+            _foregroundHook = IntPtr.Zero;
+        }
 
         _router?.Dispose();
         _router = null;
@@ -103,9 +115,43 @@ internal sealed class MirrorWindow : Form
         base.WndProc(ref m);
     }
 
+
+    // --- Z-order
+
+    private void OnForegroundChanged()
+    {
+        if (!IsHandleCreated || _router == null)
+            return;
+
+        if (_router.AppHasFocus())
+        {
+            if (_aboveTaskbar)
+            {
+                _topmost = true;
+                _raises.Clear();
+                _zOrderTimer.Start();
+            }
+
+            Native.SetWindowPos(Handle, _aboveTaskbar ? Native.HWND_TOPMOST : Native.HWND_TOP, 0, 0, 0, 0, Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE);
+            return;
+        }
+
+        if (!_topmost)
+            return;
+
+        _topmost = false;
+        _zOrderTimer.Stop();
+        Native.SetWindowPos(Handle, Native.HWND_NOTOPMOST, 0, 0, 0, 0, Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE);
+
+        var foreground = Native.GetForegroundWindow();
+
+        if (foreground != IntPtr.Zero && foreground != Handle && (Native.GetWindowLongPtr(foreground, Native.GWL_EXSTYLE).ToInt64() & Native.WS_EX_TOPMOST) == 0)
+            Native.SetWindowPos(Handle, foreground, 0, 0, 0, 0, Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE);
+    }
+
     private void KeepOnTop()
     {
-        if (!IsBelowTaskbar())
+        if (!_topmost || !IsBelowTaskbar())
             return;
 
         var now = DateTime.UtcNow;

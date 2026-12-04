@@ -55,13 +55,16 @@
 
 ## 0.3.4
 
-- a) CHANGE Flatter driver folder (Developer) [waiting for decision]
-- b) CHANGE Rename the tab "Bedienung" to "Start", English "Main" (Concept 2.1) [ready to build]
-- c) CHANGE Flat program icon (tile with split monitor), also the .exe icon (Concept 2.1) [ready to build]
-- d) CHANGE Area no longer always on top; with "Full height" only while the app has the focus (Concept 2.1) [ready to build]
-- e) FIX Busy animation no longer waits for the app (Concept 2.1) [ready to build]
-- f) FIX State pill "AKTIV" only once the area really runs (Concept 2.1) [ready to build]
-- g) FIX Ask in the program before the driver installation (Concept 2.1) [ready to build]
+- b) CHANGE Rename the tab "Bedienung" to "Start", English "Main" (Concept 2.1) [built – test]
+- c) CHANGE Flat program icon (tile with split monitor), also the .exe icon (Concept 2.1) [built – test]
+- d) CHANGE Area no longer always on top; with "Full height" only while the app has the focus (Concept 2.1) [built – test]
+- e) FIX Busy animation no longer waits for the app (Concept 2.1) [built – test]
+- f) FIX State pill "AKTIV" only once the area really runs (Concept 2.1) [built – test]
+- g) FIX Ask in the program before the driver installation (Concept 2.1) [built – test]
+
+## 0.3.5
+
+- a) CHANGE Flatter driver folder (Developer) [waiting for decision] – moved from 0.3.4 (0.3.4 built without it)
 
 ## Later
 

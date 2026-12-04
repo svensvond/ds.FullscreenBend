@@ -1,6 +1,7 @@
 // Runs the bend: prepares the driver (settings file + reload via control pipe; elevated only for install or a crashed
 // driver), connects and sizes the virtual display outside all real displays on the chosen side (top-aligned), shows mirror, frame and splitter windows, moves the
-// configured window onto the virtual display; reapplies on changes (queued while busy); disconnects on exit.
+// configured window onto the virtual display afterwards in the background; reapplies on changes (queued while busy);
+// disconnects on exit. Stop abandons a running setup at once (it ends at its next step).
 // While applying, the running windows stay (mouse switching suspended, splitter locked) under a greyed busy overlay of the
 // new area; they are replaced only when the new size is ready. If a new size fails, the previous one is applied again.
 // Depends on: BendConfig, DisplayLayout, VirtualDisplay, DriverConfig, DriverSetup, MirrorWindow, SplitterWindow,
@@ -28,6 +29,7 @@ internal sealed class BendController : IDisposable
     private BendConfig? _pending;
     private bool _pendingMove;
     private bool _busy;
+    private bool _abandoned;
     private int _generation;
     private Size _lastSize;
     private BusyOverlay? _busyOverlay;
@@ -36,7 +38,11 @@ internal sealed class BendController : IDisposable
 
     public event Action? ActiveChanged;
 
-    public bool IsActive => _mirrorWindow != null || _busy;
+    public bool IsActive => _mirrorWindow != null || (_busy && !_abandoned);
+
+    public bool IsRunning => _mirrorWindow != null && !_busy;
+
+    public Func<bool>? ConfirmInstall { get; set; }
 
     public bool RestartExplorer { get; set; } = true;
 
@@ -91,10 +97,19 @@ internal sealed class BendController : IDisposable
 
     public async Task ApplyAsync(BendConfig config, bool moveWindow)
     {
+        if (!_busy && GetDriverState() == DriverState.Missing && ConfirmInstall != null && !ConfirmInstall())
+        {
+            Report("StatusInstallDeclined");
+            return;
+        }
+
+        _abandoned = false;
+
         if (_busy)
         {
             _pending = config.Clone();
             _pendingMove |= moveWindow;
+            ActiveChanged?.Invoke();
             return;
         }
 
@@ -153,6 +168,7 @@ internal sealed class BendController : IDisposable
         _generation++;
         _pending = null;
         _pendingMove = false;
+        _abandoned = _busy;
 
         HideBusy();
         StopWindows();
@@ -249,14 +265,13 @@ internal sealed class BendController : IDisposable
             _splitterWindow = new SplitterWindow(_layout);
             _splitterWindow.DragStarted += OnSplitterDragStarted;
             _splitterWindow.DragCompleted += OnSplitterDragCompleted;
-            _splitterWindow.Show();
-
-            if (config.WindowTitle.Length > 0)
-                await MoveWindowAsync(config.WindowTitle, moveWindow ? 60 : 3);
+            _splitterWindow.Show(_mirrorWindow);
 
             HideBusy();
 
-            if (config.WindowTitle.Length == 0)
+            if (config.WindowTitle.Length > 0)
+                _ = FetchWindowAsync(config.WindowTitle, moveWindow ? 60 : 3);
+            else
                 ReportActive();
 
             return true;
@@ -300,7 +315,9 @@ internal sealed class BendController : IDisposable
 
     public async Task MoveWindowAsync(string pattern, int waitSeconds)
     {
-        if (_layout == null || pattern.Trim().Length == 0)
+        var layout = _layout;
+
+        if (layout == null || pattern.Trim().Length == 0)
             return;
 
         var deadline = DateTime.UtcNow.AddSeconds(waitSeconds);
@@ -308,11 +325,14 @@ internal sealed class BendController : IDisposable
 
         while (true)
         {
+            if (_layout != layout)
+                return;
+
             var window = WindowFinder.FindFirst(pattern);
 
-            if (window is { } found && _layout != null)
+            if (window is { } found)
             {
-                await PlaceWindowAsync(found.Handle, _layout);
+                await PlaceWindowAsync(found.Handle, layout);
                 Report("StatusWindowMoved", found.Title);
                 return;
             }
@@ -333,6 +353,19 @@ internal sealed class BendController : IDisposable
         }
     }
 
+
+    private async Task FetchWindowAsync(string pattern, int waitSeconds)
+    {
+        try
+        {
+            await MoveWindowAsync(pattern, waitSeconds);
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Fetching the window failed: {ex}");
+            Report("StatusError", ex.Message);
+        }
+    }
 
     private async Task PlaceWindowAsync(IntPtr handle, DisplayLayout layout)
     {

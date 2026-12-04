@@ -2,9 +2,9 @@
 // as an app bar (maximized local windows use only the rest) is switched off by ReserveArea: the app bar edge counts as a
 // screen edge for Windows snap; other windows may cover the area. When the app on the virtual display gets the focus it
 // comes to the front. A window dropped on the area is moved for the mouse router (MouseRouter); while one would be
-// moved between area and monitor, WindowHintWindow frames it.
+// moved between area and monitor, WindowFade makes it half see-through.
 // After an Explorer restart (TaskbarCreated) it registers the app bar again.
-// Depends on: Native, DisplayLayout, DesktopMirror (rendering), MouseRouter (cursor switching), WindowHintWindow,
+// Depends on: Native, DisplayLayout, DesktopMirror (rendering), MouseRouter (cursor switching), WindowFade,
 // SplitterWindow (bar width).
 
 namespace ds.FullscreenBend;
@@ -17,7 +17,7 @@ internal sealed class MirrorWindow : Form
 
     private DesktopMirror? _mirror;
     private MouseRouter? _router;
-    private WindowHintWindow? _hint;
+    private WindowFade? _fade;
     private System.Windows.Forms.Timer? _hintTimer;
     private bool _appBarRegistered;
     private IntPtr _foregroundHook;
@@ -73,9 +73,9 @@ internal sealed class MirrorWindow : Form
         });
         _router.Install();
 
-        _hint = new WindowHintWindow();
+        _fade = new WindowFade();
         _hintTimer = new System.Windows.Forms.Timer { Interval = 15 };
-        _hintTimer.Tick += (_, _) => _hint.ShowAround(_router?.GetHintBounds(Cursor.Position));
+        _hintTimer.Tick += (_, _) => _fade.Show(_router?.GetHintWindow(Cursor.Position) ?? IntPtr.Zero);
         _hintTimer.Start();
 
         _foregroundProc = (_, _, _, _, _, _, _) => OnForegroundChanged();
@@ -88,9 +88,8 @@ internal sealed class MirrorWindow : Form
         _hintTimer?.Dispose();
         _hintTimer = null;
 
-        _hint?.Close();
-        _hint?.Dispose();
-        _hint = null;
+        _fade?.Show(IntPtr.Zero);
+        _fade = null;
 
         if (_foregroundHook != IntPtr.Zero)
         {

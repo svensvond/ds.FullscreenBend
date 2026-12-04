@@ -65,6 +65,8 @@ internal static class AppTheme
         resources["Accent"] = Freeze(new SolidColorBrush(a));
         resources["AccentSoft"] = Freeze(new SolidColorBrush(WithAlpha(a, 0x29)));
         resources["AccentHover"] = Freeze(new SolidColorBrush(WithAlpha(a, 0x45)));
+        resources["AccentFaint"] = Freeze(new SolidColorBrush(WithAlpha(a, 0x1A)));
+        resources["AccentEdge"] = Freeze(new SolidColorBrush(WithAlpha(a, 0x5A)));
         resources["AccentLight"] = Freeze(new SolidColorBrush(Mix(a, Colors.White, 0.35)));
         resources["AccentColor"] = a;
         resources["Bg"] = Freeze(new SolidColorBrush(Translucent ? WithAlpha(b, GlassAlpha) : b));

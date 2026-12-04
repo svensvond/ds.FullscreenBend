@@ -1,4 +1,4 @@
-// Program settings: language, log line break, Explorer restart option, close button behaviour, dragging into the area, frame style, recently used .fb files,
+// Program settings: language, log line break, Explorer restart option, close button behaviour, dragging into the area, frame style, recently used .fb files and moved apps,
 // the current bend setup and the main window size and position. Stored as JSON in %LOCALAPPDATA%\ds.FullscreenBend\settings.json.
 // Depends on: BendConfig, Texts (AppLanguage), Log.
 
@@ -36,6 +36,8 @@ internal sealed class AppSettings
 
     public List<string> RecentConfigs { get; set; } = [];
 
+    public List<RecentApp> RecentApps { get; set; } = [];
+
     public BendConfig Bend { get; set; } = new();
 
     public double WindowWidth { get; set; }
@@ -62,6 +64,17 @@ internal sealed class AppSettings
 
     private const int MaxRecentConfigs = 10;
 
+    private const int MaxRecentApps = 8;
+
+    public void AddRecentApp(RecentApp app)
+    {
+        RecentApps.RemoveAll(entry => string.Equals(entry.Process, app.Process, StringComparison.OrdinalIgnoreCase));
+        RecentApps.Insert(0, app);
+
+        if (RecentApps.Count > MaxRecentApps)
+            RecentApps.RemoveRange(MaxRecentApps, RecentApps.Count - MaxRecentApps);
+    }
+
     public static AppSettings Load()
     {
         try
@@ -86,6 +99,17 @@ internal sealed class AppSettings
         Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
         File.WriteAllText(FilePath, JsonSerializer.Serialize(this, JsonOptions));
     }
+}
+
+internal sealed class RecentApp
+{
+    public string Process { get; set; } = "";
+
+    public string Name { get; set; } = "";
+
+    public string Title { get; set; } = "";
+
+    public string Path { get; set; } = "";
 }
 
 internal enum DragMode

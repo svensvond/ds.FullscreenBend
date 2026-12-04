@@ -1,4 +1,6 @@
-// One bend setup: side, width share, window title pattern. Saved as .fb file (JSON).
+// One bend setup: side, width share, the app to move (program or title pattern) and whether it is moved automatically,
+// and the mode "movable window" (position, size choice, always on top). Saved as .fb file (JSON); old files with
+// "windowTitle" are read as a title pattern.
 // Depends on: nothing.
 
 using System.Text.Json;
@@ -11,11 +13,18 @@ internal sealed class BendConfig
     public const int MinPercent = 10;
     public const int MaxPercent = 95;
     public const string FileExtension = ".fb";
+    public const string FreeSize = "free";
+    public const int MinWindowWidth = 480;
+    public const int MinWindowHeight = 300;
+
+    public static readonly string[] Sizes16x9 = ["1280x720", "1600x900", "1920x1080", "2560x1440"];
+    public static readonly string[] Sizes4x3 = ["640x480", "800x600", "1024x768", "1600x1200"];
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         WriteIndented = true,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }
     };
 
@@ -23,7 +32,41 @@ internal sealed class BendConfig
 
     public int Percent { get; set; } = 70;
 
-    public string WindowTitle { get; set; } = "";
+    public string Target { get; set; } = "";
+
+    public TargetKind TargetKind { get; set; } = TargetKind.Pattern;
+
+    public string TargetName { get; set; } = "";
+
+    public bool AutoMove { get; set; } = true;
+
+    public bool Floating { get; set; }
+
+    public string WindowSize { get; set; } = FreeSize;
+
+    public int WindowX { get; set; } = -1;
+
+    public int WindowY { get; set; } = -1;
+
+    public int WindowWidth { get; set; } = 1920;
+
+    public int WindowHeight { get; set; } = 1080;
+
+    public bool Topmost { get; set; } = true;
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? WindowTitle
+    {
+        get => null;
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value) && Target.Length == 0)
+            {
+                Target = value;
+                TargetKind = TargetKind.Pattern;
+            }
+        }
+    }
 
     [JsonIgnore]
     public bool MirrorOnLeft
@@ -32,17 +75,57 @@ internal sealed class BendConfig
         set => Side = value ? "left" : "right";
     }
 
+    [JsonIgnore]
+    public bool HasTarget => Target.Trim().Length > 0;
+
+    [JsonIgnore]
+    public bool IsFixedSize => FixedSize != null;
+
+    [JsonIgnore]
+    public (int Width, int Height)? FixedSize
+    {
+        get
+        {
+            var parts = WindowSize.Split('x');
+
+            return parts.Length == 2 && int.TryParse(parts[0], out var width) && int.TryParse(parts[1], out var height) ? (width, height) : null;
+        }
+    }
+
     public BendConfig Normalize()
     {
         Percent = Math.Clamp(Percent, MinPercent, MaxPercent);
         Side = MirrorOnLeft ? "left" : "right";
-        WindowTitle ??= "";
+        Target = (Target ?? "").Trim();
+        TargetName ??= "";
+        WindowSize = string.IsNullOrWhiteSpace(WindowSize) ? FreeSize : WindowSize;
+
+        if (FixedSize is { } size)
+        {
+            WindowWidth = size.Width;
+            WindowHeight = size.Height;
+        }
+
+        WindowWidth = Math.Max(MinWindowWidth, WindowWidth / 8 * 8);
+        WindowHeight = Math.Max(MinWindowHeight, WindowHeight);
         return this;
     }
 
     public BendConfig Clone()
     {
         return (BendConfig)MemberwiseClone();
+    }
+
+    public bool SameTarget(BendConfig other)
+    {
+        return Target == other.Target && TargetKind == other.TargetKind;
+    }
+
+    public bool SameGeometry(BendConfig other)
+    {
+        return Floating == other.Floating && (Floating
+            ? WindowWidth == other.WindowWidth && WindowHeight == other.WindowHeight && MirrorOnLeft == other.MirrorOnLeft
+            : Percent == other.Percent && MirrorOnLeft == other.MirrorOnLeft);
     }
 
     public static BendConfig Load(string path)
@@ -57,4 +140,11 @@ internal sealed class BendConfig
     {
         File.WriteAllText(path, JsonSerializer.Serialize(this, JsonOptions));
     }
+}
+
+internal enum TargetKind
+{
+    Pattern,
+
+    App
 }

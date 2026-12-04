@@ -1,6 +1,8 @@
 // Geometry of one run: physical main display, the usable band (full height or above/below the taskbar),
 // the virtual display and the mirror area on the main display.
 // Virtual width = share of the main display width, rounded to a multiple of 8; the mirror area has exactly the virtual size.
+// As a movable window ("Floating") the virtual display has the window's inner size and the area lies where the window
+// is (kept on the main display, below its title bar); the area moves with the window (MirrorArea is updated).
 // The virtual display sits outside all real displays on the chosen side (top-aligned), so Citrix can combine it with its neighbour.
 // Without full height the band follows the monitor work area (keeps the taskbar space even while Explorer has pushed the
 // taskbar aside for a covering window); the taskbar position is only a fallback.
@@ -18,9 +20,11 @@ internal sealed class DisplayLayout
 
     public required Rectangle VirtualBounds { get; init; }
 
-    public required Rectangle MirrorArea { get; init; }
+    public required Rectangle MirrorArea { get; set; }
 
     public required bool MirrorOnLeft { get; init; }
+
+    public bool Floating { get; init; }
 
     public static Rectangle GetPhysicalBounds()
     {
@@ -53,6 +57,24 @@ internal sealed class DisplayLayout
             Native.ABE_TOP => Rectangle.FromLTRB(physical.Left, Math.Max(physical.Top, taskbar.Bottom), physical.Right, physical.Bottom),
             _ => physical
         };
+    }
+
+    public static Size GetVirtualSize(Rectangle physical, Rectangle band, BendConfig config)
+    {
+        return config.Floating ? new Size(config.WindowWidth, config.WindowHeight) : GetVirtualSize(physical, band, config.Percent);
+    }
+
+    public static Rectangle GetWindowArea(Rectangle band, BendConfig config)
+    {
+        var width = Math.Min(config.WindowWidth, band.Width);
+        var height = Math.Min(config.WindowHeight, band.Height - FloatingFrameWindow.TitleHeight);
+        var x = config.WindowX < 0 ? band.Left + (band.Width - width) / 2 : config.WindowX;
+        var y = config.WindowY < 0 ? band.Top + (band.Height - height) / 2 : config.WindowY;
+
+        x = Math.Clamp(x, band.Left - width + 200, band.Right - 200);
+        y = Math.Clamp(y, band.Top + FloatingFrameWindow.TitleHeight, band.Bottom - 100);
+
+        return new Rectangle(x, y, config.WindowWidth, config.WindowHeight);
     }
 
     public static Size GetVirtualSize(Rectangle physical, Rectangle band, int percent)
@@ -95,9 +117,10 @@ internal sealed class DisplayLayout
         return new Rectangle(left, band.Top, width, band.Height);
     }
 
-    public static DisplayLayout Create(Rectangle physical, Rectangle band, string virtualDeviceName, Rectangle virtualBounds, bool mirrorOnLeft)
+    public static DisplayLayout Create(Rectangle physical, Rectangle band, string virtualDeviceName, Rectangle virtualBounds, BendConfig config)
     {
-        var area = GetMirrorArea(physical, band, virtualBounds.Width, mirrorOnLeft);
+        var mirrorOnLeft = config.MirrorOnLeft;
+        var area = config.Floating ? GetWindowArea(band, config) : GetMirrorArea(physical, band, virtualBounds.Width, mirrorOnLeft);
 
         Log.Verbose($"Physical {physical}, band {band}, virtual {virtualDeviceName} {virtualBounds}, mirror {area}.");
 
@@ -107,7 +130,8 @@ internal sealed class DisplayLayout
             VirtualDeviceName = virtualDeviceName,
             VirtualBounds = virtualBounds,
             MirrorArea = area,
-            MirrorOnLeft = mirrorOnLeft
+            MirrorOnLeft = mirrorOnLeft,
+            Floating = config.Floating
         };
     }
 }

@@ -1,9 +1,11 @@
 # Tests
 
+From 0.4.0 "▶" / "■" means a click on the system state (rocker switch) on the tab "Start".
+
 a) Setup, virtual display, stuck driver (0.2.0, 0.2.1, 0.2.3, 0.2.7, 0.2.8, 0.3.0, 0.3.1, 0.3.9.8)
-   - Where: start `publish\ds.FullscreenBend.exe`, tab "Start", Start/Stop (▶) in the footer.
+   - Where: start `publish\ds.FullscreenBend.exe`, tab "Start", start/stop by a click on the system state (rocker switch).
    - Do: Side "links", ▶; look in the Windows display settings; in Citrix choose "Benutzerdefiniertes Layout" 2 + 3. Then side "rechts" and Apply, look again, in Citrix choose 1 + 3. Change the share several times; Exit.
-   - Expected: With "links" the virtual display sits left of monitor 2, with "rechts" right of monitor 1, both aligned at the top; the monitor picture in the tab shows the same position. Citrix accepts the combination. No administrator prompt when changing. If the driver does not come back: a warning "Treiber reagiert nicht" (yellow stripe on top, yellow "!", text: only the driver of the virtual display is restarted) asks at once; "Treiber neu starten" restarts it (administrator prompt), "Später" leaves the footer hint "Treiber hängt …" and ↻ in "Einstellungen" → "Treiber". After Exit the display is gone.
+   - Expected: With "links" the virtual display sits left of monitor 2, with "rechts" right of monitor 1, both aligned at the top; the monitor picture in the tab shows the same position. Citrix accepts the combination. No administrator prompt when changing. If the driver does not come back: a warning "Treiber reagiert nicht" (yellow stripe on top, yellow "!", text: only the driver of the virtual display is restarted) asks at once; "Treiber neu starten" restarts it (administrator prompt), "Später" leaves the hint "Treiber hängt …" in the system state and ↻ in "Einstellungen" → "Treiber". After Exit the display is gone.
    - Checked by me: builds without errors; monitor picture shows the virtual display left of 2. Connecting on the side not live.
    Result:
 
@@ -14,11 +16,11 @@ b) Mirror picture, mouse switch with focus (0.1.0, 0.2.0, 0.2.7, 0.2.9, 0.3.1, 0
    - Checked by me: builds without errors; not live.
    Result:
 
-c) Glass design, footer, Start/Stop, Apply/Reset, window size and position, state pill, settings cards (0.2.0–0.3.5, 0.3.7)
+c) Glass design, footer, Apply/Reset, window size and position, tabs, settings cards (0.2.0–0.3.5, 0.3.7, 0.4.0)
    - Where: main window "ds.FullscreenBend".
-   - Do: Start the program; switch through all three tabs. Side "rechts", share 60 %, in "Einstellungen" frame "Leuchtend" – then Reset (↺); same again and Apply (✓) – also with the area running. Drag the window larger and move it. Exit and restart (look at the tab "Start" right after the start). Move the window onto a second monitor, exit, disconnect that monitor (or change the layout), start again. ▶, ■, ▶; hover over all footer buttons. ▶ and watch the state pill while the area is set up; ▶ again and press ■ during the setup.
-   - Expected: Translucent, blurred window with rounded corners, no version in the title bar. Tab change: the orange pill slides to the new tab, the content slides in. Footer: Exit (⏻) left, only red on hover; right Reset, Apply, divider, Start/Stop (▶ ↔ ■), each with tooltip. Changes only take effect with Apply; Apply and Reset are only active with changes and greyed out again right after Reset or Apply – also while the area runs with a window title. First tab is called "Start" ("Main" in English) and shows its content right after the start. Size and position stay after restart; if the window would be off screen, it opens centred on the main monitor. Settings show the cards "Aussehen" (colours, language) and "Verhalten" (close minimizes, frame, Explorer). State pill right: "Wird aufgebaut …" during setup, "AKTIV" in green with a running heartbeat line only once the area runs, or "Gestoppt"; ■ during setup switches pill and button to "Gestoppt" / ▶ at once. Size and values stay after restart.
-   - Checked by me: builds without errors, starts without error in the log; not looked at (no screenshot), glass effect unchecked.
+   - Do: Start the program; switch through all three tabs. Change the share in the monitor picture, in "Einstellungen" frame "Leuchtend" – then Reset (↺); same again and Apply (✓) – also with the area running. Drag the window larger and move it. Exit and restart (look at the tab "Start" right after the start). Move the window onto a second monitor, exit, disconnect that monitor (or change the layout), start again. Hover over the footer buttons.
+   - Expected: Translucent, blurred window with rounded corners; no badge "AKTIV" in the title bar any more. Tabs: a row, icon left of the text; the chosen tab has orange text on a see-through orange surface with a thin orange edge, which slides to the new tab; the content slides in. Footer: only Exit (⏻) left, only red on hover; right Reset and Apply with tooltips – no Start/Stop and no status text. Changes only take effect with Apply; Apply and Reset are only active with changes. Size and position stay after restart; if the window would be off screen, it opens centred on the main monitor.
+   - Checked by me: builds without errors and warnings; not looked at (no screenshot), not live.
    Result:
 
 d) Area height, Explorer load, area in front (0.2.2–0.2.6, 0.3.1, 0.3.4, 0.3.6, 0.3.9.9)
@@ -28,11 +30,11 @@ d) Area height, Explorer load, area in front (0.2.2–0.2.6, 0.3.1, 0.3.4, 0.3.6
    - Checked by me: compiles and starts without errors; not live.
    Result:
 
-e) Window by title, title dialog, found window, send button (0.2.2, 0.2.5, 0.3.1, 0.3.2, 0.3.3, 0.3.6, 0.3.9.1)
-   - Where: tab "Start" → "App"; PowerShell.
-   - Do: Click into the field "Fenstertitel", type "editor" right away, use ↓ and Enter; open again, click an entry; open again, Esc. Enter a title with no open window; then open the window. ✕ next to the field. With the area running move the app off the virtual display, then click the send arrow next to the field; stop the area and hover over it. With the program running `publish\ds.FullscreenBend.exe -window "adz*" -size 70`; exit and run the same command again.
-   - Expected: The dialog in the glass design opens with the cursor in the input; the list filters while typing and highlights the match in orange; "Kein offenes Fenster passt." when nothing matches. Enter takes the entry chosen with ↓ (else the input), a click takes the title, Esc changes nothing. After Apply the window sits on the virtual display. Without a matching window a yellow warning below the field; within 2 s after the window opens it changes to grey "✓ Gefunden: „<title>“" with the full title of the found window (also as tooltip), and back to the warning when it closes. The send arrow puts the found window onto the virtual display again; it is greyed out while the area is stopped or no window is found, its tooltip names the window. The command sets 70 % and fetches the first matching window.
-   - Checked by me: builds without errors; dialog not looked at, not live.
+e) Card "App": app picker, pattern, move now, move automatically (0.2.2, 0.2.5, 0.3.1–0.3.3, 0.3.6, 0.3.9.1, 0.4.0)
+   - Where: tab "Start" → card "App"; PowerShell.
+   - Do: Click on the app (icon, name, title): the dialog "App auswählen" opens. Type a part of a program name, ↓ and Enter; open again, click a line; open again, type "Citrix*" with no line marked and Enter; open again, Esc. Apply each time. Close the chosen app and look at the card. With the area running move the app off the virtual display, then "Jetzt verschieben". Click the bar "Automatisch verschieben" (off, Apply, ▶ start), then on again. With the program running `publish\ds.FullscreenBend.exe -window "adz*" -size 70`.
+   - Expected: The dialog shows a filter field (typing starts at once) and the groups "Zuletzt verschoben" (also apps not open right now, greyed, "nicht geöffnet") and "Offene Fenster", each line with icon, program name and window title. A line taken saves the app (program): the card shows icon, program name and the current window title, "Gerade nicht geöffnet" when it is closed. Text taken without a marked line saves a pattern: the card shows „Citrix*“ and "Muster – passt auf …" or "Muster – kein passendes Fenster offen". After Apply the app's window sits on the virtual display and appears under "Zuletzt verschoben" next time. "Jetzt verschieben" puts it there at once; it is greyed out while the area is stopped or no window is found. Bar on: orange with glowing dot and "Automatisch verschieben – an"; off: grey, app row and button hidden, nothing is moved on Start. The command sets 70 % and fetches the first window matching the pattern.
+   - Checked by me: builds without errors; dialog and card not looked at, not live.
    Result:
 
 f) Dragging the border, busy animation (0.2.2, 0.2.6, 0.3.1, 0.3.3, 0.3.4, 0.3.9.16)
@@ -112,11 +114,11 @@ p) Accent and base colour (0.3.3)
    - Checked by me: builds without errors; not looked at.
    Result:
 
-q) Drag windows into and out of the area (0.3.3, 0.3.6, 0.3.9.17)
+q) Drag windows into and out of the area (0.3.3, 0.3.6, 0.3.9.17, 0.4.0)
    - Where: area running; a local window, e.g. Notepad; "Einstellungen" → "Verhalten" → "Fenster in den Bereich ziehen" (Aus / Mit Strg / Automatisch).
    - Do: "Mit Strg": drag the window over the area and let go – without Ctrl, then with Ctrl. "Automatisch" + Apply: again without Ctrl. "Aus" + Apply: again with Ctrl. Then drag a window inside the area over the edge of the area onto the 4K monitor; also resize a window in the area at its border up to the edge.
-   - Expected: Also with the main window of the program and without Ctrl: dragging it over the edge of the area shows no snap preview (no blurred surface). While dragging the cursor stays on the 4K monitor; no snap at any time (no bar, no outline, no "Andockhilfe" afterwards). While letting go would move the window in (Ctrl held, or "Automatisch"), and while a window in the area comes close to its edge with Ctrl held (or "Automatisch"), the window has an accent frame with glow that follows it; it appears and disappears as Ctrl is pressed or released. Dragging out without Ctrl ("Mit Strg") or with "Aus": the window stops at the edge of the area; pressing Ctrl there lets it go on. "Mit Strg" (default): without Ctrl the window stays where dropped, with Ctrl it lands on the virtual display at the matching spot without jumping back to where the drag began first and without the snap helper. "Automatisch": lands there without Ctrl. "Aus": never moves. Dragging out: as soon as the window touches the edge of the virtual display it changes over to the 4K monitor at the same spot (nothing of it appears on the monitor next to the virtual display) and follows the mouse until letting go – it never goes back to its old place on the virtual display, also not with the program's own window; letting go over the area again follows the setting. Resizing at the edge does not move the window out. Moving the pointer out over the inner edge (towards the border) and pressing right away never moves the border; the share stays.
-   - Checked by me: compiles and starts without errors; the log showed the cause (cancelling put window and pointer back); not live; maximized windows and resizing are left out of the change-over; whether Windows snaps on the 4K monitor while the drag goes on is untested.
+   - Expected: No snap at any time (no bar, no outline, no "Andockhilfe"). While letting go would move the window in (Ctrl held, or "Automatisch"), and while a window in the area comes close to its edge with Ctrl held (or "Automatisch"), the window itself is half see-through (no frame any more, nothing lags behind); it becomes solid again as Ctrl is released, after dropping and when it leaves that spot. "Mit Strg" (default): without Ctrl the window stays where dropped, with Ctrl it lands on the virtual display at the matching spot. "Automatisch": lands there without Ctrl. "Aus": never moves. Dragging out: as soon as the window touches the edge of the virtual display it changes over to the 4K monitor at the same spot and follows the mouse; without Ctrl ("Mit Strg") or with "Aus" it stops at the edge. Resizing at the edge does not move the window out. Windows that are see-through by themselves keep their own look afterwards.
+   - Checked by me: compiles without errors; not live; whether every program accepts the see-through state (e.g. browsers, UWP apps) is untested.
    Result:
 
 r) Dark background on the virtual display (0.3.9.13)
@@ -131,4 +133,25 @@ s) Feedback when pressing a button (0.3.9.16)
    - Do: Press and hold buttons for a moment, then let go; also press and move the mouse away before letting go.
    - Expected: Each button sinks in a little and a short accent ring lights up while pressed; on letting go or leaving it springs back and the ring fades. Nothing else changes (sizes, layout, colours).
    - Checked by me: compiles and starts without errors; not live.
+   Result:
+
+t) Monitor picture by dragging (0.4.0)
+   - Where: tab "Start" → card "Virtueller Monitor".
+   - Do: Look at the picture. Drag the white handle; click it and press ← →; turn the mouse wheel over the picture. Drag the orange area to the other half of monitor 1 and let go. Set a small share (10 %) and a large one (95 %). Reset; then Apply with the area running.
+   - Expected: Monitors with black frame and stand on a desk edge, each in its real aspect ratio at the same scale; the number big in the middle (1 = 4K monitor), hidden when a monitor is too small for it; the virtual monitor orange with dashed edge, a cable runs from it to the area. No legend, no rows "Seite" and "Anteil der Breite". The handle changes the share (shown in the area), ← → and the wheel by 1 %; the real monitors stay put. Dropped on the other half, area and virtual monitor change side. The system state shows the values; everything only takes effect with Apply.
+   - Checked by me: builds without errors; not looked at, not live.
+   Result:
+
+u) System state with rocker switch (0.4.0)
+   - Where: tab "Start", card below "App".
+   - Do: Click the card (start), watch it during the setup, then click again (stop). Uninstall the driver (or on a machine without it) and click.
+   - Expected: Rocker switch with I/O, big "Aktiv" (orange) / "Wird aufgebaut …" / "Gestoppt", next to it "Bereich läuft" / "Bereich und virtuelle Anzeige getrennt" with the values (share and side or "Fenster", pixel size) – also when stopped; below it the last status message. While running the "I" glows softly on and off. Without driver the card is faded and does not start (tooltip says why).
+   - Checked by me: builds without errors; not looked at, not live.
+   Result:
+
+v) Movable window (0.4.0)
+   - Where: tab "Start" → card "Virtueller Monitor", row "Verschiebbares Fenster" with the size box.
+   - Do: Switch on "Verschiebbares Fenster", size "frei", Apply (area running). Drag the window at its title bar, then at a corner and an edge; switch "Immer oben" in its title bar off and on and click another window over it. Choose "1280 × 720" and Apply; try to resize. Drag the window rectangle in the monitor picture and Apply. Switch the option off and Apply. Exit and start again.
+   - Expected: Instead of the strip the area is a window with a thin title bar (program name, size, "Immer oben"). Moving takes the picture along at once, the mouse still switches into the app. Resizing shows "Neue Größe W × H" in the title bar; on letting go the virtual display gets that size (busy animation) and the app fills it. With "Immer oben" on, other windows stay below it. Fixed sizes (16:9 and 4:3 groups) give exactly that size; the edges no longer resize, the window only moves. Size box greyed while the option is off. Position, size and "Immer oben" stay after restart; off again brings back the strip at the edge.
+   - Checked by me: builds without errors; not looked at, not live; the speed of a new size (driver reload) is untested.
    Result:

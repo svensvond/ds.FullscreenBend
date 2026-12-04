@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.0.0-alpha
+
+### CHANGE
+
+1. CHANGE Monitor picture by dragging: The card "Virtueller Monitor" shows the monitors as real monitors with frame and stand on a desk edge, each in its real aspect ratio at one scale, the number big in the middle; the virtual monitor is orange and dashed, a cable leads to the area. Dragging the white handle sets the share, a click on it and ← → or the mouse wheel change it by 1 %; dragging the area to the other half switches the side. Legend and the rows "Seite" and "Anteil der Breite" are gone.
+2. CHANGE Card "App" with app picker: A click on the app opens "App auswählen" with "Zuletzt verschoben" and "Offene Fenster" (icon, program, window title); a line saves the program, typed text saves a title pattern. "Jetzt verschieben" moves it at once; the bar "Automatisch verschieben" switches the automatic moving on and off (off hides app and button). The text field "Fenstertitel" and its ✕ are gone.
+3. CHANGE System state with rocker switch: Below the card "App" a big display with a rocker switch I/O, "Aktiv" / "Gestoppt" and the values (also when stopped) plus the last message; a click starts or stops. The badge "AKTIV" in the title bar and Start/Stop and the status text in the footer are gone.
+4. CHANGE Dragged window see-through instead of a frame: While letting go would move a window into or out of the area, the window itself is half see-through; the lagging frame is gone.
+5. CHANGE Tabs in a new form: A row with the icon left of the text; the chosen tab has orange text on a see-through orange surface that slides along.
+
+### NEW
+
+1. NEW Glowing rocker switch: While the system runs, the "I" of the rocker switch glows softly on and off.
+2. NEW Movable window: With "Verschiebbares Fenster" below the monitor picture the area becomes a window with a thin title bar (name, size, "Immer oben") instead of the strip at the edge. It moves at its title bar and can be resized at corners and edges – the virtual display takes over the size; or a fixed size (16:9: 1280 × 720 … 2560 × 1440, 4:3: 640 × 480 … 1600 × 1200), then it only moves. Position, size and "Immer oben" are remembered.
+
 ## 0.3.9.17-alpha
 
 ### FIX

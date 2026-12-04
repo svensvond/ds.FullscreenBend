@@ -15,7 +15,7 @@
 // On dropping, Windows' own drag ends normally (the window stays where it was let go; cancelling would put it back where
 // the drag began first); the receiver moves it once the drag has ended (IsMoving).
 // Dragging out follows DragIntoArea too (MayCross); when it is not allowed the cursor is held so the window stops at the
-// edge of the virtual display. GetHintBounds tells the mirror window which dragged window to frame (would cross now).
+// edge of the virtual display. GetHintWindow tells the mirror window which dragged window to fade (would cross now).
 // The way out: as soon as a dragged window would cross the edge of the virtual display (its part beyond would really
 // lie on the neighbouring monitor), the cursor jumps to the matching spot on the area and Windows' own drag carries the
 // window along: it then lies on the local display where it was seen in the area (HandOver). A cursor reaching the edge
@@ -249,24 +249,24 @@ internal sealed class MouseRouter : IDisposable
         return (window, new Rectangle(left, top, width, height));
     }
 
-    public Rectangle? GetHintBounds(Point cursor)
+    public IntPtr GetHintWindow(Point cursor)
     {
         if (!MayCross())
-            return null;
+            return IntPtr.Zero;
 
         var window = GetDraggedWindow(false);
 
         if (window == IntPtr.Zero || window == _mirrorHandle || Native.IsZoomed(window) || IsResizing(cursor)
             || !Native.GetWindowRect(window, out var rect))
-            return null;
+            return IntPtr.Zero;
 
         var bounds = Rectangle.FromLTRB(rect.Left, rect.Top, rect.Right, rect.Bottom);
 
         if (_layout.MirrorArea.Contains(cursor))
-            return bounds;
+            return window;
 
         var near = Rectangle.Inflate(_layout.VirtualBounds, -HintEdge, -HintEdge);
-        return _layout.VirtualBounds.Contains(cursor) && !near.Contains(bounds) ? bounds : null;
+        return _layout.VirtualBounds.Contains(cursor) && !near.Contains(bounds) ? window : IntPtr.Zero;
     }
 
     public static bool IsMoving(IntPtr window)
@@ -339,7 +339,7 @@ internal sealed class MouseRouter : IDisposable
         var clamped = Clamp(next, virtualBounds);
         var mapped = Map(clamped, virtualBounds, mirror);
 
-        var splitter = SplitterWindow.TabWidth;
+        var splitter = _layout.Floating ? 0 : SplitterWindow.TabWidth;
         var x = next.X < virtualBounds.Left ? mirror.Left - 1 - (_layout.MirrorOnLeft ? 0 : splitter)
             : next.X >= virtualBounds.Right ? mirror.Right + (_layout.MirrorOnLeft ? splitter : 0)
             : mapped.X;

@@ -1,5 +1,4 @@
-// Look of the main window: tab pills with the sliding filled indicator and sliding content, state pill ("ACTIVE" with a
-// running heartbeat line, "Stopped" with a grey dot), accent and base colour pickers (preview at once, kept with
+// Look of the main window: tabs with the sliding see-through surface and sliding content, accent and base colour pickers (preview at once, kept with
 // "Apply", undone with "Reset"), program icon in the accent colour (title bar, taskbar, notification area).
 // Depends on: AppTheme, Texts, TrayIcon, Theme.xaml.
 
@@ -89,26 +88,6 @@ internal partial class MainWindow
     }
 
 
-    // --- State pill
-
-    private void ShowStatePill(bool active, bool busy)
-    {
-        StatusPill.Background = (WpfMedia.Brush)FindResource(active ? "GreenSoft" : "Glass");
-        StatusPill.BorderBrush = (WpfMedia.Brush)FindResource(active ? "GreenEdge" : "Edge");
-        StatusPillText.Text = Texts.Get(active ? "PillActiveShort" : busy ? "PillBusy" : "PillStopped");
-        StatusPillText.Foreground = (WpfMedia.Brush)FindResource(active ? "Accent2" : busy ? "Accent" : "Muted");
-        StatusPillText.FontWeight = active ? Wpf.FontWeights.Bold : Wpf.FontWeights.Normal;
-        StatusDot.Visibility = active ? Wpf.Visibility.Collapsed : Wpf.Visibility.Visible;
-        HeartbeatBox.Visibility = active ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
-
-        var beat = active
-            ? new WpfAnimation.DoubleAnimation(0, -26, TimeSpan.FromSeconds(1.6)) { RepeatBehavior = WpfAnimation.RepeatBehavior.Forever }
-            : null;
-
-        HeartbeatShift.BeginAnimation(WpfMedia.TranslateTransform.XProperty, beat);
-    }
-
-
     // --- Colours and icon
 
     private void BuildColourPickers()
@@ -184,7 +163,9 @@ internal partial class MainWindow
         Icon = AppTheme.CreateIcon(64);
         _tray.RefreshIcon();
 
-        UpdateSizeText();
+        UpdatePicture();
         UpdateConfigList();
+        UpdateSystemState();
+        ShowApp();
     }
 }

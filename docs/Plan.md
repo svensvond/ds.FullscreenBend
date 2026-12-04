@@ -119,7 +119,6 @@
 - t) FIX Dragging out sometimes starts at the old place on the virtual display, pointer jumps (Concept 2.1) [built – test]
 - u) FIX Window dragged towards the edge slides onto the monitor next to the virtual display (Concept 2.1) [built – test]
 - v) FIX Dragging a window out moves the border tab along (Concept 2.1) [built – test]
-- w) FIX Picture in the area enlarged after a big share (Concept 2.1) [waiting for decision]
 - x) CHANGE Tray menu new look, above the taskbar (Concept 2.1) [built – test]
 - y) FIX Window jumps when dropped on the area (Concept 2.1) [built – test]
 - z) FIX Old area stays visible while making the area smaller (Concept 2.1) [built – test]
@@ -131,13 +130,13 @@
 
 ## 0.4.0
 
-- a) CHANGE Monitor picture: set side and share by dragging, big monitor numbers, clearer virtual monitor (Concept 2.1) [ready to build]
-- b) CHANGE Card "App": automatic moving on/off, app picker instead of the text field, no clear button, clearer send button (Concept 2.1) [ready to build]
-- c) CHANGE System state big below the card "App" as a rocker switch for Start/Stop, instead of the title-bar badge and the footer button (Concept 2.1) [ready to build]
-- d) CHANGE Dragged window becomes transparent instead of the lagging frame, into and out of the area (Concept 2.1) [ready to build]
-- e) CHANGE Tabs in a new form instead of the pill buttons (Concept 2.1) [ready to build]
-- f) NEW Animation in the row "Aktiv" while the system runs: glowing rocker switch (Concept 2.1) [ready to build]
-- g) NEW Mode "Verschiebbares Fenster": the mirrored area as a movable window, size free or fixed 16:9/4:3 sizes (Concept 2.1) [ready to build]
+- a) CHANGE Monitor picture: set side and share by dragging, big monitor numbers, clearer virtual monitor (Concept 2.1) [built – test]
+- b) CHANGE Card "App": automatic moving on/off, app picker instead of the text field, no clear button, clearer send button (Concept 2.1) [built – test]
+- c) CHANGE System state big below the card "App" as a rocker switch for Start/Stop, instead of the title-bar badge and the footer button (Concept 2.1) [built – test]
+- d) CHANGE Dragged window becomes transparent instead of the lagging frame, into and out of the area (Concept 2.1) [built – test]
+- e) CHANGE Tabs in a new form instead of the pill buttons (Concept 2.1) [built – test]
+- f) NEW Animation in the row "Aktiv" while the system runs: glowing rocker switch (Concept 2.1) [built – test]
+- g) NEW Mode "Verschiebbares Fenster": the mirrored area as a movable window, size free or fixed 16:9/4:3 sizes (Concept 2.1) [built – test]
 
 
 ## Later

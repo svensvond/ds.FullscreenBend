@@ -158,11 +158,11 @@
 
 ## 0.4.3
 
-- a) NEW Movable window: "Minimieren" and "Schließen" in the title bar (Concept 2.1) [waiting for decision]
+- a) NEW Movable window: "Minimieren" and "Schließen" in the title bar (Concept 2.1) [built – test]
 - b) CHANGE Movable window: faster new size after letting go (Concept 2.1) [waiting for decision]
 - c) FIX "Automatisch verschieben" switched on, app stays outside (Concept 2.1) [waiting for decision]
 - d) CHANGE System bar: place of the last message (Concept 2.1) [waiting for decision]
-- e) CHANGE Exit from the tray menu without a question (Concept 2.1) [ready to build]
+- e) CHANGE Exit from the tray menu without a question (Concept 2.1) [built – test]
 
 
 ## Later

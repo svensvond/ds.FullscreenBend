@@ -622,6 +622,9 @@ internal sealed partial class BendController : IDisposable
         _floatingFrame.Sizing += OnFloatingSizing;
         _floatingFrame.Resized += OnFloatingResized;
         _floatingFrame.TopmostChanged += SetTopmost;
+        _floatingFrame.MinimizeRequested += () => _mirrorWindow!.WindowState = FormWindowState.Minimized;
+        _floatingFrame.CloseRequested += () => _floatingFrame?.BeginInvoke(Stop);
+        _mirrorWindow!.Text = _floatingFrame.Caption;
         _floatingFrame.Show(_mirrorWindow);
     }
 

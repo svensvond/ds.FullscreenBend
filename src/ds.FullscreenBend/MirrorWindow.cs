@@ -3,7 +3,8 @@
 // screen edge for Windows snap; other windows may cover the area. When the app on the virtual display gets the focus it
 // comes to the front. A window dropped on the area is moved for the mouse router (MouseRouter); while one would be
 // moved between area and monitor, WindowFade makes it half see-through and the area edge lights up (DropHighlightWindow).
-// After an Explorer restart (TaskbarCreated) it registers the app bar again.
+// After an Explorer restart (TaskbarCreated) it registers the app bar again. As a movable window it has a taskbar button
+// of its own (minimizing it hides the area and its frame; the mouse router rests meanwhile).
 // Depends on: Native, DisplayLayout, DesktopMirror (rendering), MouseRouter (cursor switching), WindowFade, DropHighlightWindow,
 // SplitterWindow (bar width).
 
@@ -11,6 +12,8 @@ namespace ds.FullscreenBend;
 
 internal sealed class MirrorWindow : Form
 {
+    private const int WS_EX_APPWINDOW = 0x00040000;
+
     private readonly DisplayLayout _layout;
     private static readonly bool ReserveArea = false;
     private static readonly int TaskbarCreatedMessage = (int)Native.RegisterWindowMessage("TaskbarCreated");
@@ -35,6 +38,12 @@ internal sealed class MirrorWindow : Form
         BackColor = Color.Black;
         Text = "ds.FullscreenBend";
         Bounds = layout.MirrorArea;
+
+        if (layout.Floating)
+        {
+            ShowInTaskbar = true;
+            Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath!);
+        }
     }
 
     public MouseRouter? Router => _router;
@@ -46,13 +55,21 @@ internal sealed class MirrorWindow : Form
         get
         {
             var parameters = base.CreateParams;
-            parameters.ExStyle |= Native.WS_EX_TOOLWINDOW | Native.WS_EX_NOACTIVATE;
+            parameters.ExStyle |= _layout?.Floating == true ? WS_EX_APPWINDOW | Native.WS_EX_NOACTIVATE : Native.WS_EX_TOOLWINDOW | Native.WS_EX_NOACTIVATE;
             return parameters;
         }
     }
 
 
     // --- Lifecycle
+
+    protected override void OnResize(EventArgs e)
+    {
+        base.OnResize(e);
+
+        if (_router != null)
+            _router.Suspended = WindowState == FormWindowState.Minimized;
+    }
 
     private void ShowHint()
     {

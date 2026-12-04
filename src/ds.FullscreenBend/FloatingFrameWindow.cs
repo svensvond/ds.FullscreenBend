@@ -66,6 +66,10 @@ internal sealed class FloatingFrameWindow : Form
 
     public event Action<bool>? TopmostChanged;
 
+    public event Action? MinimizeRequested;
+
+    public event Action? CloseRequested;
+
     public bool Locked { get; set; }
 
     public string Caption
@@ -130,9 +134,13 @@ internal sealed class FloatingFrameWindow : Form
         get
         {
             var width = TextRenderer.MeasureText(Texts.Get("Topmost"), Font).Width + 26;
-            return new Rectangle(Width - Grip - width - 4, 5, width, TitleHeight - 10);
+            return new Rectangle(MinimizeRectangle.Left - width - 6, 5, width, TitleHeight - 10);
         }
     }
+
+    private Rectangle CloseRectangle => new(Width - Grip - 30, 2, 30, TitleHeight - 4);
+
+    private Rectangle MinimizeRectangle => new(CloseRectangle.Left - 30, 2, 30, TitleHeight - 4);
 
     protected override void OnPaint(PaintEventArgs e)
     {
@@ -173,6 +181,14 @@ internal sealed class FloatingFrameWindow : Form
 
         TextRenderer.DrawText(graphics, Texts.Get("Topmost"), Font, new Rectangle(pin.Left + 16, pin.Top, pin.Width - 18, pin.Height), pinColor,
             TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+
+        using var glyph = new Pen(TextColor, 1.3f);
+        var minimize = MinimizeRectangle;
+        var close = CloseRectangle;
+        var middle = TitleHeight / 2;
+        graphics.DrawLine(glyph, minimize.Left + 10, middle, minimize.Right - 10, middle);
+        graphics.DrawLine(glyph, close.Left + 10, middle - 5, close.Right - 10, middle + 5);
+        graphics.DrawLine(glyph, close.Left + 10, middle + 5, close.Right - 10, middle - 5);
     }
 
     private static GraphicsPath RoundedRectangle(Rectangle box, int radius)
@@ -194,8 +210,15 @@ internal sealed class FloatingFrameWindow : Form
     {
         base.OnMouseUp(e);
 
-        if (e.Button == MouseButtons.Left && PinRectangle.Contains(e.Location))
+        if (e.Button != MouseButtons.Left)
+            return;
+
+        if (PinRectangle.Contains(e.Location))
             TopmostChanged?.Invoke(!_topmost);
+        else if (MinimizeRectangle.Contains(e.Location))
+            MinimizeRequested?.Invoke();
+        else if (CloseRectangle.Contains(e.Location))
+            CloseRequested?.Invoke();
     }
 
 
@@ -250,7 +273,7 @@ internal sealed class FloatingFrameWindow : Form
         if (Locked)
             return HTNOWHERE;
 
-        if (PinRectangle.Contains(point))
+        if (PinRectangle.Contains(point) || MinimizeRectangle.Contains(point) || CloseRectangle.Contains(point))
             return HTCLIENT;
 
         if (!_fixedSize)

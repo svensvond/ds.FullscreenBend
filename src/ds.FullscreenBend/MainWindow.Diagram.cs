@@ -78,9 +78,11 @@ internal partial class MainWindow
         Diagram.Focus();
 
         var edge = _picEdge;
-        edge.Inflate(6, 0);
 
-        if (!_edit.Floating && edge.Contains(point))
+        if (!edge.IsEmpty)
+            edge.Inflate(6, 0);
+
+        if (!_edit.Floating && !edge.IsEmpty && edge.Contains(point))
         {
             _picDrag = PictureDrag.Edge;
             _handleFocus = true;
@@ -109,8 +111,11 @@ internal partial class MainWindow
         {
             var hover = e.GetPosition(Diagram);
             var edge = _picEdge;
-            edge.Inflate(6, 0);
-            Diagram.Cursor = !_edit.Floating && edge.Contains(hover) ? WpfInput.Cursors.SizeWE
+
+            if (!edge.IsEmpty)
+                edge.Inflate(6, 0);
+
+            Diagram.Cursor = !_edit.Floating && !edge.IsEmpty && edge.Contains(hover) ? WpfInput.Cursors.SizeWE
                 : _picArea.Contains(hover) ? WpfInput.Cursors.SizeAll : null;
             return;
         }

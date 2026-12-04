@@ -1019,7 +1019,7 @@ internal partial class MainWindow : Wpf.Window
         }
 
         entries.Add(TrayMenuEntry.Separator);
-        entries.Add(new(Texts.Get("Quit"), Exit));
+        entries.Add(new(Texts.Get("Quit"), () => Exit(false)));
 
         var (state, kind) = _controller.IsRunning ? ("PillActiveShort", TrayState.Running)
             : _controller.IsActive ? ("PillBusy", TrayState.Busy)
@@ -1047,12 +1047,12 @@ internal partial class MainWindow : Wpf.Window
             Exit();
     }
 
-    private void Exit()
+    private void Exit(bool ask = true)
     {
         if (_exiting || _confirmingExit)
             return;
 
-        if (_controller.IsActive)
+        if (ask && _controller.IsActive)
         {
             _confirmingExit = true;
             var confirmed = ConfirmWindow.Show(this, Texts.Get("Quit"), Texts.Get("QuitConfirm"), Texts.Get("Quit"));

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.3.0-alpha
+
+### FIX
+
+1. FIX Error messages when moving the mouse over the monitor picture: With "Verschiebbares Fenster" on, every mouse move over the picture wrote an error into the log ("leeres Rect-Objekt").
+2. FIX Movable window: strip at the bottom: A maximized app now reaches down to the lower edge of the window; the place of the hidden taskbar is no longer kept free.
+
+### CHANGE
+
+1. CHANGE Exit from the tray menu without a question: "Beenden" in the tray menu ends the program at once; the Exit button in the main window still asks while the area runs.
+
+### NEW
+
+1. NEW Movable window: "Minimieren" and "Schließen": Next to "Immer oben" in its title bar. "Minimieren" puts the window onto its own taskbar button, a click there brings it back; "Schließen" stops the area, the program keeps running.
+
 ## 0.4.2.0-alpha
 
 ### CHANGE

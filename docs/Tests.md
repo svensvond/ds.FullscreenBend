@@ -176,3 +176,17 @@ y) Movable window without taskbar and minimizing (0.4.2)
    - Expected: No taskbar inside the window, the app fills it down to the lower edge. Minimizing: the app comes back at once. Restoring: it is maximized again at once. In the strip mode and after Stop the taskbar of the virtual display is there again.
    - Checked by me: builds without errors; not live (whether the app really covers the place of the hidden taskbar depends on the app).
    Result:
+
+z) Exit from the tray menu (0.4.3)
+   - Where: area running, tray icon.
+   - Do: Tray menu → "Beenden". Start again, area running, Exit button in the main window.
+   - Expected: From the tray the program ends at once without a question, the area stops. The Exit button in the main window still asks first.
+   - Checked by me: builds without errors; not live.
+   Result:
+
+aa) Movable window: minimize and close (0.4.3)
+   - Where: area running as "Verschiebbares Fenster".
+   - Do: Look at the taskbar. Click "–" in the title bar of the window; move the mouse over the place where it was; click its taskbar button. Click "×".
+   - Expected: The window has its own taskbar button with the program icon. "–" hides window and frame, the mouse does not jump into the hidden area; the taskbar button brings both back at the same place. "×" stops the area (system bar "Gestoppt"), the program keeps running.
+   - Checked by me: builds without errors; not live.
+   Result:

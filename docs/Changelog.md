@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.8-alpha
+
+### CHANGE
+
+1. CHANGE Logo wiggles on opening and in the info dialog: The logo in the title bar grows and wiggles once when the main window opens (start, from the notification area); the large logo in the info dialog does the same on opening and on mouse-over.
+
 ## 0.3.7-alpha
 
 ### FIX

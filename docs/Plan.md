@@ -91,6 +91,18 @@
 
 - a) FIX "Anwenden" stays enabled with the area running and a window title, also after Reset; only with changes (Concept 2.1) [built – test]
 
+## 0.3.8
+
+- a) CHANGE Logo animation also on opening the main window and in the info dialog (Concept 2.1) [built – test]
+
+## 0.3.9
+
+- a) FIX Taskbar stays in front for good after one click on it, also after a click into the area (Concept 2.1) [open]
+- b) CHANGE Log lines without line break (Concept 2.1) [waiting for decision]
+- c) CHANGE Level chip "Details" called "Verbose" (Concept 2.1) [waiting for decision]
+- d) FIX Windows snap feature turns on when dragging a window into the area (Concept 2.1) [waiting for decision]
+- e) CHANGE Info dialog without the description text (Concept 2.1) [ready to build]
+
 ## Later
 
 - FIX Make the taskbar below the area reachable with "Full height" (Concept 2.1) [open] – largely covered by 0.3.4 d; check after it is built. Deferred, "Full height" is off by default. Options: A icons left-aligned, B keep a strip free, C taskbar comes to the front when the mouse rests at the very bottom of the area.

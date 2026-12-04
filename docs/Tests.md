@@ -98,10 +98,10 @@ n) Tab "Log" (0.3.1, 0.3.2, 0.3.3, 0.3.5, 0.3.6)
    - Checked by me: screenshots of wrapped lines, open search field and cursor position; filters, copy, clear not live.
    Result:
 
-o) Info dialog and changelog (0.3.1, 0.3.3, 0.3.6)
+o) Info dialog, changelog, logo animation (0.3.1, 0.3.3, 0.3.6, 0.3.8)
    - Where: title bar: logo and "ds.FullscreenBend".
-   - Do: Click the logo, look at the dialog, "Changelog", scroll, Esc; Esc; hover over the logo; click the name.
-   - Expected: Info in the glass design: icon in the accent colour, name, "Version 0.3.3-alpha", short description, © determ sense, driver, paths of settings and log, button "Changelog". Changelog: versions as headings in the accent colour, tags FIX red, CHANGE yellow, NEW green; newest version on top (now in English). On hover the logo grows and wiggles shortly; the name is not clickable (no hand cursor, no dialog).
+   - Do: Click the logo, look at the dialog, "Changelog", scroll, Esc; Esc; hover over the logo; click the name; start the program; hide it with ✕ and open it from the notification area; open the info and hover over its large logo.
+   - Expected: Info in the glass design: icon in the accent colour, name, "Version 0.3.3-alpha", short description, © determ sense, driver, paths of settings and log, button "Changelog". Changelog: versions as headings in the accent colour, tags FIX red, CHANGE yellow, NEW green; newest version on top (now in English). On hover the logo grows and wiggles shortly; the name is not clickable (no hand cursor, no dialog). On start, on opening from the notification area and on opening the info dialog the logo grows and wiggles once; the large logo in the info dialog also wiggles on mouse-over.
    - Checked by me: builds without errors; dialogs not looked at.
    Result:
 

@@ -28,39 +28,7 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <Image x:Name="LogoImage" Width="30" Height="30" VerticalAlignment="Center" Cursor="Hand" WindowChrome.IsHitTestVisibleInChrome="True"
-                       RenderTransformOrigin="0.5,0.5">
-                    <Image.RenderTransform>
-                        <TransformGroup>
-                            <ScaleTransform ScaleX="1" ScaleY="1" />
-                            <RotateTransform Angle="0" />
-                        </TransformGroup>
-                    </Image.RenderTransform>
-                    <Image.Triggers>
-                        <EventTrigger RoutedEvent="MouseEnter">
-                            <BeginStoryboard>
-                                <Storyboard>
-                                    <DoubleAnimation Storyboard.TargetProperty="RenderTransform.Children[0].ScaleX" To="1.18" Duration="0:0:0.18" />
-                                    <DoubleAnimation Storyboard.TargetProperty="RenderTransform.Children[0].ScaleY" To="1.18" Duration="0:0:0.18" />
-                                    <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="RenderTransform.Children[1].Angle">
-                                        <EasingDoubleKeyFrame KeyTime="0:0:0.12" Value="-12" />
-                                        <EasingDoubleKeyFrame KeyTime="0:0:0.26" Value="8" />
-                                        <EasingDoubleKeyFrame KeyTime="0:0:0.4" Value="0" />
-                                    </DoubleAnimationUsingKeyFrames>
-                                </Storyboard>
-                            </BeginStoryboard>
-                        </EventTrigger>
-                        <EventTrigger RoutedEvent="MouseLeave">
-                            <BeginStoryboard>
-                                <Storyboard>
-                                    <DoubleAnimation Storyboard.TargetProperty="RenderTransform.Children[0].ScaleX" To="1" Duration="0:0:0.18" />
-                                    <DoubleAnimation Storyboard.TargetProperty="RenderTransform.Children[0].ScaleY" To="1" Duration="0:0:0.18" />
-                                    <DoubleAnimation Storyboard.TargetProperty="RenderTransform.Children[1].Angle" To="0" Duration="0:0:0.18" />
-                                </Storyboard>
-                            </BeginStoryboard>
-                        </EventTrigger>
-                    </Image.Triggers>
-                </Image>
+                <Image x:Name="LogoImage" Width="30" Height="30" VerticalAlignment="Center" Cursor="Hand" WindowChrome.IsHitTestVisibleInChrome="True" />
 
                 <TextBlock Grid.Column="1" x:Name="NameText" VerticalAlignment="Center" Margin="10,0,10,2" FontSize="19" FontWeight="Bold">
                     <Run Text="ds." Foreground="{StaticResource Soft}" FontWeight="SemiBold" /><Run Text="FullscreenBend" Foreground="{DynamicResource Accent}" />

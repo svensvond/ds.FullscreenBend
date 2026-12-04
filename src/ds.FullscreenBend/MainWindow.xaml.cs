@@ -4,7 +4,7 @@
 // matches, checked every 2 s), log tab (coloured parts, level chips with counts, search, clear), window size remembered,
 // hotkeys
 // (Ctrl+Alt+F11 show, Ctrl+Alt+F12 exit), command line options from start and later starts.
-// Look (tabs, state pill, colours, icon) in MainWindow.Look.cs, monitor picture in MainWindow.Diagram.cs.
+// Look (tabs, state pill, colours, icon) in MainWindow.Look.cs, logo wiggle in LogoAnimation.cs, monitor picture in MainWindow.Diagram.cs.
 // Depends on: AppSettings, BendConfig, BendController, CommandOptions, TrayIcon, WindowPickerWindow, InfoWindows, Texts,
 // WindowBackdrop, Native, Log, Theme.xaml.
 
@@ -104,6 +104,7 @@ internal partial class MainWindow : Wpf.Window
         ApplyButton.Click += async (_, _) => await ApplyChangesAsync();
         ResetButton.Click += (_, _) => ResetChanges();
         LogoImage.MouseLeftButtonUp += (_, _) => InfoWindows.ShowInfo(this, _version);
+        LogoAnimation.Attach(LogoImage);
 
         LanguageSystem.Checked += (_, _) => OnEdited();
         LanguageGerman.Checked += (_, _) => OnEdited();
@@ -926,6 +927,7 @@ internal partial class MainWindow : Wpf.Window
             WindowState = Wpf.WindowState.Normal;
 
         Activate();
+        LogoAnimation.PlayOnce(LogoImage);
     }
 
     private void CloseOrHide()
@@ -994,6 +996,7 @@ internal partial class MainWindow : Wpf.Window
     protected override void OnContentRendered(EventArgs e)
     {
         base.OnContentRendered(e);
+        LogoAnimation.PlayOnce(LogoImage);
 
         if (_startOptions.IsEmpty)
             StatusText.Text = Texts.Get(StartBlocked ? "StatusDriverMissing" : "StatusReady");

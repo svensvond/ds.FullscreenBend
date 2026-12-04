@@ -1,7 +1,7 @@
-// Info dialog (click on the logo or the program name; shows the version, "Changelog" opens the changes) and changelog
+// Info dialog (click on the logo; the logo wiggles on opening and mouse-over; shows the version, "Changelog" opens the changes) and changelog
 // window, both in the glass dialog frame. The changelog is embedded at build time from docs\Changelog.md
 // (resource "Changelog.md").
-// Depends on: DialogWindow, AppTheme, Texts, Log, Theme.xaml (through the owner's resources).
+// Depends on: DialogWindow, AppTheme, LogoAnimation, Texts, Log, Theme.xaml (through the owner's resources).
 
 using System.Reflection;
 using Wpf = System.Windows;
@@ -25,13 +25,16 @@ internal static class InfoWindows
         var content = new WpfControls.StackPanel { Margin = new Wpf.Thickness(22, 6, 22, 20) };
 
         var head = new WpfControls.StackPanel { Orientation = WpfControls.Orientation.Horizontal, Margin = new Wpf.Thickness(0, 0, 0, 14) };
-        head.Children.Add(new WpfControls.Image
+        var logo = new WpfControls.Image
         {
             Source = AppTheme.CreateIcon(112),
             Width = 56,
             Height = 56,
             Margin = new Wpf.Thickness(0, 0, 14, 0)
-        });
+        };
+
+        LogoAnimation.Attach(logo);
+        head.Children.Add(logo);
 
         var name = new WpfControls.TextBlock { FontSize = 22, FontWeight = Wpf.FontWeights.Bold, VerticalAlignment = Wpf.VerticalAlignment.Center };
         name.Inlines.Add(new WpfDocuments.Run("ds.") { Foreground = Brush(owner, "Soft") });
@@ -59,6 +62,7 @@ internal static class InfoWindows
         content.Children.Add(changelog);
 
         var window = DialogWindow.Create(owner, Texts.Get("InfoTip"), content, 540);
+        window.ContentRendered += (_, _) => LogoAnimation.PlayOnce(logo);
         changelog.Click += (_, _) => ShowChangelog(window);
         window.ShowDialog();
     }

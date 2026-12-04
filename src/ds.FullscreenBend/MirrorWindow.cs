@@ -2,7 +2,7 @@
 // (plus the splitter bar) as an app bar so maximized local windows use only the rest; other windows may cover it. When the
 // app on the virtual display gets the focus it comes to the front. With taskbar overlapping it is topmost only while the
 // app has the focus: then it moves back above the taskbar only when the taskbar is actually in front of it, and gives up
-// after repeated attempts so it never fights Explorer.
+// after repeated attempts so it never fights Explorer; a click into the area (app focused) puts it above the taskbar again.
 // After an Explorer restart (TaskbarCreated) it registers the app bar again.
 // Depends on: Native, DisplayLayout, DesktopMirror (rendering), MouseRouter (cursor switching), SplitterWindow (bar width).
 
@@ -69,6 +69,7 @@ internal sealed class MirrorWindow : Form
         _mirror.Start();
 
         _router = new MouseRouter(_layout, Handle);
+        _router.AreaPressed += () => BeginInvoke(OnAreaPressed);
         _router.Install();
 
         _foregroundProc = (_, _, _, _, _, _, _) => OnForegroundChanged();
@@ -147,6 +148,22 @@ internal sealed class MirrorWindow : Form
 
         if (foreground != IntPtr.Zero && foreground != Handle && (Native.GetWindowLongPtr(foreground, Native.GWL_EXSTYLE).ToInt64() & Native.WS_EX_TOPMOST) == 0)
             Native.SetWindowPos(Handle, foreground, 0, 0, 0, 0, Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE);
+    }
+
+    private void OnAreaPressed()
+    {
+        if (!IsHandleCreated || _router == null || !_aboveTaskbar || !_router.AppHasFocus())
+            return;
+
+        _topmost = true;
+        _raises.Clear();
+        _zOrderTimer.Start();
+
+        if (!IsBelowTaskbar())
+            return;
+
+        Log.Verbose("Click into the area; mirror window raised above the taskbar again.");
+        Native.SetWindowPos(Handle, Native.HWND_TOPMOST, 0, 0, 0, 0, Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE);
     }
 
     private void KeepOnTop()

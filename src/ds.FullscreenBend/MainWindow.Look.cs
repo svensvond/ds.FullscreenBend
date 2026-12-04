@@ -41,6 +41,9 @@ internal partial class MainWindow
 
             SlideInContent();
 
+            if (!LogTab.IsSelected && LogSearch.IsKeyboardFocusWithin)
+                ReleaseLogSearch();
+
             if (LogTab.IsSelected)
                 Dispatcher.BeginInvoke(ScrollLogToEnd, DispatcherPriority.Loaded);
         };

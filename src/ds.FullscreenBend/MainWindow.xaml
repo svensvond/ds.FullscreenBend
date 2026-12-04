@@ -28,10 +28,41 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <Image x:Name="LogoImage" Width="30" Height="30" VerticalAlignment="Center" Cursor="Hand" WindowChrome.IsHitTestVisibleInChrome="True" />
+                <Image x:Name="LogoImage" Width="30" Height="30" VerticalAlignment="Center" Cursor="Hand" WindowChrome.IsHitTestVisibleInChrome="True"
+                       RenderTransformOrigin="0.5,0.5">
+                    <Image.RenderTransform>
+                        <TransformGroup>
+                            <ScaleTransform ScaleX="1" ScaleY="1" />
+                            <RotateTransform Angle="0" />
+                        </TransformGroup>
+                    </Image.RenderTransform>
+                    <Image.Triggers>
+                        <EventTrigger RoutedEvent="MouseEnter">
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetProperty="RenderTransform.Children[0].ScaleX" To="1.18" Duration="0:0:0.18" />
+                                    <DoubleAnimation Storyboard.TargetProperty="RenderTransform.Children[0].ScaleY" To="1.18" Duration="0:0:0.18" />
+                                    <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="RenderTransform.Children[1].Angle">
+                                        <EasingDoubleKeyFrame KeyTime="0:0:0.12" Value="-12" />
+                                        <EasingDoubleKeyFrame KeyTime="0:0:0.26" Value="8" />
+                                        <EasingDoubleKeyFrame KeyTime="0:0:0.4" Value="0" />
+                                    </DoubleAnimationUsingKeyFrames>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                        <EventTrigger RoutedEvent="MouseLeave">
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetProperty="RenderTransform.Children[0].ScaleX" To="1" Duration="0:0:0.18" />
+                                    <DoubleAnimation Storyboard.TargetProperty="RenderTransform.Children[0].ScaleY" To="1" Duration="0:0:0.18" />
+                                    <DoubleAnimation Storyboard.TargetProperty="RenderTransform.Children[1].Angle" To="0" Duration="0:0:0.18" />
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                    </Image.Triggers>
+                </Image>
 
-                <TextBlock Grid.Column="1" x:Name="NameText" VerticalAlignment="Center" Margin="10,0,10,2" FontSize="19" FontWeight="Bold"
-                           Cursor="Hand" WindowChrome.IsHitTestVisibleInChrome="True">
+                <TextBlock Grid.Column="1" x:Name="NameText" VerticalAlignment="Center" Margin="10,0,10,2" FontSize="19" FontWeight="Bold">
                     <Run Text="ds." Foreground="{StaticResource Soft}" FontWeight="SemiBold" /><Run Text="FullscreenBend" Foreground="{DynamicResource Accent}" />
                 </TextBlock>
 
@@ -93,7 +124,7 @@
             <!-- Footer -->
             <Border DockPanel.Dock="Bottom" Margin="16,4,16,14" Padding="8" CornerRadius="27" Background="{StaticResource Glass2}" BorderBrush="{StaticResource Edge}" BorderThickness="1">
                 <DockPanel>
-                    <Button DockPanel.Dock="Left" x:Name="QuitButton" Style="{StaticResource QuietIconButton}">
+                    <Button DockPanel.Dock="Left" x:Name="QuitButton" Style="{StaticResource ExitIconButton}">
                         <Path Style="{StaticResource Glyph}" Data="{StaticResource IconQuit}" />
                     </Button>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
@@ -131,9 +162,7 @@
                                         <Ellipse Width="9" Height="9" Fill="{DynamicResource Accent}" Margin="0,0,6,0" VerticalAlignment="Center" />
                                         <TextBlock x:Name="LegendArea" Style="{StaticResource MutedText}" FontSize="12" Margin="0,0,16,0" />
                                         <Ellipse Width="9" Height="9" Stroke="{DynamicResource Accent}" StrokeDashArray="2,1" StrokeThickness="1.2" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                        <TextBlock x:Name="LegendVirtual" Style="{StaticResource MutedText}" FontSize="12" Margin="0,0,16,0" />
-                                        <Ellipse Width="9" Height="9" Fill="#33FFFFFF" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                        <TextBlock x:Name="LegendTaskbar" Style="{StaticResource MutedText}" FontSize="12" />
+                                        <TextBlock x:Name="LegendVirtual" Style="{StaticResource MutedText}" FontSize="12" />
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource Row}">
                                         <TextBlock x:Name="SideLabel" Style="{StaticResource RowLabel}" Width="170" />
@@ -223,6 +252,10 @@
                                     <StackPanel Style="{StaticResource Row}">
                                         <TextBlock x:Name="ExplorerLabel" Style="{StaticResource RowLabel}" />
                                         <CheckBox x:Name="ExplorerSwitch" Style="{StaticResource Switch}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Row}">
+                                        <TextBlock x:Name="DragLabel" Style="{StaticResource RowLabel}" />
+                                        <CheckBox x:Name="DragSwitch" Style="{StaticResource Switch}" />
                                     </StackPanel>
                                 </StackPanel>
                             </Border>

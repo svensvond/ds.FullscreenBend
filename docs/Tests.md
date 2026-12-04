@@ -21,17 +21,17 @@ c) Glass design, footer, Start/Stop, Apply/Reset, window size and position, stat
    - Checked by me: builds without errors, starts without error in the log; not looked at (no screenshot), glass effect unchecked.
    Result:
 
-d) Full height, Explorer load, area on top (0.2.2–0.2.6, 0.3.1, 0.3.4)
+d) Full height, Explorer load, area on top (0.2.2–0.2.6, 0.3.1, 0.3.4, 0.3.6)
    - Where: tab "Start", switch "Volle Höhe".
    - Do: Switch off, ▶; then switch on + Apply, off + Apply, on + Apply; keep Task Manager open, work for a minute, press the Windows key. With "Volle Höhe" off: drag a local window over the area, then click into the area. With it on: click a local window, then into the area.
-   - Expected: Every Apply rebuilds the area (greyed out with busy animation), the app adapts to the new height; Explorer stays calm. Off: area ends above the taskbar. A local window can cover the area; a click into the area gives the app the focus and brings the area to the front. Space stays reserved (maximized windows leave it free). On: area full height over the taskbar only while the app has the focus – with a local window focused the taskbar is in front and reachable; after the Windows key (app focused) the area comes back to the front within a second.
-   - Checked by me: builds without errors; not live.
+   - Expected: Every Apply rebuilds the area (greyed out with busy animation), the app adapts to the new height; Explorer stays calm. Off: area ends above the taskbar. A local window can cover the area; a click into the area gives the app the focus and brings the area to the front. Space stays reserved (maximized windows leave it free). On: area full height over the taskbar only while the app has the focus – with a local window focused the taskbar is in front and reachable; after the Windows key (app focused) the area comes back to the front within a second. After a click on the taskbar it may stay in front; the next click into the area puts the area above it again.
+   - Checked by me: compiles without errors; not live.
    Result:
 
-e) Window by title, title dialog (0.2.2, 0.2.5, 0.3.1, 0.3.2, 0.3.3)
+e) Window by title, title dialog, found window (0.2.2, 0.2.5, 0.3.1, 0.3.2, 0.3.3, 0.3.6)
    - Where: tab "Start" → "App"; PowerShell.
    - Do: Click into the field "Fenstertitel", type "editor" right away, use ↓ and Enter; open again, click an entry; open again, Esc. Enter a title with no open window; then open the window. ✕ next to the field. With the program running `publish\ds.FullscreenBend.exe -window "adz*" -size 70`; exit and run the same command again.
-   - Expected: The dialog in the glass design opens with the cursor in the input; the list filters while typing and highlights the match in orange; "Kein offenes Fenster passt." when nothing matches. Enter takes the entry chosen with ↓ (else the input), a click takes the title, Esc changes nothing. After Apply the window sits on the virtual display. Without a matching window a yellow warning below the field, gone within 2 s once the window opens. The command sets 70 % and fetches the first matching window.
+   - Expected: The dialog in the glass design opens with the cursor in the input; the list filters while typing and highlights the match in orange; "Kein offenes Fenster passt." when nothing matches. Enter takes the entry chosen with ↓ (else the input), a click takes the title, Esc changes nothing. After Apply the window sits on the virtual display. Without a matching window a yellow warning below the field; within 2 s after the window opens it changes to grey "✓ Gefunden: „<title>“" with the full title of the found window (also as tooltip), and back to the warning when it closes. The command sets 70 % and fetches the first matching window.
    - Checked by me: builds without errors; dialog not looked at, not live.
    Result:
 
@@ -70,10 +70,10 @@ j) Restart Explorer (0.2.6, 0.3.1)
    - Checked by me: builds without errors; not live.
    Result:
 
-k) Close, notification area, Exit (0.3.0, 0.3.1, 0.3.3)
+k) Close, notification area, Exit (0.3.0, 0.3.1, 0.3.3, 0.3.6)
    - Where: ✕ in the title bar; icon in the notification area next to the clock; ⏻ bottom left.
-   - Do: ▶, then ✕; right click the icon, look at the menu, "Stop"/"Start", a configuration; double click the icon; in "Einstellungen" "Schließen (✕) minimiert" off + Apply, ✕; restart, ⏻.
-   - Expected: With on the window disappears, the area keeps running, the icon stays. Menu: state, "Öffnen", "Start"/"Stop", "Konfiguration laden" with the files, "Beenden" – all work. Double click brings the window back. With off ✕ exits. ⏻ exits the program with the virtual display; the icon disappears.
+   - Do: ▶, then ✕; right click the icon, look at the menu, "Stop"/"Start", a configuration; double click the icon; in "Einstellungen" "Schließen (✕) minimiert" off + Apply, ✕; restart, hover over ⏻, ⏻ while stopped; ▶, then ⏻, "Abbrechen", Ctrl+Alt+F12, "Beenden".
+   - Expected: With on the window disappears, the area keeps running, the icon stays. Menu: state, "Öffnen", "Start"/"Stop", "Konfiguration laden" with the files, "Beenden" – all work. Double click brings the window back. With off ✕ exits. ⏻ turns filled red with a white icon on hover. Stopped: ⏻ exits at once. Running or being set up: ⏻, tray "Beenden" and Ctrl+Alt+F12 first ask; "Abbrechen" keeps everything, confirming exits with the virtual display; the icon disappears.
    - Checked by me: builds without errors; not live.
    Result:
 
@@ -91,17 +91,17 @@ m) Frame around the area (0.3.0, 0.3.1)
    - Checked by me: builds without errors; not live.
    Result:
 
-n) Tab "Log" (0.3.1, 0.3.2, 0.3.3, 0.3.5)
+n) Tab "Log" (0.3.1, 0.3.2, 0.3.3, 0.3.5, 0.3.6)
    - Where: tab "Log"; folder with log.txt.
-   - Do: ▶, drag the border; switch the chips Details/Info/Warnung/Fehler on and off; click into the search and type "Explorer", then delete the text and click elsewhere; make the window narrow; copy (⧉) and paste into an editor; clear (list with ✕); "Log-Dateien".
-   - Expected: Lines: time grey, [LEVEL] coloured (Verbose grey, Info green, Warning yellow, Error red), text normal, numbers green and quoted names light blue. Long lines wrap, the continuation indented under the text, enough space between the lines. New lines appear at once. Clicking into the search: the chips step aside, the field zooms open to the free width, the cursor sits right after the text; empty and without focus it shrinks back. Chips show their counts and filter at once; Details is off at first. Copy takes the shown lines, clear empties view and log.txt, "Log-Dateien" opens the folder.
+   - Do: ▶, drag the border; switch the chips Details/Info/Warnung/Fehler on and off; click into the search and type "Explorer", then delete the text and click into the list, an empty spot and another tab (also Esc); make the window narrow; copy (⧉) and paste into an editor; clear (eraser), first "Abbrechen", then again and confirm; "Log-Dateien".
+   - Expected: Lines: time grey, [LEVEL] coloured (Verbose grey, Info green, Warning yellow, Error red), text normal, numbers green and quoted names light blue. Long lines wrap, the continuation indented under the text, enough space between the lines. New lines appear at once. Clicking into the search: the chips step aside, the field zooms open to the free width, the cursor sits right after the text; a click outside, a tab change or Esc takes the focus away, an empty field shrinks back and the chips return. Chips show their counts and filter at once; Details is off at first. Copy takes the shown lines, clear asks first, then empties view and log.txt, "Log-Dateien" opens the folder.
    - Checked by me: screenshots of wrapped lines, open search field and cursor position; filters, copy, clear not live.
    Result:
 
-o) Info dialog and changelog (0.3.1, 0.3.3)
+o) Info dialog and changelog (0.3.1, 0.3.3, 0.3.6)
    - Where: title bar: logo and "ds.FullscreenBend".
-   - Do: Click the logo, look at the dialog, "Changelog", scroll, Esc; Esc; click the name, close with ✕.
-   - Expected: Info in the glass design: icon in the accent colour, name, "Version 0.3.3-alpha", short description, © determ sense, driver, paths of settings and log, button "Changelog". Changelog: versions as headings in the accent colour, tags FIX red, CHANGE yellow, NEW green; newest version on top (now in English).
+   - Do: Click the logo, look at the dialog, "Changelog", scroll, Esc; Esc; hover over the logo; click the name.
+   - Expected: Info in the glass design: icon in the accent colour, name, "Version 0.3.3-alpha", short description, © determ sense, driver, paths of settings and log, button "Changelog". Changelog: versions as headings in the accent colour, tags FIX red, CHANGE yellow, NEW green; newest version on top (now in English). On hover the logo grows and wiggles shortly; the name is not clickable (no hand cursor, no dialog).
    - Checked by me: builds without errors; dialogs not looked at.
    Result:
 
@@ -112,9 +112,16 @@ p) Accent and base colour (0.3.3)
    - Checked by me: builds without errors; not looked at.
    Result:
 
-q) Drag windows into the virtual area (0.3.3)
+q) Drag windows into the virtual area (0.3.3, 0.3.6)
    - Where: area running; a local window, e.g. Notepad.
-   - Do: Drag the window by its title bar into the mirrored area and let go.
-   - Expected: As soon as the mouse enters the area while dragging, it jumps into the virtual display and the window follows; after letting go the window sits on the virtual display and is visible in the area.
+   - Do: Drag the window by its title bar over the mirrored area without and then with Ctrl held; in "Einstellungen" → "Verhalten" switch on "Fenster automatisch in den Bereich ziehen", Apply, drag again without Ctrl.
+   - Expected: Default off: without Ctrl the window stays on the local monitor. With Ctrl (or with the setting on) as soon as the mouse enters the area while dragging, it jumps into the virtual display and the window follows; after letting go the window sits on the virtual display and is visible in the area.
    - Checked by me: builds without errors; not live.
+   Result:
+
+r) Monitor picture legend (0.3.6)
+   - Where: tab "Start", under the monitor picture.
+   - Do: Look at the legend with "Volle Höhe" on and off.
+   - Expected: Only "eingeblendeter Bereich" and "virtuelle Anzeige"; no "Taskleiste".
+   - Checked by me: compiles without errors; not looked at.
    Result:

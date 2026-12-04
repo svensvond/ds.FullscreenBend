@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.3.6-alpha
+
+### FIX
+
+1. FIX Log search field lets go: A click outside the search field, a tab change or Esc takes the focus away; an empty field shrinks back and the chips return.
+2. FIX Area comes back above the taskbar with "Full height": After a click on the taskbar it may come to the front; a click into the area puts the area above it again.
+
+### CHANGE
+
+1. CHANGE Clear log with eraser icon and question: The button in the tab "Log" shows an eraser and asks before the view and log.txt are emptied.
+2. CHANGE Exit button clearly red: ⏻ bottom left turns filled red with a white icon on mouse-over.
+3. CHANGE Monitor picture without "Taskleiste" legend: The legend under the monitor picture only names the mirrored area and the virtual display.
+4. CHANGE Only the logo opens the info: The logo in the title bar grows and wiggles on mouse-over; the name next to it is no longer clickable.
+
+### NEW
+
+1. NEW Setting "Fenster automatisch in den Bereich ziehen": Settings → "Verhalten". Off (default): a dragged window moves into the area only while Ctrl is held; on: always, as before.
+2. NEW Question before exit while active: If the area is running or being set up, Exit (⏻, tray menu, Ctrl+Alt+F12) asks first; when stopped the program exits at once.
+3. NEW Found window shown: Under "Fenstertitel" the title of the window found is shown and updated every 2 s; if none matches, the warning appears as before.
+
 ## 0.3.5-alpha
 
 ### FIX

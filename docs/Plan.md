@@ -77,12 +77,19 @@
 
 ## 0.3.6
 
-- a) FIX Log search field does not let go on click outside (Concept 2.1) [ready to build]
-- b) CHANGE Clear log: eraser icon and a question before clearing (Concept 2.1) [ready to build]
-- d) FIX Taskbar covers the area with "Full height" after a click on the taskbar, also once the app has the focus again (Concept 2.1) [ready to build]
-- c) NEW Setting: drag windows into the area automatically, otherwise only with Ctrl; default off (Concept 2.1) [ready to build]
-- e) CHANGE Exit button clearly red on mouse-over (Concept 2.1) [ready to build]
-- f) NEW Question before exit while the area is active (Concept 2.1) [ready to build]
+- a) FIX Log search field does not let go on click outside (Concept 2.1) [built – test]
+- b) CHANGE Clear log: eraser icon and a question before clearing (Concept 2.1) [built – test]
+- d) FIX Taskbar covers the area with "Full height" after a click on the taskbar, also once the app has the focus again (Concept 2.1) [built – test]
+- c) NEW Setting: drag windows into the area automatically, otherwise only with Ctrl; default off (Concept 2.1) [built – test]
+- e) CHANGE Exit button clearly red on mouse-over (Concept 2.1) [built – test]
+- f) NEW Question before exit while the area is active (Concept 2.1) [built – test]
+- g) CHANGE Remove the "Taskleiste" legend under the monitor picture (Concept 2.1) [built – test]
+- h) CHANGE Hover animation on the logo; only the logo opens the info, not the name (Concept 2.1) [built – test]
+- i) NEW Show the window found for "Fenstertitel", updated automatically (Concept 2.1) [built – test]
+
+## 0.3.7
+
+- a) FIX "Übernehmen" stays enabled with the area running and a window title, also after Reset; only with changes (Concept 2.1) [in progress]
 
 ## Later
 

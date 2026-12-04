@@ -1,4 +1,4 @@
-// Program settings: language, Explorer restart option, close button behaviour, frame style, recently used .fb files,
+// Program settings: language, Explorer restart option, close button behaviour, dragging into the area, frame style, recently used .fb files,
 // the current bend setup and the main window size and position. Stored as JSON in %LOCALAPPDATA%\ds.FullscreenBend\settings.json.
 // Depends on: BendConfig, Texts (AppLanguage), Log.
 
@@ -23,6 +23,8 @@ internal sealed class AppSettings
     public bool RestartExplorer { get; set; } = true;
 
     public bool CloseMinimizesToTray { get; set; } = true;
+
+    public bool DragIntoArea { get; set; }
 
     public FrameStyle Frame { get; set; } = FrameStyle.Thin;
 

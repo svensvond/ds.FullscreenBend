@@ -14,6 +14,7 @@ internal static class Native
     public const uint MOD_NOREPEAT = 0x4000;
     public const uint VK_F11 = 0x7A;
     public const uint VK_F12 = 0x7B;
+    public const int VK_CONTROL = 0x11;
     public const uint MONITOR_DEFAULTTONULL = 0;
 
     public const int WS_EX_TOPMOST = 0x00000008;
@@ -152,6 +153,9 @@ internal static class Native
 
     [DllImport("user32.dll")]
     public static extern bool GetCursorPos(out POINT lpPoint);
+
+    [DllImport("user32.dll")]
+    public static extern short GetAsyncKeyState(int vKey);
 
     [DllImport("user32.dll")]
     public static extern IntPtr MonitorFromPoint(POINT pt, uint dwFlags);

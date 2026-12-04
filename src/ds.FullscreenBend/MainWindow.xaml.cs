@@ -36,6 +36,7 @@ internal partial class MainWindow : Wpf.Window
     private HwndSource? _source;
     private bool _showingConfig;
     private bool _exiting;
+    private bool _confirmingExit;
     private readonly string _version;
 
     public MainWindow(AppSettings settings, BendController controller, CommandOptions startOptions)
@@ -55,6 +56,7 @@ internal partial class MainWindow : Wpf.Window
         ShowProgramSettings();
 
         _controller.RestartExplorer = settings.RestartExplorer;
+        MouseRouter.DragIntoArea = settings.DragIntoArea;
         _controller.Frame = settings.Frame;
 
         _tray = new TrayIcon(BuildTrayMenu, ShowFromTray);
@@ -101,7 +103,6 @@ internal partial class MainWindow : Wpf.Window
         QuitButton.Click += (_, _) => Exit();
         ApplyButton.Click += async (_, _) => await ApplyChangesAsync();
         ResetButton.Click += (_, _) => ResetChanges();
-        NameText.MouseLeftButtonUp += (_, _) => InfoWindows.ShowInfo(this, _version);
         LogoImage.MouseLeftButtonUp += (_, _) => InfoWindows.ShowInfo(this, _version);
 
         LanguageSystem.Checked += (_, _) => OnEdited();
@@ -109,6 +110,7 @@ internal partial class MainWindow : Wpf.Window
         LanguageEnglish.Checked += (_, _) => OnEdited();
         CloseSwitch.Click += (_, _) => OnEdited();
         ExplorerSwitch.Click += (_, _) => OnEdited();
+        DragSwitch.Click += (_, _) => OnEdited();
         FrameThin.Checked += (_, _) => OnEdited();
         FrameGlow.Checked += (_, _) => OnEdited();
         FrameOff.Checked += (_, _) => OnEdited();
@@ -134,6 +136,16 @@ internal partial class MainWindow : Wpf.Window
         {
             if (LogSearch.Text.Length == 0)
                 AnimateLogSearch(false);
+        };
+        LogSearch.KeyDown += (_, e) =>
+        {
+            if (e.Key == Wpf.Input.Key.Escape)
+                ReleaseLogSearch();
+        };
+        PreviewMouseDown += (_, e) =>
+        {
+            if (LogSearch.IsKeyboardFocusWithin && e.OriginalSource is Wpf.DependencyObject source && !IsInside(source, LogSearchBox))
+                ReleaseLogSearch();
         };
         LogToolBar.SizeChanged += (_, _) => AnimateLogSearch(LogSearch.IsKeyboardFocused || LogSearch.Text.Length > 0, false);
         ClearLogButton.Click += (_, _) => ClearLog();
@@ -162,7 +174,6 @@ internal partial class MainWindow : Wpf.Window
         QuitButton.ToolTip = Texts.Get("QuitTip");
         ApplyButton.ToolTip = $"{Texts.Get("Apply")} – {Texts.Get("ApplyTip")}";
         ResetButton.ToolTip = $"{Texts.Get("Reset")} – {Texts.Get("ResetTip")}";
-        NameText.ToolTip = Texts.Get("InfoTip");
         LogoImage.ToolTip = Texts.Get("InfoTip");
         CopyLogButton.ToolTip = $"{Texts.Get("CopyLog")} – {Texts.Get("CopyLogTip")}";
         OpenLogFolderText.Text = Texts.Get("LogFiles");
@@ -175,7 +186,6 @@ internal partial class MainWindow : Wpf.Window
         MonitorTitle.Text = Texts.Get("VirtualMonitor");
         LegendArea.Text = Texts.Get("LegendArea");
         LegendVirtual.Text = Texts.Get("LegendVirtual");
-        LegendTaskbar.Text = Texts.Get("LegendTaskbar");
         SideLabel.Text = Texts.Get("Side");
         LeftOption.Content = Texts.Get("Left");
         RightOption.Content = Texts.Get("Right");
@@ -205,6 +215,9 @@ internal partial class MainWindow : Wpf.Window
         ExplorerLabel.Text = Texts.Get("RestartExplorer");
         ExplorerLabel.ToolTip = Texts.Get("RestartExplorerTip");
         ExplorerSwitch.ToolTip = Texts.Get("RestartExplorerTip");
+        DragLabel.Text = Texts.Get("DragIntoArea");
+        DragLabel.ToolTip = Texts.Get("DragIntoAreaTip");
+        DragSwitch.ToolTip = Texts.Get("DragIntoAreaTip");
 
         DriverTitle.Text = Texts.Get("Driver");
         DriverStatusLabel.Text = Texts.Get("Status");
@@ -262,6 +275,7 @@ internal partial class MainWindow : Wpf.Window
         LanguageEnglish.IsChecked = _settings.Language == AppLanguage.English;
         CloseSwitch.IsChecked = _settings.CloseMinimizesToTray;
         ExplorerSwitch.IsChecked = _settings.RestartExplorer;
+        DragSwitch.IsChecked = _settings.DragIntoArea;
         FrameThin.IsChecked = _settings.Frame == FrameStyle.Thin;
         FrameGlow.IsChecked = _settings.Frame == FrameStyle.Glow;
         FrameOff.IsChecked = _settings.Frame == FrameStyle.Off;
@@ -299,6 +313,7 @@ internal partial class MainWindow : Wpf.Window
         return config.MirrorOnLeft != saved.MirrorOnLeft || config.Percent != saved.Percent || config.TaskbarOverlap != saved.TaskbarOverlap
             || config.WindowTitle != saved.WindowTitle || ReadLanguage() != _settings.Language || ReadFrame() != _settings.Frame
             || (CloseSwitch.IsChecked == true) != _settings.CloseMinimizesToTray || (ExplorerSwitch.IsChecked == true) != _settings.RestartExplorer
+            || (DragSwitch.IsChecked == true) != _settings.DragIntoArea
             || AppTheme.CurrentAccent != _settings.Accent || AppTheme.CurrentBase != _settings.Base;
     }
 
@@ -328,12 +343,14 @@ internal partial class MainWindow : Wpf.Window
         _settings.Language = ReadLanguage();
         _settings.CloseMinimizesToTray = CloseSwitch.IsChecked == true;
         _settings.RestartExplorer = ExplorerSwitch.IsChecked == true;
+        _settings.DragIntoArea = DragSwitch.IsChecked == true;
         _settings.Frame = ReadFrame();
         _settings.Accent = AppTheme.CurrentAccent;
         _settings.Base = AppTheme.CurrentBase;
         _settings.Save();
 
         _controller.RestartExplorer = _settings.RestartExplorer;
+        MouseRouter.DragIntoArea = _settings.DragIntoArea;
         _controller.Frame = _settings.Frame;
 
         if (languageChanged)
@@ -614,10 +631,12 @@ internal partial class MainWindow : Wpf.Window
     private void UpdateWindowWarning()
     {
         var pattern = WindowTitleBox.Text.Trim();
-        var missing = pattern.Length > 0 && WindowFinder.FindFirst(pattern) == null;
+        var found = pattern.Length > 0 ? WindowFinder.FindFirst(pattern) : null;
 
-        WindowWarning.Text = missing ? Texts.Get("WindowNotFound", pattern) : "";
-        WindowWarning.Visibility = missing ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
+        WindowWarning.Text = pattern.Length == 0 ? "" : found is { } window ? Texts.Get("WindowFound", window.Title) : Texts.Get("WindowNotFound", pattern);
+        WindowWarning.ToolTip = found?.Title;
+        WindowWarning.SetResourceReference(WpfControls.TextBlock.ForegroundProperty, found != null ? "Soft" : "Warn");
+        WindowWarning.Visibility = pattern.Length > 0 ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
     }
 
     private void RestorePlacement()
@@ -824,8 +843,29 @@ internal partial class MainWindow : Wpf.Window
         Wpf.Clipboard.SetText(string.Join(Environment.NewLine, lines));
     }
 
+    private void ReleaseLogSearch()
+    {
+        Wpf.Input.FocusManager.SetFocusedElement(this, null);
+        Wpf.Input.Keyboard.ClearFocus();
+    }
+
+    private static bool IsInside(Wpf.DependencyObject element, Wpf.DependencyObject container)
+    {
+        for (var current = element; current != null;
+             current = current is WpfMedia.Visual ? WpfMedia.VisualTreeHelper.GetParent(current) : Wpf.LogicalTreeHelper.GetParent(current))
+        {
+            if (current == container)
+                return true;
+        }
+
+        return false;
+    }
+
     private void ClearLog()
     {
+        if (!ConfirmWindow.Show(this, Texts.Get("ClearLog"), Texts.Get("ClearLogConfirm"), Texts.Get("ClearShort")))
+            return;
+
         Log.Clear();
         _logEntries.Clear();
         LogList.Items.Clear();
@@ -898,8 +938,18 @@ internal partial class MainWindow : Wpf.Window
 
     private void Exit()
     {
-        if (_exiting)
+        if (_exiting || _confirmingExit)
             return;
+
+        if (_controller.IsActive)
+        {
+            _confirmingExit = true;
+            var confirmed = ConfirmWindow.Show(this, Texts.Get("Quit"), Texts.Get("QuitConfirm"), Texts.Get("Quit"));
+            _confirmingExit = false;
+
+            if (!confirmed)
+                return;
+        }
 
         _exiting = true;
         _windowCheck.Stop();

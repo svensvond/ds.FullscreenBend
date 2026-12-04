@@ -19,6 +19,7 @@
     <SolidColorBrush x:Key="Warn" Color="#F2B53A" />
     <SolidColorBrush x:Key="Red" Color="#F87171" />
     <SolidColorBrush x:Key="RedSoft" Color="#1FF87171" />
+    <SolidColorBrush x:Key="RedStrong" Color="#DC2626" />
     <SolidColorBrush x:Key="Value" Color="#9CC7FF" />
 
     <!-- Line icons (24 px grid) -->
@@ -27,7 +28,7 @@
     <Geometry x:Key="IconApply">M5 12.5l4.5 4.5L19 7</Geometry>
     <Geometry x:Key="IconPlay">M8 5.5v13a1 1 0 0 0 1.5 0.9l10-6.5a1 1 0 0 0 0-1.8l-10-6.5A1 1 0 0 0 8 5.5z</Geometry>
     <Geometry x:Key="IconStop">M8.5 7h7a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 15.5v-7A1.5 1.5 0 0 1 8.5 7z</Geometry>
-    <Geometry x:Key="IconClear">M4 6h11 M4 12h7 M4 18h7 M15 14l5 5 M20 14l-5 5</Geometry>
+    <Geometry x:Key="IconClear">M7 20l-3.6-3.6a2 2 0 0 1 0-2.8l9.6-9.6a2 2 0 0 1 2.8 0l4.6 4.6a2 2 0 0 1 0 2.8L13 20 M20 20H7 M6.5 11l8 8</Geometry>
     <Geometry x:Key="IconCopy">M9 9h10v11H9z M5 15V4h10</Geometry>
     <Geometry x:Key="IconFolder">M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z</Geometry>
     <Geometry x:Key="IconSave">M5 4h11l3 3v13H5z M8 4v5h7V4 M8 20v-6h8v6</Geometry>
@@ -265,6 +266,29 @@
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Box" Property="Opacity" Value="0.3" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ExitIconButton" TargetType="Button" BasedOn="{StaticResource QuietIconButton}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="19">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Box" Property="Background" Value="{StaticResource RedStrong}" />
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource RedStrong}" />
+                            <Setter Property="Foreground" Value="White" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Box" Property="Opacity" Value="0.85" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

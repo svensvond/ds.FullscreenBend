@@ -5,7 +5,8 @@
 // user it is no display of its own. The cursor only jumps while a window on the virtual display has the focus and only where
 // the mirror area is not covered by another window; a click on the visible mirror area without that focus moves the cursor
 // to the matching point and repeats the click there, which focuses the app. Losing the focus returns the cursor.
-// While any window is being dragged, the cursor jumps into the virtual display regardless, so the window can be moved there.
+// While a window is being dragged, the cursor jumps into the virtual display regardless, so the window can be moved there –
+// always if DragIntoArea is on, otherwise only while Ctrl is held. Every button press inside the area raises AreaPressed.
 // Depends on: Native, DisplayLayout. The hook runs on the UI thread (needs its message loop).
 
 using System.Drawing;
@@ -29,7 +30,11 @@ internal sealed class MouseRouter : IDisposable
         _callback = OnMouse;
     }
 
+    public static bool DragIntoArea { get; set; }
+
     public bool Suspended { get; set; }
+
+    public event Action? AreaPressed;
 
     public void Install()
     {
@@ -75,6 +80,10 @@ internal sealed class MouseRouter : IDisposable
             if (message == Native.WM_MOUSEMOVE && Route(point))
                 return 1;
 
+            if ((message == Native.WM_LBUTTONDOWN || message == Native.WM_RBUTTONDOWN)
+                && (_layout.MirrorArea.Contains(point) || _layout.VirtualBounds.Contains(point)))
+                AreaPressed?.Invoke();
+
             if ((message == Native.WM_LBUTTONDOWN || message == Native.WM_RBUTTONDOWN) && (data.Flags & Native.LLMHF_INJECTED) == 0
                 && ForwardClick(point, message == Native.WM_LBUTTONDOWN))
                 return 1;
@@ -115,6 +124,9 @@ internal sealed class MouseRouter : IDisposable
 
     private static bool IsDraggingWindow()
     {
+        if (!DragIntoArea && (Native.GetAsyncKeyState(Native.VK_CONTROL) & 0x8000) == 0)
+            return false;
+
         var foreground = Native.GetForegroundWindow();
 
         if (foreground == IntPtr.Zero)

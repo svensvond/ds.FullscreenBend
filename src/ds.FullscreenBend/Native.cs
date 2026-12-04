@@ -247,7 +247,16 @@ internal static class Native
     [DllImport("user32.dll")]
     public static extern IntPtr GetWindow(IntPtr hWnd, uint uCmd);
 
+    [DllImport("user32.dll")]
+    public static extern bool SetLayeredWindowAttributes(IntPtr hwnd, uint crKey, byte bAlpha, uint dwFlags);
+
+    public const uint LWA_ALPHA = 0x2;
     public const uint GW_HWNDPREV = 3;
+    public const uint GW_HWNDLAST = 1;
+    public const int WM_WINDOWPOSCHANGING = 0x0046;
+    public const int WM_MOUSEACTIVATE = 0x0021;
+    public const int MA_NOACTIVATE = 3;
+
     public const int GWL_STYLE = -16;
     public const int GWL_EXSTYLE = -20;
     public const long WS_CAPTION = 0x00C00000;
@@ -324,11 +333,15 @@ internal static class Native
 
     public const int WM_LBUTTONDOWN = 0x0201;
     public const int WM_RBUTTONDOWN = 0x0204;
+    public const int WM_LBUTTONUP = 0x0202;
+    public const int WM_RBUTTONUP = 0x0205;
     public const uint LLMHF_INJECTED = 0x01;
     public const uint GA_ROOT = 2;
     public const uint INPUT_MOUSE = 0;
     public const uint MOUSEEVENTF_LEFTDOWN = 0x0002;
     public const uint MOUSEEVENTF_RIGHTDOWN = 0x0008;
+    public const uint MOUSEEVENTF_LEFTUP = 0x0004;
+    public const uint MOUSEEVENTF_RIGHTUP = 0x0010;
 
     [StructLayout(LayoutKind.Sequential)]
     public struct MOUSEINPUT
@@ -356,6 +369,12 @@ internal static class Native
 
     [DllImport("user32.dll")]
     public static extern IntPtr WindowFromPoint(POINT point);
+
+    [DllImport("user32.dll")]
+    public static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    public static extern int GetClassName(IntPtr hWnd, System.Text.StringBuilder className, int maxCount);
 
     public delegate void WinEventProc(IntPtr hook, uint eventType, IntPtr hWnd, int objectId, int childId, uint thread, uint time);
 

@@ -20,7 +20,7 @@ internal partial class MainWindow
         var height = Diagram.ActualHeight > 0 ? Diagram.ActualHeight : 128;
 
         var physical = DisplayLayout.GetPhysicalBounds();
-        var band = DisplayLayout.GetBand(physical, config.TaskbarOverlap);
+        var band = DisplayLayout.GetBand(physical);
         var deviceName = VirtualDisplay.FindDeviceName();
         var screens = DisplayLayout.GetRealScreens(physical, deviceName);
         var target = DisplayLayout.GetVirtualTarget(physical, virtualSize, deviceName, config.MirrorOnLeft);
@@ -54,7 +54,7 @@ internal partial class MainWindow
 
             AddArea(box, areaLeft, areaTop, areaWidth, areaHeight, config.MirrorOnLeft, $"{config.Percent} %");
 
-            if (!config.TaskbarOverlap && areaTop + areaHeight < box.Height - 1)
+            if (areaTop + areaHeight < box.Height - 1)
                 AddRect(box, 0, box.Height - 5, box.Width, 5, Brush("#33FFFFFF"));
         }
 

@@ -1,11 +1,12 @@
 // Runs the bend: prepares the driver (settings file + reload via control pipe; elevated only for install or a crashed
 // driver), connects and sizes the virtual display outside all real displays on the chosen side (top-aligned), shows mirror, frame and splitter windows, moves the
 // configured window onto the virtual display afterwards in the background; reapplies on changes (queued while busy);
-// disconnects on exit. Stop abandons a running setup at once (it ends at its next step).
-// While applying, the running windows stay (mouse switching suspended, splitter locked) under a greyed busy overlay of the
-// new area; they are replaced only when the new size is ready. If a new size fails, the previous one is applied again.
+// covers the virtual display with a dark backdrop window; disconnects on exit (an old dark wallpaper of 0.3.9.12 is restored first). Stop abandons a running setup at once (it ends at its next step).
+// While applying, the running windows stay (mouse switching suspended, splitter locked and hidden) under a greyed busy overlay of the
+// new area; they are replaced only when the new size is ready. A smaller area hides the old windows at once (their
+// picture would stay beside the new area). If a new size fails, the previous one is applied again.
 // Depends on: BendConfig, DisplayLayout, VirtualDisplay, DriverConfig, DriverSetup, MirrorWindow, SplitterWindow,
-// FrameWindow, BusyOverlay, WindowFinder, Texts. Runs on the UI thread.
+// FrameWindow, BackdropWindow, BusyOverlay, WindowFinder, VirtualWallpaper, Texts. Runs on the UI thread.
 
 using System.Drawing;
 
@@ -21,6 +22,7 @@ internal enum DriverState
 internal sealed class BendController : IDisposable
 {
     private MirrorWindow? _mirrorWindow;
+    private BackdropWindow? _backdropWindow;
     private SplitterWindow? _splitterWindow;
     private FrameWindow? _frameWindow;
     private FrameStyle _frameStyle = FrameStyle.Thin;
@@ -80,7 +82,7 @@ internal sealed class BendController : IDisposable
     public Size GetVirtualSize(BendConfig config)
     {
         var physical = DisplayLayout.GetPhysicalBounds();
-        return DisplayLayout.GetVirtualSize(physical, DisplayLayout.GetBand(physical, config.TaskbarOverlap), config.Percent);
+        return DisplayLayout.GetVirtualSize(physical, DisplayLayout.GetBand(physical), config.Percent);
     }
 
     public DriverState GetDriverState()
@@ -212,11 +214,16 @@ internal sealed class BendController : IDisposable
             HoldWindows();
 
             var physical = DisplayLayout.GetPhysicalBounds();
-            var band = DisplayLayout.GetBand(physical, config.TaskbarOverlap);
+            var band = DisplayLayout.GetBand(physical);
             var size = DisplayLayout.GetVirtualSize(physical, band, config.Percent);
-            Log.Verbose($"Apply: {config.Percent} % {config.Side}, full height {(config.TaskbarOverlap ? "on" : "off")}, band {band}.");
+            Log.Verbose($"Apply: {config.Percent} % {config.Side}, band {band}.");
 
-            ShowBusy(DisplayLayout.GetMirrorArea(physical, band, size.Width, config.MirrorOnLeft), $"{config.Percent} %  ·  {size.Width} × {size.Height}");
+            var area = DisplayLayout.GetMirrorArea(physical, band, size.Width, config.MirrorOnLeft);
+
+            if (_layout != null && area.Width < _layout.MirrorArea.Width)
+                HideWindows();
+
+            ShowBusy(area, $"{config.Percent} %  ·  {size.Width} × {size.Height}");
 
             var deviceName = await EnsureDriverAsync(size);
 
@@ -253,7 +260,10 @@ internal sealed class BendController : IDisposable
 
             _layout = DisplayLayout.Create(physical, band, deviceName, bounds, config.MirrorOnLeft);
 
-            _mirrorWindow = new MirrorWindow(_layout, config.TaskbarOverlap);
+            _backdropWindow = new BackdropWindow(bounds);
+            _backdropWindow.Show();
+
+            _mirrorWindow = new MirrorWindow(_layout);
             _mirrorWindow.Show();
 
             _frameWindow = new FrameWindow(_layout.MirrorArea, _frameStyle);
@@ -293,7 +303,17 @@ internal sealed class BendController : IDisposable
             _mirrorWindow.Router.Suspended = true;
 
         if (_splitterWindow != null)
+        {
             _splitterWindow.Locked = true;
+            _splitterWindow.Hide();
+        }
+    }
+
+    private void HideWindows()
+    {
+        _splitterWindow?.Hide();
+        _frameWindow?.Hide();
+        _mirrorWindow?.Hide();
     }
 
     private void ShowBusy(Rectangle area, string label)
@@ -577,11 +597,20 @@ internal sealed class BendController : IDisposable
             _mirrorWindow = null;
         }
 
+        if (_backdropWindow != null)
+        {
+            _backdropWindow.Close();
+            _backdropWindow.Dispose();
+            _backdropWindow = null;
+        }
+
         _layout = null;
     }
 
     private static void DisconnectVirtual()
     {
+        VirtualWallpaper.Restore();
+
         var deviceName = VirtualDisplay.FindDeviceName();
 
         if (deviceName != null && VirtualDisplay.GetBounds(deviceName) != null)

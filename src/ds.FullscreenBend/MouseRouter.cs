@@ -4,10 +4,25 @@
 // Direct moves from a local display into the virtual display are blocked, wherever the virtual display lies, so for the
 // user it is no display of its own. The cursor only jumps while a window on the virtual display has the focus and only where
 // the mirror area is not covered by another window; a click on the visible mirror area without that focus moves the cursor
-// to the matching point and repeats the click there, which focuses the app. Losing the focus returns the cursor.
-// While a window is being dragged, the cursor jumps into the virtual display regardless, so the window can be moved there –
-// always if DragIntoArea is on, otherwise only while Ctrl is held. Every button press inside the area raises AreaPressed.
-// Depends on: Native, DisplayLayout. The hook runs on the UI thread (needs its message loop).
+// to the matching point, brings the app window there to the front and repeats the whole click there (the own button-up is
+// dropped) – also when the taskbar has the focus, which swallows a lone click; until the app has the focus (at most 1 s) the
+// cursor stays in the virtual display, and movements still in area coordinates are mapped into it instead of counting as
+// leaving. Losing the focus returns the cursor.
+// A window dragged over the area is not dragged across (that would start Windows snap at the display border): the cursor
+// stays on the monitor. Letting it go over the area moves it onto the virtual display at the matching spot (WindowDropped)
+// if DragIntoArea is Automatic, or WithCtrl while Ctrl is held; otherwise nothing happens. Desktop and taskbar windows, and
+// windows lying mostly elsewhere, never count as the app.
+// On dropping, Windows' own drag ends normally (the window stays where it was let go; cancelling would put it back where
+// the drag began first); the receiver moves it once the drag has ended (IsMoving).
+// The way out: as soon as a dragged window would cross the edge of the virtual display (its part beyond would really
+// lie on the neighbouring monitor), the cursor jumps to the matching spot on the area and Windows' own drag carries the
+// window along: it then lies on the local display where it was seen in the area (HandOver). A cursor reaching the edge
+// with a window still dragged jumps next to the area the same way. Cancelling the drag would put window and cursor
+// back where it started.
+// At the inner edge the cursor lands beyond the splitter (bar and tab), so a press there cannot grab it.
+// A window being resized (cursor on its border) keeps the cursor inside the virtual display.
+// Every cursor jump and button press in the area is logged (Verbose) with its reason.
+// Depends on: Native, DisplayLayout, WindowFinder (title for the log), Log. The hook runs on the UI thread (needs its message loop).
 
 using System.Drawing;
 using System.Runtime.InteropServices;
@@ -18,10 +33,18 @@ internal sealed class MouseRouter : IDisposable
 {
     private const int MinFocusOverlap = 64;
 
+    private const int ForwardGraceMilliseconds = 1000;
+
+    private const int ResizeBorder = 10;
+
+    private static readonly HashSet<string> ShellClasses = ["Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "TaskbarExtendedUIFlyout"];
+
     private readonly DisplayLayout _layout;
     private readonly IntPtr _mirrorHandle;
     private readonly Native.LowLevelMouseProc _callback;
     private IntPtr _hook;
+    private long _forwardUntil;
+    private bool _swallowUp;
 
     public MouseRouter(DisplayLayout layout, IntPtr mirrorHandle)
     {
@@ -30,11 +53,11 @@ internal sealed class MouseRouter : IDisposable
         _callback = OnMouse;
     }
 
-    public static bool DragIntoArea { get; set; }
+    public static DragMode DragIntoArea { get; set; } = DragMode.WithCtrl;
 
     public bool Suspended { get; set; }
 
-    public event Action? AreaPressed;
+    public event Action<IntPtr, Rectangle>? WindowDropped;
 
     public void Install()
     {
@@ -62,7 +85,7 @@ internal sealed class MouseRouter : IDisposable
         if (_layout.VirtualBounds.Contains(current.X, current.Y))
         {
             var target = Map(new Point(current.X, current.Y), _layout.VirtualBounds, _layout.MirrorArea);
-            Native.SetCursorPos(target.X, target.Y);
+            Jump(new Point(current.X, current.Y), target, "returned from the virtual display");
         }
     }
 
@@ -82,11 +105,20 @@ internal sealed class MouseRouter : IDisposable
 
             if ((message == Native.WM_LBUTTONDOWN || message == Native.WM_RBUTTONDOWN)
                 && (_layout.MirrorArea.Contains(point) || _layout.VirtualBounds.Contains(point)))
-                AreaPressed?.Invoke();
+                Log.Verbose($"Button down at {point.X},{point.Y} ({((data.Flags & Native.LLMHF_INJECTED) != 0 ? "injected" : "user")}), app focus {AppHasFocus()}.");
 
             if ((message == Native.WM_LBUTTONDOWN || message == Native.WM_RBUTTONDOWN) && (data.Flags & Native.LLMHF_INJECTED) == 0
                 && ForwardClick(point, message == Native.WM_LBUTTONDOWN))
                 return 1;
+
+            if (message == Native.WM_LBUTTONUP && (data.Flags & Native.LLMHF_INJECTED) == 0 && _layout.MirrorArea.Contains(point))
+                DropWindow(point);
+
+            if ((message == Native.WM_LBUTTONUP || message == Native.WM_RBUTTONUP) && (data.Flags & Native.LLMHF_INJECTED) == 0 && _swallowUp)
+            {
+                _swallowUp = false;
+                return 1;
+            }
         }
 
         return Native.CallNextHookEx(_hook, nCode, wParam, lParam);
@@ -98,15 +130,26 @@ internal sealed class MouseRouter : IDisposable
             return false;
 
         var target = Map(point, _layout.MirrorArea, _layout.VirtualBounds);
-        Native.SetCursorPos(target.X, target.Y);
+        _forwardUntil = Environment.TickCount64 + ForwardGraceMilliseconds;
+        Jump(point, target, "click on the area without app focus, click repeated there");
 
-        var input = new Native.INPUT
+        var app = Native.GetAncestor(Native.WindowFromPoint(new Native.POINT { X = target.X, Y = target.Y }), Native.GA_ROOT);
+        var activated = app != IntPtr.Zero && !IsShellWindow(app) && Native.SetForegroundWindow(app);
+        Log.Verbose($"App window 0x{app.ToInt64():X} \"{WindowFinder.GetTitle(app)}\" brought to the front: {activated}.");
+
+        var down = new Native.INPUT
         {
             Type = Native.INPUT_MOUSE,
             Mouse = new Native.MOUSEINPUT { Flags = left ? Native.MOUSEEVENTF_LEFTDOWN : Native.MOUSEEVENTF_RIGHTDOWN }
         };
+        var up = new Native.INPUT
+        {
+            Type = Native.INPUT_MOUSE,
+            Mouse = new Native.MOUSEINPUT { Flags = left ? Native.MOUSEEVENTF_LEFTUP : Native.MOUSEEVENTF_RIGHTUP }
+        };
 
-        Native.SendInput(1, [input], Marshal.SizeOf<Native.INPUT>());
+        _swallowUp = true;
+        Native.SendInput(2, [down, up], Marshal.SizeOf<Native.INPUT>());
         return true;
     }
 
@@ -117,25 +160,108 @@ internal sealed class MouseRouter : IDisposable
         if (foreground == IntPtr.Zero || !Native.GetWindowRect(foreground, out var rect))
             return false;
 
-        var overlap = Rectangle.Intersect(_layout.VirtualBounds, Rectangle.FromLTRB(rect.Left, rect.Top, rect.Right, rect.Bottom));
+        var bounds = Rectangle.FromLTRB(rect.Left, rect.Top, rect.Right, rect.Bottom);
+        var overlap = Rectangle.Intersect(_layout.VirtualBounds, bounds);
 
-        return overlap.Width >= MinFocusOverlap && overlap.Height >= MinFocusOverlap;
+        return overlap.Width >= MinFocusOverlap && overlap.Height >= MinFocusOverlap
+            && (long)overlap.Width * overlap.Height * 2 >= (long)bounds.Width * bounds.Height
+            && !IsShellWindow(foreground);
+    }
+
+    private static bool IsShellWindow(IntPtr window)
+    {
+        var name = new System.Text.StringBuilder(64);
+        Native.GetClassName(window, name, name.Capacity);
+
+        return ShellClasses.Contains(name.ToString());
+    }
+
+    private bool IsForwarding()
+    {
+        if (_forwardUntil == 0)
+            return false;
+
+        if (Environment.TickCount64 < _forwardUntil && !AppHasFocus())
+            return true;
+
+        _forwardUntil = 0;
+        return false;
     }
 
     private static bool IsDraggingWindow()
     {
-        if (!DragIntoArea && (Native.GetAsyncKeyState(Native.VK_CONTROL) & 0x8000) == 0)
-            return false;
+        return GetDraggedWindow(false) != IntPtr.Zero;
+    }
+
+    private static bool MayDropIntoArea()
+    {
+        return DragIntoArea == DragMode.Automatic
+            || (DragIntoArea == DragMode.WithCtrl && (Native.GetAsyncKeyState(Native.VK_CONTROL) & 0x8000) != 0);
+    }
+
+    private static IntPtr GetDraggedWindow(bool gated)
+    {
+        if (gated && !MayDropIntoArea())
+            return IntPtr.Zero;
 
         var foreground = Native.GetForegroundWindow();
 
         if (foreground == IntPtr.Zero)
-            return false;
+            return IntPtr.Zero;
 
         var info = new Native.GUITHREADINFO { Size = Marshal.SizeOf<Native.GUITHREADINFO>() };
 
-        return Native.GetGUIThreadInfo(Native.GetWindowThreadProcessId(foreground, out _), ref info)
-            && (info.Flags & Native.GUI_INMOVESIZE) != 0;
+        if (!Native.GetGUIThreadInfo(Native.GetWindowThreadProcessId(foreground, out _), ref info) || (info.Flags & Native.GUI_INMOVESIZE) == 0)
+            return IntPtr.Zero;
+
+        return info.MoveSize != IntPtr.Zero ? Native.GetAncestor(info.MoveSize, Native.GA_ROOT) : foreground;
+    }
+
+    private void DropWindow(Point point)
+    {
+        if (GetDropBounds(point) is not { } drop)
+            return;
+
+        var (window, bounds) = drop;
+
+        Log.Verbose($"Window 0x{window.ToInt64():X} \"{WindowFinder.GetTitle(window)}\" dropped on the area; Windows' drag ends there, moving it to the virtual display.");
+        WindowDropped?.Invoke(window, bounds);
+    }
+
+    public Rectangle? GetDropTarget(Point point)
+    {
+        if (!_layout.MirrorArea.Contains(point) || GetDropBounds(point) is not { } drop)
+            return null;
+
+        var bounds = drop.Bounds;
+
+        var mirror = _layout.MirrorArea;
+        var virtualBounds = _layout.VirtualBounds;
+        return new Rectangle(bounds.X - virtualBounds.X + mirror.X, bounds.Y - virtualBounds.Y + mirror.Y, bounds.Width, bounds.Height);
+    }
+
+    private (IntPtr Window, Rectangle Bounds)? GetDropBounds(Point point)
+    {
+        var window = GetDraggedWindow(true);
+
+        if (window == IntPtr.Zero || window == _mirrorHandle || !Native.GetWindowRect(window, out var rect))
+            return null;
+
+        var virtualBounds = _layout.VirtualBounds;
+        var target = Map(point, _layout.MirrorArea, virtualBounds);
+        var width = Math.Min(rect.Right - rect.Left, virtualBounds.Width);
+        var height = Math.Min(rect.Bottom - rect.Top, virtualBounds.Height);
+        var left = Math.Clamp(target.X - (point.X - rect.Left), virtualBounds.Left, virtualBounds.Right - width);
+        var top = Math.Clamp(target.Y - (point.Y - rect.Top), virtualBounds.Top, virtualBounds.Bottom - height);
+
+        return (window, new Rectangle(left, top, width, height));
+    }
+
+    public static bool IsMoving(IntPtr window)
+    {
+        var info = new Native.GUITHREADINFO { Size = Marshal.SizeOf<Native.GUITHREADINFO>() };
+
+        return Native.GetGUIThreadInfo(Native.GetWindowThreadProcessId(window, out _), ref info) && (info.Flags & Native.GUI_INMOVESIZE) != 0;
     }
 
     private bool IsMirrorVisibleAt(Point point)
@@ -156,11 +282,21 @@ internal sealed class MouseRouter : IDisposable
 
         if (inVirtual && nextInVirtual)
         {
-            if (AppHasFocus() || IsDraggingWindow())
+            if (HandOver(new Point(currentPos.X, currentPos.Y), next))
+                return true;
+
+            if (AppHasFocus() || IsForwarding() || IsDraggingWindow())
                 return false;
 
             var back = Map(next, virtualBounds, mirror);
-            Native.SetCursorPos(back.X, back.Y);
+            Jump(next, back, "app has no focus, back onto the area");
+            return true;
+        }
+
+        if (inVirtual && mirror.Contains(next))
+        {
+            var stale = Map(next, mirror, virtualBounds);
+            Jump(next, stale, "movement from before the jump, kept in the virtual display");
             return true;
         }
 
@@ -173,10 +309,10 @@ internal sealed class MouseRouter : IDisposable
         if (nextInVirtual)
             return true;
 
-        if (mirror.Contains(next) && (AppHasFocus() && IsMirrorVisibleAt(next) || IsDraggingWindow()))
+        if (mirror.Contains(next) && (AppHasFocus() || IsForwarding()) && IsMirrorVisibleAt(next) && !IsDraggingWindow())
         {
             var target = Map(next, mirror, virtualBounds);
-            Native.SetCursorPos(target.X, target.Y);
+            Jump(next, target, "into the virtual display (app focused)");
             return true;
         }
 
@@ -191,8 +327,9 @@ internal sealed class MouseRouter : IDisposable
         var clamped = Clamp(next, virtualBounds);
         var mapped = Map(clamped, virtualBounds, mirror);
 
-        var x = next.X < virtualBounds.Left ? mirror.Left - 1
-            : next.X >= virtualBounds.Right ? mirror.Right
+        var splitter = SplitterWindow.TabWidth;
+        var x = next.X < virtualBounds.Left ? mirror.Left - 1 - (_layout.MirrorOnLeft ? 0 : splitter)
+            : next.X >= virtualBounds.Right ? mirror.Right + (_layout.MirrorOnLeft ? splitter : 0)
             : mapped.X;
         var y = next.Y < virtualBounds.Top ? mirror.Top - 1
             : next.Y >= virtualBounds.Bottom ? mirror.Bottom
@@ -201,10 +338,57 @@ internal sealed class MouseRouter : IDisposable
 
         var onDisplay = Native.MonitorFromPoint(new Native.POINT { X = exit.X, Y = exit.Y }, Native.MONITOR_DEFAULTTONULL) != IntPtr.Zero;
 
-        if (onDisplay && !virtualBounds.Contains(exit) && !mirror.Contains(exit))
-            Native.SetCursorPos(exit.X, exit.Y);
+        if (onDisplay && !virtualBounds.Contains(exit) && !mirror.Contains(exit) && !IsResizing(clamped))
+            Jump(next, exit, GetDraggedWindow(false) is var window && window != IntPtr.Zero
+                ? $"window 0x{window.ToInt64():X} \"{WindowFinder.GetTitle(window)}\" dragged out of the virtual display, Windows' drag goes on"
+                : "left the virtual display at its edge");
         else
             Native.SetCursorPos(clamped.X, clamped.Y);
+    }
+
+
+    private bool HandOver(Point cursor, Point next)
+    {
+        var window = GetDraggedWindow(false);
+
+        if (window == IntPtr.Zero || window == _mirrorHandle || Native.IsZoomed(window) || IsResizing(cursor)
+            || !Native.GetWindowRect(window, out var rect))
+            return false;
+
+        var virtualBounds = _layout.VirtualBounds;
+        var dx = next.X - cursor.X;
+        var dy = next.Y - cursor.Y;
+
+        var crossing = (dx < 0 && rect.Left + dx < virtualBounds.Left)
+            || (dx > 0 && rect.Right + dx > virtualBounds.Right)
+            || (dy < 0 && rect.Top + dy < virtualBounds.Top)
+            || (dy > 0 && rect.Bottom + dy > virtualBounds.Bottom);
+
+        if (!crossing)
+            return false;
+
+        var target = Map(next, virtualBounds, _layout.MirrorArea);
+        Jump(next, target, $"window 0x{window.ToInt64():X} \"{WindowFinder.GetTitle(window)}\" reaches the edge of the virtual display, handed over to the area spot, Windows' drag goes on");
+        return true;
+    }
+
+    private bool IsResizing(Point cursor)
+    {
+        var window = GetDraggedWindow(false);
+
+        if (window == IntPtr.Zero || !Native.GetWindowRect(window, out var rect))
+            return false;
+
+        var inner = Rectangle.FromLTRB(rect.Left + ResizeBorder, rect.Top + ResizeBorder, rect.Right - ResizeBorder, rect.Bottom - ResizeBorder);
+        return !inner.Contains(cursor);
+    }
+
+    private void Jump(Point from, Point to, string reason)
+    {
+        Native.SetCursorPos(to.X, to.Y);
+
+        var foreground = Native.GetForegroundWindow();
+        Log.Verbose($"Cursor {from.X},{from.Y} -> {to.X},{to.Y}: {reason}; foreground 0x{foreground.ToInt64():X} \"{WindowFinder.GetTitle(foreground)}\", app focus {AppHasFocus()}.");
     }
 
 

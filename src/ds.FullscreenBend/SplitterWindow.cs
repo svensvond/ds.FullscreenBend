@@ -10,7 +10,7 @@ namespace ds.FullscreenBend;
 internal sealed class SplitterWindow : Form
 {
     public const int BarWidth = 6;
-    private const int TabWidth = 18;
+    public const int TabWidth = 18;
     private const int TabHeight = 72;
 
     private static readonly Color BarColor = Color.FromArgb(70, 70, 70);

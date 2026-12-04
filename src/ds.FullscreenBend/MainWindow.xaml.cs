@@ -37,6 +37,8 @@ internal partial class MainWindow : Wpf.Window
     private bool _showingConfig;
     private bool _exiting;
     private bool _confirmingExit;
+    private bool _logSearchAligned;
+    private bool _askingDriverRestart;
     private readonly string _version;
 
     public MainWindow(AppSettings settings, BendController controller, CommandOptions startOptions)
@@ -75,7 +77,11 @@ internal partial class MainWindow : Wpf.Window
 
         _controller.StatusChanged += status => RunOnUi(() => StatusText.Text = status);
         _controller.PercentChanged += percent => RunOnUi(() => OnPercentDragged(percent));
-        _controller.DriverStateChanged += () => RunOnUi(UpdateDriverState);
+        _controller.DriverStateChanged += () => RunOnUi(() =>
+        {
+            UpdateDriverState();
+            AskRestartStuckDriver();
+        });
         _controller.ActiveChanged += () => RunOnUi(UpdateActiveState);
     }
 
@@ -87,7 +93,6 @@ internal partial class MainWindow : Wpf.Window
         LeftOption.Checked += (_, _) => OnEdited();
         RightOption.Checked += (_, _) => OnEdited();
         PercentSlider.ValueChanged += (_, _) => OnEdited();
-        FullHeightSwitch.Click += (_, _) => OnEdited();
         WindowTitleBox.TextChanged += (_, _) =>
         {
             OnEdited();
@@ -97,6 +102,7 @@ internal partial class MainWindow : Wpf.Window
         Diagram.SizeChanged += (_, _) => UpdateSizeText();
 
         ClearTitleButton.Click += (_, _) => WindowTitleBox.Clear();
+        SendWindowButton.Click += async (_, _) => await SendWindowAsync();
         StartStopButton.Click += async (_, _) => await StartStopAsync();
         MinimizeButton.Click += (_, _) => WindowState = Wpf.WindowState.Minimized;
         CloseButton.Click += (_, _) => CloseOrHide();
@@ -111,7 +117,9 @@ internal partial class MainWindow : Wpf.Window
         LanguageEnglish.Checked += (_, _) => OnEdited();
         CloseSwitch.Click += (_, _) => OnEdited();
         ExplorerSwitch.Click += (_, _) => OnEdited();
-        DragSwitch.Click += (_, _) => OnEdited();
+        DragOff.Checked += (_, _) => OnEdited();
+        DragWithCtrl.Checked += (_, _) => OnEdited();
+        DragAutomatic.Checked += (_, _) => OnEdited();
         FrameThin.Checked += (_, _) => OnEdited();
         FrameGlow.Checked += (_, _) => OnEdited();
         FrameOff.Checked += (_, _) => OnEdited();
@@ -130,13 +138,14 @@ internal partial class MainWindow : Wpf.Window
         LogSearch.TextChanged += (_, _) =>
         {
             LogSearchHint.Visibility = LogSearch.Text.Length == 0 ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
+            ClearSearchButton.Visibility = LogSearch.Text.Length == 0 ? Wpf.Visibility.Collapsed : Wpf.Visibility.Visible;
             ShowLog();
         };
-        LogSearch.GotKeyboardFocus += (_, _) => AnimateLogSearch(true);
-        LogSearch.LostKeyboardFocus += (_, _) =>
+        LogSearch.LayoutUpdated += (_, _) => AlignLogSearchText();
+        ClearSearchButton.Click += (_, _) =>
         {
-            if (LogSearch.Text.Length == 0)
-                AnimateLogSearch(false);
+            LogSearch.Clear();
+            ReleaseLogSearch();
         };
         LogSearch.KeyDown += (_, e) =>
         {
@@ -148,9 +157,15 @@ internal partial class MainWindow : Wpf.Window
             if (LogSearch.IsKeyboardFocusWithin && e.OriginalSource is Wpf.DependencyObject source && !IsInside(source, LogSearchBox))
                 ReleaseLogSearch();
         };
-        LogToolBar.SizeChanged += (_, _) => AnimateLogSearch(LogSearch.IsKeyboardFocused || LogSearch.Text.Length > 0, false);
         ClearLogButton.Click += (_, _) => ClearLog();
         CopyLogButton.Click += (_, _) => CopyLog();
+        WrapLogButton.Click += (_, _) =>
+        {
+            _settings.LogWrap = !_settings.LogWrap;
+            _settings.Save();
+            ApplyLogWrap();
+            ShowLog();
+        };
         OpenLogFolderButton.Click += (_, _) => OpenLogFolder();
     }
 
@@ -162,7 +177,7 @@ internal partial class MainWindow : Wpf.Window
         var version = Assembly.GetExecutingAssembly().GetName().Version;
         var suffix = informational.Contains('-') ? informational[informational.IndexOf('-')..] : "";
 
-        return version == null ? informational : $"{version.Major}.{version.Minor}.{version.Build}{suffix}";
+        return version == null ? informational : $"{version.Major}.{version.Minor}.{version.Build}.{version.Revision}{suffix}";
     }
 
     private void ApplyTexts()
@@ -177,10 +192,12 @@ internal partial class MainWindow : Wpf.Window
         ResetButton.ToolTip = $"{Texts.Get("Reset")} – {Texts.Get("ResetTip")}";
         LogoImage.ToolTip = Texts.Get("InfoTip");
         CopyLogButton.ToolTip = $"{Texts.Get("CopyLog")} – {Texts.Get("CopyLogTip")}";
+        ApplyLogWrap();
         OpenLogFolderText.Text = Texts.Get("LogFiles");
         OpenLogFolderButton.ToolTip = Texts.Get("OpenLogFolder");
         ClearLogButton.ToolTip = $"{Texts.Get("ClearLog")} – {Texts.Get("ClearLogTip")}";
         LogSearchHint.Text = Texts.Get("SearchLog");
+        ClearSearchButton.ToolTip = Texts.Get("ClearSearch");
         MinimizeButton.ToolTip = Texts.Get("Minimize");
         CloseButton.ToolTip = Texts.Get("Close");
 
@@ -191,7 +208,6 @@ internal partial class MainWindow : Wpf.Window
         LeftOption.Content = Texts.Get("Left");
         RightOption.Content = Texts.Get("Right");
         ShareLabel.Text = Texts.Get("Share");
-        FullHeightLabel.Text = Texts.Get("TaskbarOverlap");
         AppTitle.Text = Texts.Get("App");
         WindowLabel.Text = Texts.Get("Window");
         WindowLabel.ToolTip = Texts.Get("WindowTip");
@@ -218,7 +234,9 @@ internal partial class MainWindow : Wpf.Window
         ExplorerSwitch.ToolTip = Texts.Get("RestartExplorerTip");
         DragLabel.Text = Texts.Get("DragIntoArea");
         DragLabel.ToolTip = Texts.Get("DragIntoAreaTip");
-        DragSwitch.ToolTip = Texts.Get("DragIntoAreaTip");
+        DragOff.Content = Texts.Get("DragOff");
+        DragWithCtrl.Content = Texts.Get("DragWithCtrl");
+        DragAutomatic.Content = Texts.Get("DragAutomatic");
 
         DriverTitle.Text = Texts.Get("Driver");
         DriverStatusLabel.Text = Texts.Get("Status");
@@ -237,7 +255,6 @@ internal partial class MainWindow : Wpf.Window
         HotkeyShowText.Text = Texts.Get("HotkeyShow");
         HotkeyQuitText.Text = Texts.Get("HotkeyQuit");
 
-        UpdateFullHeightTip();
         UpdateSizeText();
         UpdateDriverState();
         UpdateActiveState();
@@ -258,13 +275,11 @@ internal partial class MainWindow : Wpf.Window
         LeftOption.IsChecked = config.MirrorOnLeft;
         RightOption.IsChecked = !config.MirrorOnLeft;
         PercentSlider.Value = config.Percent;
-        FullHeightSwitch.IsChecked = config.TaskbarOverlap;
         WindowTitleBox.Text = config.WindowTitle;
 
         _showingConfig = false;
 
         UpdateSizeText();
-        UpdateFullHeightTip();
     }
 
     private void ShowProgramSettings()
@@ -276,7 +291,9 @@ internal partial class MainWindow : Wpf.Window
         LanguageEnglish.IsChecked = _settings.Language == AppLanguage.English;
         CloseSwitch.IsChecked = _settings.CloseMinimizesToTray;
         ExplorerSwitch.IsChecked = _settings.RestartExplorer;
-        DragSwitch.IsChecked = _settings.DragIntoArea;
+        DragOff.IsChecked = _settings.DragIntoArea == DragMode.Off;
+        DragWithCtrl.IsChecked = _settings.DragIntoArea == DragMode.WithCtrl;
+        DragAutomatic.IsChecked = _settings.DragIntoArea == DragMode.Automatic;
         FrameThin.IsChecked = _settings.Frame == FrameStyle.Thin;
         FrameGlow.IsChecked = _settings.Frame == FrameStyle.Glow;
         FrameOff.IsChecked = _settings.Frame == FrameStyle.Off;
@@ -291,7 +308,6 @@ internal partial class MainWindow : Wpf.Window
         {
             MirrorOnLeft = LeftOption.IsChecked == true,
             Percent = (int)Math.Round(PercentSlider.Value),
-            TaskbarOverlap = FullHeightSwitch.IsChecked == true,
             WindowTitle = WindowTitleBox.Text.Trim()
         }.Normalize();
     }
@@ -306,15 +322,20 @@ internal partial class MainWindow : Wpf.Window
         return FrameGlow.IsChecked == true ? FrameStyle.Glow : FrameOff.IsChecked == true ? FrameStyle.Off : FrameStyle.Thin;
     }
 
+    private DragMode ReadDragMode()
+    {
+        return DragOff.IsChecked == true ? DragMode.Off : DragAutomatic.IsChecked == true ? DragMode.Automatic : DragMode.WithCtrl;
+    }
+
     private bool HasChanges()
     {
         var config = ReadConfig();
         var saved = _settings.Bend;
 
-        return config.MirrorOnLeft != saved.MirrorOnLeft || config.Percent != saved.Percent || config.TaskbarOverlap != saved.TaskbarOverlap
+        return config.MirrorOnLeft != saved.MirrorOnLeft || config.Percent != saved.Percent
             || config.WindowTitle != saved.WindowTitle || ReadLanguage() != _settings.Language || ReadFrame() != _settings.Frame
             || (CloseSwitch.IsChecked == true) != _settings.CloseMinimizesToTray || (ExplorerSwitch.IsChecked == true) != _settings.RestartExplorer
-            || (DragSwitch.IsChecked == true) != _settings.DragIntoArea
+            || ReadDragMode() != _settings.DragIntoArea
             || AppTheme.CurrentAccent != _settings.Accent || AppTheme.CurrentBase != _settings.Base;
     }
 
@@ -324,7 +345,6 @@ internal partial class MainWindow : Wpf.Window
             return;
 
         UpdateSizeText();
-        UpdateFullHeightTip();
         UpdateEditState();
     }
 
@@ -344,7 +364,7 @@ internal partial class MainWindow : Wpf.Window
         _settings.Language = ReadLanguage();
         _settings.CloseMinimizesToTray = CloseSwitch.IsChecked == true;
         _settings.RestartExplorer = ExplorerSwitch.IsChecked == true;
-        _settings.DragIntoArea = DragSwitch.IsChecked == true;
+        _settings.DragIntoArea = ReadDragMode();
         _settings.Frame = ReadFrame();
         _settings.Accent = AppTheme.CurrentAccent;
         _settings.Base = AppTheme.CurrentBase;
@@ -375,7 +395,7 @@ internal partial class MainWindow : Wpf.Window
 
         var running = _controller.Config;
 
-        if (config.MirrorOnLeft != running.MirrorOnLeft || config.Percent != running.Percent || config.TaskbarOverlap != running.TaskbarOverlap)
+        if (config.MirrorOnLeft != running.MirrorOnLeft || config.Percent != running.Percent)
         {
             await _controller.ApplyAsync(config, true);
             return;
@@ -401,13 +421,6 @@ internal partial class MainWindow : Wpf.Window
 
         SizeText.Text = $"{config.Percent} %  →  {size.Width} × {size.Height}";
         DrawDiagram(config, size);
-    }
-
-    private void UpdateFullHeightTip()
-    {
-        var tip = Texts.Get(FullHeightSwitch.IsChecked == true ? "FullHeightOnTip" : "FullHeightOffTip");
-        FullHeightLabel.ToolTip = tip;
-        FullHeightSwitch.ToolTip = tip;
     }
 
     private void OnPercentDragged(int percent)
@@ -446,6 +459,7 @@ internal partial class MainWindow : Wpf.Window
             _tray.SetText($"ds.FullscreenBend · {Texts.Get("PillStopped")}");
 
         UpdateEditState();
+        UpdateWindowWarning();
     }
 
     private bool StartBlocked => !_controller.IsActive && _controller.GetDriverState() == ds.FullscreenBend.DriverState.Missing;
@@ -456,6 +470,24 @@ internal partial class MainWindow : Wpf.Window
 
         StartStopButton.IsEnabled = !blocked;
         StartStopButton.ToolTip = Texts.Get(blocked ? "StatusDriverMissing" : _controller.IsActive ? "StopTip" : "StartTip");
+    }
+
+    private void AskRestartStuckDriver()
+    {
+        if (!_controller.DriverStuck || _askingDriverRestart || _exiting)
+            return;
+
+        _askingDriverRestart = true;
+
+        Dispatcher.BeginInvoke(async () =>
+        {
+            var restart = _controller.DriverStuck
+                && ConfirmWindow.Show(this, Texts.Get("DriverStuckTitle"), Texts.Get("DriverStuckConfirm"), Texts.Get("RestartDriver"), true, Texts.Get("Later"));
+            _askingDriverRestart = false;
+
+            if (restart)
+                await _controller.RestartDriverAsync();
+        });
     }
 
     private void UpdateDriverState()
@@ -623,6 +655,27 @@ internal partial class MainWindow : Wpf.Window
         await ApplyAsync(config, true);
     }
 
+    private async Task SendWindowAsync()
+    {
+        var pattern = WindowTitleBox.Text.Trim();
+
+        if (pattern.Length == 0 || !_controller.IsRunning)
+            return;
+
+        SendWindowButton.IsEnabled = false;
+
+        try
+        {
+            await _controller.MoveWindowAsync(pattern, 0);
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Sending the window failed: {ex}");
+        }
+
+        UpdateWindowWarning();
+    }
+
     private void ChooseWindow()
     {
         if (WindowPickerWindow.Show(this, WindowTitleBox.Text) is { } title)
@@ -638,6 +691,9 @@ internal partial class MainWindow : Wpf.Window
         WindowWarning.ToolTip = found?.Title;
         WindowWarning.SetResourceReference(WpfControls.TextBlock.ForegroundProperty, found != null ? "Soft" : "Warn");
         WindowWarning.Visibility = pattern.Length > 0 ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
+
+        SendWindowButton.IsEnabled = found != null && _controller.IsRunning;
+        SendWindowButton.ToolTip = found is { } target ? Texts.Get("SendWindowTip", target.Title) : Texts.Get("SendWindowNone");
     }
 
     private void RestorePlacement()
@@ -737,16 +793,38 @@ internal partial class MainWindow : Wpf.Window
 
     // --- Log tab
 
+    private int _logLongestLine;
+
+    private void ApplyLogWrap()
+    {
+        var wrap = _settings.LogWrap;
+        LogText.HorizontalScrollBarVisibility = wrap ? WpfControls.ScrollBarVisibility.Disabled : WpfControls.ScrollBarVisibility.Auto;
+
+        WrapLogButton.ToolTip = Texts.Get(wrap ? "WrapLogOn" : "WrapLogOff");
+        WrapLogButton.SetResourceReference(Wpf.Controls.Control.ForegroundProperty, wrap ? "Accent" : "Soft");
+        WrapLogButton.SetResourceReference(Wpf.Controls.Control.BorderBrushProperty, wrap ? "Accent" : "Edge");
+    }
+
     private void ShowLog()
     {
         if (_logEntries.Count == 0)
             _logEntries.AddRange(Log.ReadTail(LogLines));
 
-        LogList.Items.Clear();
+        var document = new Wpf.Documents.FlowDocument
+        {
+            FontFamily = LogText.FontFamily,
+            FontSize = LogText.FontSize,
+            PagePadding = new Wpf.Thickness(2, 0, 2, 0),
+            LineHeight = LogLineHeight,
+            LineStackingStrategy = Wpf.LineStackingStrategy.BlockLineHeight
+        };
+        _logLongestLine = 0;
 
         foreach (var entry in _logEntries.Where(IsLogVisible))
-            LogList.Items.Add(CreateLogLine(entry));
+            document.Blocks.Add(CreateLogLine(entry));
 
+        LogText.Document = document;
+        UpdateLogPageWidth();
         UpdateLogChips();
 
         ScrollLogToEnd();
@@ -768,8 +846,24 @@ internal partial class MainWindow : Wpf.Window
         if (!IsLogVisible(entry))
             return;
 
-        LogList.Items.Add(CreateLogLine(entry));
-        ScrollLogToEnd();
+        LogText.Document.Blocks.Add(CreateLogLine(entry));
+        UpdateLogPageWidth();
+
+        if (LogText.Selection.IsEmpty)
+            ScrollLogToEnd();
+    }
+
+    private void UpdateLogPageWidth()
+    {
+        if (_settings.LogWrap)
+        {
+            LogText.Document.PageWidth = double.NaN;
+            return;
+        }
+
+        var sample = new WpfMedia.FormattedText("0", System.Globalization.CultureInfo.InvariantCulture, Wpf.FlowDirection.LeftToRight,
+            new WpfMedia.Typeface(LogText.FontFamily.Source), LogText.FontSize, WpfMedia.Brushes.Black, WpfMedia.VisualTreeHelper.GetDpi(this).PixelsPerDip);
+        LogText.Document.PageWidth = _logLongestLine * sample.WidthIncludingTrailingWhitespace + 24;
     }
 
     private bool IsLogVisible(LogEntry entry)
@@ -789,7 +883,7 @@ internal partial class MainWindow : Wpf.Window
 
     private const double LogLineHeight = 19;
 
-    private WpfControls.Grid CreateLogLine(LogEntry entry)
+    private Wpf.Documents.Paragraph CreateLogLine(LogEntry entry)
     {
         var levelKey = entry.Level switch
         {
@@ -800,11 +894,12 @@ internal partial class MainWindow : Wpf.Window
         };
 
         var (time, message) = Log.Split(entry.Line);
-        var head = new WpfControls.TextBlock { LineHeight = LogLineHeight };
-        var block = new WpfControls.TextBlock { TextWrapping = Wpf.TextWrapping.Wrap, LineHeight = LogLineHeight };
+        var level = $"[{entry.Level.ToString().ToUpperInvariant()}] ".PadRight(10);
+        var block = new Wpf.Documents.Paragraph { Tag = entry.Line, Margin = new Wpf.Thickness(0, 0, 0, 6) };
 
-        head.Inlines.Add(new Wpf.Documents.Run(time + " ") { Foreground = (WpfMedia.Brush)FindResource("Muted") });
-        head.Inlines.Add(new Wpf.Documents.Run($"[{entry.Level.ToString().ToUpperInvariant()}] ".PadRight(10)) { Foreground = (WpfMedia.Brush)FindResource(levelKey) });
+        block.Inlines.Add(new Wpf.Documents.Run(time + " ") { Foreground = (WpfMedia.Brush)FindResource("Muted") });
+        block.Inlines.Add(new Wpf.Documents.Run(level) { Foreground = (WpfMedia.Brush)FindResource(levelKey) });
+        _logLongestLine = Math.Max(_logLongestLine, time.Length + 1 + level.Length + message.Length);
 
         var textBrush = (WpfMedia.Brush)FindResource(entry.Level == LogLevel.Verbose ? "Muted" : "Text");
         var position = 0;
@@ -822,26 +917,33 @@ internal partial class MainWindow : Wpf.Window
         if (position < message.Length)
             block.Inlines.Add(new Wpf.Documents.Run(message[position..]) { Foreground = textBrush });
 
-        var line = new WpfControls.Grid { Tag = entry.Line };
-        line.ColumnDefinitions.Add(new WpfControls.ColumnDefinition { Width = Wpf.GridLength.Auto });
-        line.ColumnDefinitions.Add(new WpfControls.ColumnDefinition());
-        WpfControls.Grid.SetColumn(block, 1);
-        line.Children.Add(head);
-        line.Children.Add(block);
-
-        return line;
+        return block;
     }
 
     private void ScrollLogToEnd()
     {
-        if (LogList.Items.Count > 0)
-            LogList.ScrollIntoView(LogList.Items[^1]);
+        LogText.ScrollToEnd();
     }
 
     private void CopyLog()
     {
-        var lines = LogList.Items.OfType<Wpf.FrameworkElement>().Select(line => (string)line.Tag);
+        var lines = LogText.Document.Blocks.OfType<Wpf.Documents.Paragraph>().Select(line => (string)line.Tag);
         Wpf.Clipboard.SetText(string.Join(Environment.NewLine, lines));
+    }
+
+    private void AlignLogSearchText()
+    {
+        if (_logSearchAligned || !LogSearch.IsVisible)
+            return;
+
+        var caret = LogSearch.GetRectFromCharacterIndex(0);
+        if (caret.IsEmpty)
+            return;
+
+        _logSearchAligned = true;
+        var hintLeft = LogSearchHint.Margin.Left;
+        var padding = LogSearch.Padding;
+        LogSearch.Padding = new Wpf.Thickness(Math.Max(0, padding.Left + hintLeft - caret.X), padding.Top, padding.Right, padding.Bottom);
     }
 
     private void ReleaseLogSearch()
@@ -869,7 +971,7 @@ internal partial class MainWindow : Wpf.Window
 
         Log.Clear();
         _logEntries.Clear();
-        LogList.Items.Clear();
+        LogText.Document.Blocks.Clear();
         UpdateLogChips();
     }
 
@@ -893,30 +995,34 @@ internal partial class MainWindow : Wpf.Window
 
     // --- Tray, close and exit
 
-    private List<TrayMenuEntry> BuildTrayMenu()
+    private TrayMenu BuildTrayMenu()
     {
         var entries = new List<TrayMenuEntry>
         {
-            new(Texts.Get(_controller.IsRunning ? "PillActiveShort" : _controller.IsActive ? "PillBusy" : "PillStopped"), null, Header: true),
             new(Texts.Get("Open"), ShowFromTray, Bold: true),
-            new(Texts.Get(_controller.IsActive ? "Stop" : "Start"), async () => await StartStopAsync()),
-            TrayMenuEntry.Separator
+            new(Texts.Get(_controller.IsActive ? "Stop" : "Start"), async () => await StartStopAsync())
         };
 
         var configs = _settings.GetExistingRecentConfigs();
 
         if (configs.Count > 0)
         {
-            entries.Add(new(Texts.Get("LoadConfigMenu"), null, Header: true));
-
-            foreach (var path in configs)
-                entries.Add(new(Path.GetFileNameWithoutExtension(path), () => HandleCommand(new CommandOptions { ConfigPath = path })));
+            var children = configs
+                .Select(path => new TrayMenuEntry(Path.GetFileNameWithoutExtension(path), () => HandleCommand(new CommandOptions { ConfigPath = path })))
+                .ToList();
 
             entries.Add(TrayMenuEntry.Separator);
+            entries.Add(new(Texts.Get("LoadConfigMenu"), null, Children: children));
         }
 
+        entries.Add(TrayMenuEntry.Separator);
         entries.Add(new(Texts.Get("Quit"), Exit));
-        return entries;
+
+        var (state, kind) = _controller.IsRunning ? ("PillActiveShort", TrayState.Running)
+            : _controller.IsActive ? ("PillBusy", TrayState.Busy)
+            : ("PillStopped", TrayState.Stopped);
+
+        return new TrayMenu(Texts.Get(state), kind, entries);
     }
 
     private void ShowFromTray()

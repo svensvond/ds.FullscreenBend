@@ -97,13 +97,36 @@
 
 ## 0.3.9
 
-- a) FIX Taskbar stays in front for good after one click on it, also after a click into the area (Concept 2.1) [open]
-- b) CHANGE Log lines without line break (Concept 2.1) [waiting for decision]
-- c) CHANGE Level chip "Details" called "Verbose" (Concept 2.1) [waiting for decision]
-- d) FIX Windows snap feature turns on when dragging a window into the area (Concept 2.1) [waiting for decision]
-- e) CHANGE Info dialog without the description text (Concept 2.1) [ready to build]
+- a) FIX Taskbar stays in front for good after one click on it, also after a click into the area; try: area marked as full-screen window for the taskbar (Concept 2.1) [built – test]
+- b) CHANGE Log line break switchable; off = scroll sideways (Concept 2.1) [built – test]
+- c) CHANGE Level chip "Details" called "Verbose" (Concept 2.1) [built – test]
+- d) FIX Windows snap feature turns on when dragging a window into the area; drop instead of drag across (Concept 2.1) [built – test]
+- e) CHANGE Info dialog without the description text (Concept 2.1) [built – test]
+- f) FIX Cursor jumps to the edge of the virtual display after a click into the area, focus comes late (Concept 2.1) [built – test]
+- g) CHANGE No logo animation in the info dialog (Concept 2.1) [built – test]
+- h) CHANGE Full version with build number (0.3.9.x) in the info dialog; every build counts up (Concept 2.1) [built – test]
+- i) NEW Dialog asks to restart the driver when it is stuck (Concept 2.1) [built – test]
+- j) NEW Send button next to the window title: puts the found window onto the virtual display again (Concept 2.1) [built – test]
+- k) CHANGE Log filter bar laid out differently, search field wide enough; variant A, two rows (Concept 2.1) [built – test]
+- l) FIX Focus and taskbar mixed up when minimizing/maximizing the app: desktop and shell windows counted as the app (Concept 2.1) [built – test]
+- m) CHANGE Log search: clear button ✕, typed text further left (Concept 2.1) [built – test]
+- n) NEW Dialogs animated when opening and closing (Concept 2.1) [built – test]
+- o) FIX Windows snap when dragging a window onto or out of the area; setting Aus / Mit Strg / Automatisch; drag out goes on (Concept 2.1) [built – test]
+- p) NEW Mark text in the log (Concept 2.1) [built – test]
+- q) CHANGE Driver question as a warning, clear that only the driver restarts (Concept 2.1) [built – test]
+- r) CHANGE Option "Volle Höhe" removed, area always above the taskbar (Concept 2.1) [built – test]
+- s) NEW Dark background on the virtual display instead of the wallpaper (Concept 2.1) [built – test]
+- t) FIX Dragging out sometimes starts at the old place on the virtual display, pointer jumps (Concept 2.1) [built – test]
+- u) FIX Window dragged towards the edge slides onto the monitor next to the virtual display (Concept 2.1) [built – test]
+- v) FIX Dragging a window out moves the border tab along (Concept 2.1) [built – test]
+- w) FIX Picture in the area enlarged after a big share (Concept 2.1) [waiting for decision]
+- x) CHANGE Tray menu new look, above the taskbar (Concept 2.1) [built – test]
+- y) FIX Window jumps when dropped on the area (Concept 2.1) [built – test]
+- z) FIX Old area stays visible while making the area smaller (Concept 2.1) [built – test]
+- aa) NEW Feedback when pressing a button (Concept 2.1) [built – test]
+- ab) FIX Border bar visible while a new size is set up (Concept 2.1) [built – test]
+- ac) NEW Hint on a window when it would go into the area (Concept 2.1) [built – test]
 
 ## Later
 
-- FIX Make the taskbar below the area reachable with "Full height" (Concept 2.1) [open] – largely covered by 0.3.4 d; check after it is built. Deferred, "Full height" is off by default. Options: A icons left-aligned, B keep a strip free, C taskbar comes to the front when the mouse rests at the very bottom of the area.
 - NEW More control via the tray (the tray icon itself came with 0.3.0 c): share, side, autostart, catch new sessions automatically (Concept 2.1) [open]

@@ -1,7 +1,7 @@
-// Info dialog (click on the logo; the logo wiggles on opening and mouse-over; shows the version, "Changelog" opens the changes) and changelog
+// Info dialog (click on the logo; shows the version, "Changelog" opens the changes) and changelog
 // window, both in the glass dialog frame. The changelog is embedded at build time from docs\Changelog.md
 // (resource "Changelog.md").
-// Depends on: DialogWindow, AppTheme, LogoAnimation, Texts, Log, Theme.xaml (through the owner's resources).
+// Depends on: DialogWindow, AppTheme, Texts, Log, Theme.xaml (through the owner's resources).
 
 using System.Reflection;
 using Wpf = System.Windows;
@@ -33,7 +33,6 @@ internal static class InfoWindows
             Margin = new Wpf.Thickness(0, 0, 14, 0)
         };
 
-        LogoAnimation.Attach(logo);
         head.Children.Add(logo);
 
         var name = new WpfControls.TextBlock { FontSize = 22, FontWeight = Wpf.FontWeights.Bold, VerticalAlignment = Wpf.VerticalAlignment.Center };
@@ -46,7 +45,6 @@ internal static class InfoWindows
         head.Children.Add(nameBlock);
 
         content.Children.Add(head);
-        content.Children.Add(new WpfControls.TextBlock { Text = Texts.Get("InfoDescription"), TextWrapping = Wpf.TextWrapping.Wrap, Margin = new Wpf.Thickness(0, 0, 0, 14) });
         content.Children.Add(Line(owner, "©", $"{DateTime.Now.Year} determ sense"));
         content.Children.Add(Line(owner, Texts.Get("InfoDriver"), $"{DriverName} ({DriverSource})"));
         content.Children.Add(Line(owner, Texts.Get("InfoSettings"), Path.Combine(folder, "settings.json")));
@@ -62,7 +60,6 @@ internal static class InfoWindows
         content.Children.Add(changelog);
 
         var window = DialogWindow.Create(owner, Texts.Get("InfoTip"), content, 540);
-        window.ContentRendered += (_, _) => LogoAnimation.PlayOnce(logo);
         changelog.Click += (_, _) => ShowChangelog(window);
         window.ShowDialog();
     }

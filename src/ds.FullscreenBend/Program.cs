@@ -34,6 +34,7 @@ internal static class Program
         var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
         AppTheme.Translucent = WindowBackdrop.IsSupported;
         AppTheme.Apply(settings.Accent, settings.Base);
+        PressFeedback.Register();
 
         var window = new MainWindow(settings, controller, CommandOptions.Parse(args));
 

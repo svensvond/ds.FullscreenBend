@@ -146,10 +146,6 @@
                                         <TextBlock DockPanel.Dock="Right" x:Name="SizeText" FontFamily="Cascadia Mono, Consolas" FontSize="12.5" VerticalAlignment="Center" Width="180" TextAlignment="Right" />
                                         <Slider x:Name="PercentSlider" IsSnapToTickEnabled="True" TickFrequency="1" SmallChange="1" LargeChange="5" Margin="0,0,8,0" />
                                     </DockPanel>
-                                    <StackPanel Style="{StaticResource Row}">
-                                        <TextBlock x:Name="FullHeightLabel" Style="{StaticResource RowLabel}" Width="170" />
-                                        <CheckBox x:Name="FullHeightSwitch" Style="{StaticResource Switch}" />
-                                    </StackPanel>
                                 </StackPanel>
                             </Border>
 
@@ -158,6 +154,10 @@
                                     <TextBlock x:Name="AppTitle" Style="{StaticResource CardTitle}" />
                                     <DockPanel Margin="0,3" MinHeight="36">
                                         <TextBlock x:Name="WindowLabel" Style="{StaticResource RowLabel}" Width="170" />
+                                        <Button DockPanel.Dock="Right" x:Name="SendWindowButton" Style="{StaticResource QuietIconButton}" Width="36" Height="36" Margin="8,0,0,0"
+                                                ToolTipService.ShowOnDisabled="True">
+                                            <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconSend}" />
+                                        </Button>
                                         <Button DockPanel.Dock="Right" x:Name="ClearTitleButton" Style="{StaticResource QuietIconButton}" Width="36" Height="36" Margin="8,0,0,0">
                                             <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconX}" />
                                         </Button>
@@ -223,7 +223,13 @@
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource Row}">
                                         <TextBlock x:Name="DragLabel" Style="{StaticResource RowLabel}" />
-                                        <CheckBox x:Name="DragSwitch" Style="{StaticResource Switch}" />
+                                        <Border Style="{StaticResource SegmentBox}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <RadioButton x:Name="DragOff" Style="{StaticResource Segment}" GroupName="Drag" />
+                                                <RadioButton x:Name="DragWithCtrl" Style="{StaticResource Segment}" GroupName="Drag" />
+                                                <RadioButton x:Name="DragAutomatic" Style="{StaticResource Segment}" GroupName="Drag" />
+                                            </StackPanel>
+                                        </Border>
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
@@ -291,52 +297,45 @@
                 <!-- Log -->
                 <TabItem x:Name="LogTab">
                     <DockPanel Margin="0,0,8,0">
-                        <DockPanel x:Name="LogToolBar" DockPanel.Dock="Top" Margin="0,0,0,12">
-                            <StackPanel x:Name="LogChips" DockPanel.Dock="Left" Orientation="Horizontal">
+                        <StackPanel x:Name="LogToolBar" DockPanel.Dock="Top" Margin="0,0,0,12">
+                            <DockPanel>
+                                <StackPanel x:Name="LogActions" DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button x:Name="WrapLogButton" Style="{StaticResource QuietIconButton}" Width="34" Height="34" Margin="8,0,0,0">
+                                        <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconWrap}" />
+                                    </Button>
+                                    <Button x:Name="CopyLogButton" Style="{StaticResource GhostIconButton}" Width="34" Height="34" Margin="6,0,0,0">
+                                        <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconCopy}" />
+                                    </Button>
+                                    <Button x:Name="ClearLogButton" Style="{StaticResource QuietIconButton}" Width="34" Height="34" Margin="6,0,8,0">
+                                        <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconClear}" />
+                                    </Button>
+                                    <Button x:Name="OpenLogFolderButton" Style="{StaticResource FillButton}" Margin="0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconFolder}" Margin="0,0,7,0" />
+                                            <TextBlock x:Name="OpenLogFolderText" Foreground="White" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                                <Grid x:Name="LogSearchBox">
+                                    <TextBox x:Name="LogSearch" Padding="17,3,34,3" />
+                                    <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconSearch}" Stroke="{StaticResource Muted}" HorizontalAlignment="Left" Margin="12,0,0,0" IsHitTestVisible="False" />
+                                    <TextBlock x:Name="LogSearchHint" Style="{StaticResource MutedText}" Margin="35,0,0,0" IsHitTestVisible="False" TextTrimming="CharacterEllipsis" />
+                                    <Button x:Name="ClearSearchButton" Style="{StaticResource GhostIconButton}" Width="26" Height="26" HorizontalAlignment="Right" Margin="0,0,5,0" Visibility="Collapsed" Focusable="False">
+                                        <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconX}" />
+                                    </Button>
+                                </Grid>
+                            </DockPanel>
+                            <WrapPanel x:Name="LogChips" Orientation="Horizontal" Margin="0,8,0,0">
                                 <CheckBox x:Name="LogVerbose" Style="{StaticResource Chip}" />
                                 <CheckBox x:Name="LogInfo" Style="{StaticResource Chip}" IsChecked="True" />
                                 <CheckBox x:Name="LogWarning" Style="{StaticResource Chip}" IsChecked="True" />
                                 <CheckBox x:Name="LogError" Style="{StaticResource Chip}" IsChecked="True" />
-                            </StackPanel>
-                            <StackPanel x:Name="LogActions" DockPanel.Dock="Right" Orientation="Horizontal">
-                                <Button x:Name="CopyLogButton" Style="{StaticResource GhostIconButton}" Width="34" Height="34" Margin="8,0,0,0">
-                                    <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconCopy}" />
-                                </Button>
-                                <Button x:Name="ClearLogButton" Style="{StaticResource QuietIconButton}" Width="34" Height="34" Margin="6,0,8,0">
-                                    <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconClear}" />
-                                </Button>
-                                <Button x:Name="OpenLogFolderButton" Style="{StaticResource FillButton}" Margin="0">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconFolder}" Margin="0,0,7,0" />
-                                        <TextBlock x:Name="OpenLogFolderText" Foreground="White" VerticalAlignment="Center" />
-                                    </StackPanel>
-                                </Button>
-                            </StackPanel>
-                            <Grid x:Name="LogSearchBox" Margin="2,0,0,0" HorizontalAlignment="Left" Width="200" RenderTransformOrigin="0,0.5">
-                                <Grid.RenderTransform>
-                                    <ScaleTransform />
-                                </Grid.RenderTransform>
-                                <TextBox x:Name="LogSearch" Padding="17,3,6,3" />
-                                <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconSearch}" Stroke="{StaticResource Muted}" HorizontalAlignment="Left" Margin="12,0,0,0" IsHitTestVisible="False" />
-                                <TextBlock x:Name="LogSearchHint" Style="{StaticResource MutedText}" Margin="35,0,0,0" IsHitTestVisible="False" TextTrimming="CharacterEllipsis" />
-                            </Grid>
-                        </DockPanel>
+                            </WrapPanel>
+                        </StackPanel>
                         <Border Background="#4D000000" BorderBrush="{StaticResource Edge}" BorderThickness="1" CornerRadius="18" Padding="12,8" Margin="0,0,0,4">
-                            <ListBox x:Name="LogList" Background="Transparent" BorderThickness="0" FontFamily="Cascadia Mono, Consolas" FontSize="12"
-                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True">
-                                <ListBox.ItemContainerStyle>
-                                    <Style TargetType="ListBoxItem">
-                                        <Setter Property="Width" Value="{Binding ViewportWidth, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" />
-                                        <Setter Property="Template">
-                                            <Setter.Value>
-                                                <ControlTemplate TargetType="ListBoxItem">
-                                                    <ContentPresenter Margin="2,4" />
-                                                </ControlTemplate>
-                                            </Setter.Value>
-                                        </Setter>
-                                    </Style>
-                                </ListBox.ItemContainerStyle>
-                            </ListBox>
+                            <RichTextBox x:Name="LogText" Background="Transparent" BorderThickness="0" Padding="0" FontFamily="Cascadia Mono, Consolas" FontSize="12"
+                                         IsReadOnly="True" IsUndoEnabled="False" Foreground="{StaticResource Text}" SelectionBrush="{DynamicResource Accent}"
+                                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" />
                         </Border>
                     </DockPanel>
                 </TabItem>

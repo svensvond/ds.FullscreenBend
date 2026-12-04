@@ -1,5 +1,5 @@
 // Wiggle of the program logo: grows and turns shortly. Plays on mouse-over (grown while the mouse stays) and once on
-// opening (main window shown, info dialog opened).
+// opening (main window shown).
 // Depends on: nothing.
 
 using Wpf = System.Windows;

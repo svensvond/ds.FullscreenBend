@@ -1,4 +1,4 @@
-// One bend setup: side, width share, taskbar overlapping, window title pattern. Saved as .fb file (JSON).
+// One bend setup: side, width share, window title pattern. Saved as .fb file (JSON).
 // Depends on: nothing.
 
 using System.Text.Json;
@@ -22,8 +22,6 @@ internal sealed class BendConfig
     public string Side { get; set; } = "left";
 
     public int Percent { get; set; } = 70;
-
-    public bool TaskbarOverlap { get; set; }
 
     public string WindowTitle { get; set; } = "";
 

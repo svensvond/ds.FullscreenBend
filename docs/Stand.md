@@ -2,57 +2,28 @@
 
 ## Current state
 
-0.3.8-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of the 4K monitor.
+0.3.9.16-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of the 4K monitor.
 
-- 0.3.6 and 0.3.7 committed locally (not pushed); publish\ holds 0.3.7.
-- 0.3.8 built (compiles without errors or warnings; not tested live): logo wiggles once on opening the main window and the info dialog, info logo also on mouse-over. Not in publish\ yet – the program was running again.
+- 0.3.6–0.3.9.16 committed locally (not pushed).
+- 0.3.9.16 built and running (no errors or warnings): feedback when pressing a button, target outline when dragging a window into the area, border bar gone while a new size is set up. 0.3.9.15: new tray menu above the taskbar, no jump when dropping a window on the area, old area gone at once when making it smaller. 0.3.9.14: leaving the area at its inner edge no longer grabs the border tab. 0.3.9.13: dark surface over the virtual display instead of the wallpaper (0.3.9.12 tried it via the wallpaper, Windows did not show it). 0.3.9.11: a window dragged to the edge of the virtual display changes over to the 4K monitor at the same spot; 0.3.9.10: dragging out no longer cancels Windows' drag. 0.3.9.9: dragging out of the area goes on seamlessly on the 4K monitor; option "Volle Höhe" removed (area always above the taskbar); the area reserves no space any more (no snap at its edge).
+- Earlier in 0.3.9: driver warning "Treiber reagiert nicht", cancelled Windows drag on dropping, setting Aus / Mit Strg / Automatisch, markable log, ✕ in the log search, animated dialogs, click into the area reaches the app, send button.
 
 Next:
-- Exit the program, run build.cmd; Sven tests 0.3.3–0.3.8 – 18 tests wait for acceptance.
-- 0.3.9: info dialog without description – ready to build. Taskbar stays in front after a click on it (0.3.6 fix does not work) – cause to find. Open questions on the log: what "no line break" means (cut off with …, horizontal scrolling or something else)? Chip "Details" called "Verbose" in German too? Which Windows snap feature turns on when dragging into the area, and how to switch it off?
-- Then: check whether the taskbar below the area is reachable enough with "Full height"; more control via the tray (Plan "Later").
+- Open question on the enlarged picture after a big share.
+- 21 tests wait for acceptance; most important: dragging into and out of the area.
 
 ## Inbox
 
 
 ## Open questions
 
-1. CHANGE Log lines without line break (point b)
-   - Tab "Log": Since 0.3.5 long lines wrap at the window width (continuation indented). What is meant? A no wrapping, a line cut off with "…" (full text as tooltip); B no wrapping, horizontal scrolling; C something else (e.g. a line in the log split up wrongly – which one?)
-   Answer:
-
-2. CHANGE Level chip "Details" called "Verbose" (point c)
-   - Tab "Log", chip left: The German chip says "Details", the lines say [VERBOSE]. Should the chip say "Verbose" in German too?
-   Answer:
-
-3. FIX Which Windows snap feature turns on (point d)
-   - Dragging a window over the mirrored area: which Windows 11 feature turns on? A the bar with the layouts at the top edge ("Snap layouts"); B the outline when touching an edge (window would be maximized/halved); C both.
-   Answer:
-
-4. FIX How to switch off the snap feature (point d)
-   - How should it be switched off? 1 only while a window is dragged into the area, the Windows setting restored at once afterwards (briefly affects all windows); 2 keep the cursor a few pixels away from the edges of the virtual display while dragging (no Windows setting touched, helps only if the edge triggers it).
+1. FIX Picture in the area enlarged after a big share (point a)
+   - Back at 27 % ("Einstellungen" → "Anteil der Breite", Apply): is the picture in the area normal again, or does it stay enlarged?
    Answer:
 
 ## Details (0.3.9)
 
 ### FIX
 
-a) FIX Taskbar stays in front after one click on it (Concept 2.1, Plan 0.3.9 a)
-   - Status: open
-   - What: With "Full height", once the Windows taskbar of the main monitor was clicked it stays over the area for good – even after a click into the area. 0.3.6 d) was meant to fix exactly this and does not work (seen in 0.3.7).
-   - Next: reproduce with log level Verbose on, check whether the click into the area and the focus change arrive at all, then fix.
-
-### CHANGE
-
-b) CHANGE Log lines without line break (Concept 2.1, Plan 0.3.9 b)
-   - What: Long log lines should not wrap (details in the open question).
-
-c) CHANGE Level chip "Details" called "Verbose" (Concept 2.1, Plan 0.3.9 c)
-   - What: Chip name matches the level in the lines.
-
-e) CHANGE Info dialog without description (Concept 2.1, Plan 0.3.9 e)
-   - Status: ready to build
-   - What: The short description under name and version ("Eine beliebige App läuft …") is removed from the info dialog.
-
-d) FIX Windows snap feature turns on when dragging into the area (Concept 2.1, Plan 0.3.9 d)
-   - What: When a window is dragged over the mirrored area, a Windows 11 window arrangement feature (snap) turns on. It should not while dragging into the area.
+a) FIX Picture in the area enlarged after a big share (Concept 2.1, Plan 0.3.9 w)
+   - What: After the share jumped to 95 %, everything in the area looked enlarged (assumption: Windows picks a larger scaling for the much bigger virtual display).

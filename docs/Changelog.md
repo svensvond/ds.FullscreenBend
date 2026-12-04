@@ -1,5 +1,47 @@
 # Changelog
 
+## 0.3.9.16-alpha
+
+### FIX
+
+1. FIX Click into the area reaches the app: A click on the area while the app has no focus now lands in the app at the clicked spot and gives it the focus at once, also right after a click on the taskbar; the cursor no longer jumps to the edge of the area.
+2. FIX No Windows snap when dragging into the area: A window dragged over the area is no longer pulled across onto the virtual display; on letting go over the area the program puts it there at the matching spot – no snap bar, no outline.
+3. FIX Focus and taskbar stay calm when minimizing/maximizing: The Windows desktop and taskbar menus no longer count as "the app has the focus", so the area no longer jumps in front or lets the taskbar cover it by mistake.
+4. FIX No Windows snap when dragging out of the area: A window dragged in the area over its edge is put onto the 4K monitor right next to the area and keeps following the mouse until letting go – no snap, no jump of the cursor.
+5. FIX Snap helper no longer opens after letting go on the area: Windows' own drag is cancelled instead of ended before the program moves the window, so the snap helper ("Andockhilfe") does not open.
+6. FIX No snap at the edge of the area: The area no longer reserves its part of the 4K monitor, so for Windows its edge is no screen edge and dragging a window there no longer starts snap. Maximized windows on the 4K monitor now lie under the area.
+7. FIX Dragging out starts no longer at the old place: Dragging a window out of the area no longer puts it and the pointer back onto its old place on the virtual display; the pointer jumps next to the area and Windows' own drag simply carries the window along.
+8. FIX Window no longer slides onto the neighbouring monitor: As soon as a dragged window reaches the edge of the virtual display, it changes over to the 4K monitor at the very spot where it was seen in the area and keeps following the mouse – no part of it shows up on the monitor next to the virtual display any more.
+9. FIX Leaving the area no longer grabs the border tab: When the pointer leaves the virtual display at the inner edge of the area, it lands just beyond the border and its tab on the 4K monitor, so the next press no longer drags the border along by mistake.
+10. FIX No jump when dropping a window on the area: Windows' drag now ends normally, so the window no longer jumps back to where the drag began; it goes straight from where it was let go into the area.
+11. FIX Old area gone at once when making the area smaller: While a smaller share is set up, the old, wider area disappears right away; only the busy animation of the new area shows, beside it the normal desktop.
+12. FIX Border bar gone while a new size is set up: The border bar with its tab disappears as soon as a new size is being set up and comes back with the new area, at the right spot (before, a grey strip could stay beside the greyed area).
+
+### CHANGE
+
+1. CHANGE Info dialog without description: Under name and version only the details (©, driver, paths) and "Changelog" remain.
+2. CHANGE More detail in the log: With "Details" on, the log shows every cursor jump with its reason, every click into the area and every focus change.
+3. CHANGE Info dialog without logo animation: The large logo in the info dialog stays still; the logo in the title bar keeps its animation.
+4. CHANGE Full version with build number: The info dialog shows all four digits, e.g. "0.3.9.1-alpha", so it is clear which build runs.
+5. CHANGE Level chip "Verbose": The first chip in the tab "Log" is called "Verbose" in German too, like the level in the lines.
+6. CHANGE Log bar in two rows: On top the search field over the whole width with copy, clear and "Log-Dateien", below the level chips; the search no longer has to zoom open and nothing gets squeezed in a narrow window.
+7. CHANGE Line break in the log switchable: The button ↵ next to copy switches the line break on and off (remembered, off by default); off, long lines stay in one line and the list scrolls sideways.
+8. CHANGE Log search with clear button: A ✕ inside the search field empties it (only shown while there is text); the typed text starts right after the magnifier, where the hint "Suchen …" stands.
+9. CHANGE Setting "Fenster in den Bereich ziehen" with three options: "Aus" (never), "Mit Strg" (only while Ctrl is held, default), "Automatisch" (always); with "Aus" a window over the area is just a window over a window.
+10. CHANGE Driver question as a warning: "Treiber reagiert nicht" now has a yellow stripe and a yellow "!"; the text says that only the driver of the virtual display is restarted, the buttons are "Später" and "Treiber neu starten".
+11. CHANGE Option "Volle Höhe" removed: The area always ends above the taskbar; the switch in the tab "Start" is gone, and with it everything that put the area over the taskbar.
+12. CHANGE New menu of the notification area icon: A right click opens a menu like in Windows 11 right above the icon, with the program header on top (icon, name, state pill, accent stripe); "Öffnen", Start/Stop, "Konfiguration laden ›" with the recent files as a submenu, "Beenden". It closes on a click elsewhere, Esc or after choosing.
+
+### NEW
+
+1. NEW Question to restart a stuck driver: If the driver does not deliver the new resolution, a dialog asks at once whether to restart it (Windows asks for administrator rights); "Abbrechen" leaves the hint in the footer and the button in the settings.
+2. NEW Send button for the window: Next to "Fenstertitel" a button with a send arrow puts the found window onto the virtual display again, e.g. after moving it away yourself; enabled only while the area runs and a window is found.
+3. NEW Dialogs animated: All dialogs (info, changelog, questions, window title) fade and zoom in slightly when opening and fade out when closing.
+4. NEW Mark text in the log: In the tab "Log" text can be marked with the mouse, also across lines, and copied with Ctrl+C.
+5. NEW Dark background on the virtual display: While the area runs, a plain dark surface lies over the virtual display behind all windows, so the area shows no wallpaper around the app – whatever the wallpaper settings are; the other monitors keep theirs. Desktop icons on the virtual display are hidden; on stopping the surface is gone.
+6. NEW Feedback when pressing a button: Every button in the program (and every tray menu entry) sinks in a little when pressed and a short ring in the accent colour lights up; both spring back on letting go.
+7. NEW Target outline when dragging a window into the area: While letting go would move a dragged window into the area ("Automatisch", or "Mit Strg" with Ctrl held), a dashed outline in the accent colour shows where it will land, with "Loslassen: in den Bereich".
+
 ## 0.3.8-alpha
 
 ### CHANGE

@@ -93,7 +93,7 @@ internal static class WindowFinder
         return new Regex(expression, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     }
 
-    private static string GetTitle(IntPtr handle)
+    public static string GetTitle(IntPtr handle)
     {
         var length = Native.GetWindowTextLength(handle);
 

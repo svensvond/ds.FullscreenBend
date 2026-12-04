@@ -29,11 +29,8 @@ internal sealed class DisplayLayout
         return VirtualDisplay.GetBounds(primary.DeviceName) ?? primary.Bounds;
     }
 
-    public static Rectangle GetBand(Rectangle physical, bool taskbarOverlap)
+    public static Rectangle GetBand(Rectangle physical)
     {
-        if (taskbarOverlap)
-            return physical;
-
         var workArea = Screen.FromRectangle(physical).WorkingArea;
 
         if (workArea.Top > physical.Top || workArea.Bottom < physical.Bottom)

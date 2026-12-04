@@ -89,7 +89,7 @@
 
 ## 0.3.7
 
-- a) FIX "Übernehmen" stays enabled with the area running and a window title, also after Reset; only with changes (Concept 2.1) [in progress]
+- a) FIX "Anwenden" stays enabled with the area running and a window title, also after Reset; only with changes (Concept 2.1) [built – test]
 
 ## Later
 

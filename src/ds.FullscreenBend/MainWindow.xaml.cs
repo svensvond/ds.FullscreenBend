@@ -332,7 +332,7 @@ internal partial class MainWindow : Wpf.Window
         var changed = HasChanges();
 
         ResetButton.IsEnabled = changed;
-        ApplyButton.IsEnabled = !_controller.IsBusy && (changed || (_controller.IsActive && WindowTitleBox.Text.Trim().Length > 0));
+        ApplyButton.IsEnabled = !_controller.IsBusy && changed;
     }
 
     private void CommitSettings()

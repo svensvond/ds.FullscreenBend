@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.7-alpha
+
+### FIX
+
+1. FIX "Anwenden" only with changes: ✓ in the footer is enabled only when something was changed; after Reset or Apply it is greyed out again, also while the area runs.
+
 ## 0.3.6-alpha
 
 ### FIX

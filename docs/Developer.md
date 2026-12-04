@@ -1,48 +1,49 @@
 # Developer
 
-## Voraussetzungen
+## Requirements
 
-- .NET SDK 10 (baut das Ziel `net8.0-windows`), systemweit installiert.
-- Treiber „Virtual Display Driver“ 25.7.23 liegt im Projekt unter `driver\VirtualDisplayDriver-25.7.23\files\` (von GitHub, SHA-256 der Zip geprüft, Signatur SignPath Foundation); wird nach `publish\driver\` kopiert.
+- .NET SDK 10 (builds the target `net8.0-windows`), installed system-wide.
+- Driver "Virtual Display Driver" 25.7.23 lies in the project under `driver\VirtualDisplayDriver-25.7.23\files\` (from GitHub, SHA-256 of the zip checked, signed by SignPath Foundation, valid until 07.09.2027); copied to `publish\driver\`.
 
-## Bauen und Starten
+## Build and run
 
-- `build.cmd` → `src\build.ps1` → `dotnet build`, Ausgabe nach `publish\`.
-- Start: `publish\ds.FullscreenBend.exe` (Hauptfenster WPF + Symbol im Infobereich); Bereich erst nach „Start“, mit Kommandozeile/.fb sofort. ✕ versteckt das Fenster nur (Einstellung, Voreinstellung an) – beenden über „Beenden“, Tray-Menü oder Strg+Alt+F12; Strg+Alt+F11 holt das Fenster. Vor dem Bauen: läuft das Programm gestoppt, kann es hart beendet werden; läuft der Bereich, erst „Beenden“ (sonst bleibt die virtuelle Anzeige verbunden).
-- Kommandozeile: `ds.FullscreenBend.exe ["<Datei>.fb"] [-window "<Titel*>"] [-size <Prozent>]` (auch `/window`, `/size`). Erst die Datei, dann überschreiben `-window`/`-size`.
-- Nur eine Instanz je Benutzersitzung (Mutex `Local\ds.FullscreenBend`); ein zweiter Start reicht seine Argumente per Named Pipe `ds.FullscreenBend.<SessionId>` an die laufende Instanz und endet.
-- Einstellungen und Log: `%LOCALAPPDATA%\ds.FullscreenBend\settings.json` (Sprache, Explorer, Schließen minimiert, Rahmen, zuletzt genutzte .fb-Dateien (10), aktuelle Konfiguration; geschrieben bei „Anwenden“, „Start“, .fb laden und Ziehen der Grenze), `log.txt` (Zeile: Zeit, Kategorie Verbose/Info/Warning/Error, Text; ein Log ohne Kategorien wird beim Start einmalig nach `log-alt.txt` verschoben; „Log leeren“ leert die Datei). In `settings.json` steht auch die Fenstergröße.
-- Unerwartete Fehler im UI-Thread fängt `DispatcherUnhandledException`: Eintrag als Error im Log und in der Fußzeile, das Programm läuft weiter.
-- Changelog: `docs\Changelog.md` wird beim Bauen als Ressource `Changelog.md` ins Programm eingebettet (Klick auf die Version).
-- `.fb`-Datei: JSON mit `side` (left/right), `percent`, `taskbarOverlap`, `windowTitle`. Dateiendung wird bei jedem Start unter `HKCU\Software\Classes` (ProgId `ds.FullscreenBend.Config`) angemeldet.
-- Admin-Teil (startet das Programm selbst per UAC): `--setup <Breite> <Höhe>` (Einstellungsdatei schreiben, Gerät installieren oder neu starten), `--uninstall` (nur Gerät `Root\MttVDD` entfernen).
+- `build.cmd` → `src\build.ps1` → `dotnet build`, output to `publish\`.
+- Run: `publish\ds.FullscreenBend.exe` (WPF main window + notification area icon); the area only after Start, with command line/.fb at once. ✕ only hides the window (setting, default on) – exit via ⏻, tray menu or Ctrl+Alt+F12; Ctrl+Alt+F11 brings the window. Before building: if the program is stopped it may be killed; if the area runs, exit first (otherwise the virtual display stays connected).
+- Command line: `ds.FullscreenBend.exe ["<file>.fb"] [-window "<title*>"] [-size <percent>]` (also `/window`, `/size`). The file first, then `-window`/`-size` override.
+- One instance per user session (mutex `Local\ds.FullscreenBend`); a second start passes its arguments through the named pipe `ds.FullscreenBend.<SessionId>` to the running instance and ends.
+- Settings and log: `%LOCALAPPDATA%\ds.FullscreenBend\settings.json` (language, Explorer, close minimizes, frame, accent and base colour, recently used .fb files (10), current configuration, window size; written on Apply, Start, loading a .fb and dragging the border), `log.txt` (line: time, level Verbose/Info/Warning/Error, text; a log without levels is moved once to `log-alt.txt` on start; "Clear log" empties the file).
+- Unexpected errors on the UI thread are caught by `DispatcherUnhandledException`: logged as Error and shown in the footer, the program keeps running.
+- Changelog: `docs\Changelog.md` is embedded into the program as resource `Changelog.md` (info dialog → Changelog).
+- `.fb` file: JSON with `side` (left/right), `percent`, `taskbarOverlap`, `windowTitle`. The extension is registered on every start under `HKCU\Software\Classes` (ProgId `ds.FullscreenBend.Config`).
+- Admin part (the program starts itself through UAC): `--setup <width> <height>` (write the settings file, install or restart the device), `--uninstall` (only remove the device `Root\MttVDD`).
 
-## Ablauf
+## Flow
 
-- Größe: Breite = Anteil der Hauptmonitorbreite, auf Vielfache von 8 gerundet; Höhe = Monitorhöhe, ohne „Volle Höhe“ die Höhe des Arbeitsbereichs (spart die Taskleiste aus, auch wenn Explorer sie gerade beiseitegeschoben hat und ihre Position außerhalb meldet); Taskleistenposition nur als Rückfall.
-- Treiber: Hat die virtuelle Anzeige die Auflösung nicht, wird `vdd_settings.xml` aus der Sicherung `*.before-fullscreenbend` plus genau dieser Auflösung geschrieben (Pfad aus `HKLM\SOFTWARE\MikeTheTech\VirtualDisplayDriver\VDDPATH`, sonst `C:\VirtualDisplayDriver`; Datei für Benutzer schreibbar) und per Pipe `\\.\pipe\MTTVirtualDisplayPipe` mit `RELOAD_DRIVER` neu geladen (ohne Admin). Kommt die Auflösung nicht (15 s), ein zweites Mal neu laden; scheitert auch das, Zustand des Geräts ins Log und „Treiber hängt“ + Knopf „Treiber neu starten“ (Admin-Teil erst auf Klick). Admin-Teil automatisch nur, wenn das Gerät gar nicht installiert ist.
-- Verbinden: Adaptername „Virtual Display Driver“ per `ChangeDisplaySettingsEx` (NORESET, dann global übernehmen) außen an alle realen Monitore auf der gewählten Seite setzen (links neben den linkesten / rechts neben den rechtesten, oben bündig) – sonst lehnt Citrix z. B. 2 + 3 ab; Maus erreicht sie nur über den Spiegelbereich; beim Beenden trennen. Der Gerätename (DISPLAYn) wechselt nach jedem Neuladen.
-- Fenster: Spiegelfenster + Grenze (6 px, Lasche) als App-Bar; Rahmen als klick-durchlässiges Fenster mit Alpha je Pixel (`UpdateLayeredWindow`), dem Spiegelfenster untergeordnet; „Volle Höhe“ an: Spiegelfenster wird nur dann wieder über die Taskleiste gesetzt, wenn sie in der Z-Reihenfolge davor liegt (Prüfung je Sekunde, höchstens 5× in 30 s) – ständiges Setzen ließ Explorer voll auslasten. Grenze ziehen → halbdurchsichtige Vorschau (klick-durchlässig) mit Prozent und Größe, beim Loslassen neue Breite übernehmen; Maus-Wechsel ruht währenddessen. Beim Anwenden bleiben die alten Fenster (Maus-Wechsel ausgesetzt, Grenze gesperrt) unter einer klick-durchlässigen, ausgegrauten Fläche mit Ladeanimation über dem neuen Bereich; ersetzt wird erst, wenn die neue Größe steht. Scheitert eine neue Breite, wird die vorige noch einmal angewendet (nicht bei hängendem Treiber). Nach Explorer-Neustart (TaskbarCreated) meldet sich das Spiegelfenster neu als App-Bar an.
-- Maus-Wechsel (Low-Level-Hook): springt nur, wenn das Vordergrundfenster die virtuelle Anzeige mit mind. 64 × 64 px berührt und an der Stelle das Spiegelfenster oben liegt (`WindowFromPoint`); Klick auf das Spiegelfenster ohne diesen Fokus → Zeiger an die passende Stelle, Klick per `SendInput` dort wiederholen (eigene eingespielte Klicks werden ignoriert); verliert die App den Fokus, kommt der Zeiger bei der nächsten Bewegung zurück. Keine automatische Pause mehr.
-- Fenster per Titel: erstes sichtbares Fenster, dessen Titel zum Muster passt (`*` beliebig, ohne Groß/Klein), wird auf die virtuelle Anzeige gesetzt und maximiert (Fenster ohne Titelleiste, z. B. Citrix-Vollbild: nur auf die Anzeigegröße gesetzt); nach 1,5 s geprüft und bis zu 3× nachgesetzt; beim Übernehmen bis 60 s abgewartet.
-- Explorer neu starten (Option, Voreinstellung an): nach Start und jeder Größenänderung alle explorer.exe der Sitzung beenden, auf `Shell_TrayWnd` warten (6 s), sonst explorer.exe starten; erst danach Spiegelfenster/App-Bar anlegen.
+- Size: width = share of the main monitor width, rounded to multiples of 8; height = monitor height, without "Full height" the height of the work area (leaves out the taskbar, even if Explorer has just pushed it aside and reports its position outside); taskbar position only as fallback.
+- Driver: if the virtual display lacks the resolution, `vdd_settings.xml` is written from the backup `*.before-fullscreenbend` plus exactly this resolution (path from `HKLM\SOFTWARE\MikeTheTech\VirtualDisplayDriver\VDDPATH`, else `C:\VirtualDisplayDriver`; file writable for users) and reloaded through the pipe `\\.\pipe\MTTVirtualDisplayPipe` with `RELOAD_DRIVER` (no admin). If the resolution does not come (15 s), reload a second time; if that fails too, device state into the log and "Driver is stuck" + button "Restart driver" (admin part only on click). Admin part automatically only if the device is not installed at all.
+- Connect: adapter name "Virtual Display Driver" via `ChangeDisplaySettingsEx` (NORESET, then apply globally) outside all real monitors on the chosen side (left of the leftmost / right of the rightmost, aligned at the top) – otherwise Citrix rejects e.g. 2 + 3; the mouse reaches it only through the mirror area; disconnected on exit. The device name (DISPLAYn) changes after every reload.
+- Windows: mirror window + border (6 px, grip) as app bar; frame as click-through window with per-pixel alpha (`UpdateLayeredWindow`), owned by the mirror window; "Full height" on: the mirror window is only put above the taskbar again if the taskbar lies in front in the z-order (check every second, at most 5× in 30 s) – setting it all the time made Explorer run at full load. Dragging the border → semi-transparent preview (click-through) with percent and size, new width on letting go; mouse switching rests meanwhile. While applying, the old windows stay (mouse switching suspended, border locked) under a click-through greyed-out area with busy animation over the new area; replaced only when the new size stands, after the Explorer restart (taskbar visible, its position unchanged for 1 s, desktop window present; at most 8 s) and after the app has been moved and fills the display (at most the usual wait for the window). If a new width fails, the previous one is applied once more (not with a stuck driver). After an Explorer restart (TaskbarCreated) the mirror window registers as app bar again.
+- Mouse switching (low-level hook): jumps only if the foreground window touches the virtual display with at least 64 × 64 px and the mirror window is on top at that spot (`WindowFromPoint`), or if any window is being moved/sized (`GetGUIThreadInfo`, `GUI_INMOVESIZE`) – so windows can be dragged into the area. Click on the mirror window without that focus → pointer to the matching spot, click repeated there via `SendInput` (own injected clicks are ignored); if the app loses the focus, the pointer comes back on the next move.
+- Window by title: the first visible window whose title matches the pattern (`*` any, case-insensitive) is put onto the virtual display and maximized (windows without title bar, e.g. Citrix full screen: only set to the display size); checked after 1.5 s and set again up to 3×; awaited up to 60 s when applying.
+- Restart Explorer (option, default on): after Start and every size change end all explorer.exe of the session, wait for `Shell_TrayWnd` (6 s), else start explorer.exe; wait until the taskbar has settled; only then create mirror window/app bar.
+- Look: `AppTheme` puts the changing brushes (Accent, AccentSoft, AccentHover, AccentLight, AccentColor, Bg, BgSolid, BaseTile, LogoBrush) into the application resources (used as DynamicResource) and draws the program icon in the accent colour; `WindowBackdrop` sets dark mode, round corners and, from Windows 11 22H2 (build 22621), the acrylic backdrop behind the transparent WPF content (else opaque base colour).
 
-## Struktur
+## Structure
 
-- `src\ds.FullscreenBend\` – C#-Programm (x64, PerMonitorV2): Hauptfenster WPF, Spiegel-/Grenz-/Rahmenfenster und Fensterauswahl WinForms, alles in der WPF-Nachrichtenschleife. `System.IO` als globales Using im Projekt (WPF nimmt es aus den impliziten Usings).
-  - `Program.cs` Start, Admin-Teil, Einzelinstanz; `CommandLine.cs` Kommandozeile und Pipe zur laufenden Instanz.
-  - `MainWindow.xaml` + `.xaml.cs` Hauptfenster (Anwenden/Zurücksetzen, Log-Tab mit Filter, Statusrand, Fenstertitel-Warnung alle 2 s, Fenstergröße), Hotkeys; `InfoWindows.cs` Info-Dialog und Changelog; `MainWindow.Diagram.cs` Monitorbild; `Theme.xaml` Farben und Stile; `TrayIcon.cs` Symbol im Infobereich; `WindowPickerDialog.cs` Fensterauswahl; `Texts.cs` Texte Deutsch/Englisch.
-  - `Assets\app.svg` Icon-Vorlage, `Assets\app.ico` (16–256 px, aus der SVG per Edge headless gerendert).
-  - `AppSettings.cs` Programm-Einstellungen; `BendConfig.cs` Konfiguration (.fb); `FileAssociation.cs` Dateiendung; `Log.cs` Log mit Kategorien.
-  - `BendController.cs` Ablauf; `VirtualDisplay.cs` verbinden/trennen; `DriverConfig.cs` Einstellungsdatei, Neuladen; `DriverSetup.cs` Admin-Teil; `NativeSetup.cs` SetupAPI.
-  - `DisplayLayout.cs` Geometrie; `MirrorWindow.cs` Spiegelfenster, App-Bar; `SplitterWindow.cs` Grenze mit Lasche; `SplitterPreview.cs` Vorschau beim Ziehen; `BusyOverlay.cs` ausgegraute Fläche mit Ladeanimation; `FrameWindow.cs` Rahmen; `ExplorerRestart.cs` Explorer-Neustart; `DesktopMirror.cs` Aufnahme (DXGI Desktop Duplication) und Darstellung (D3D11);
-    `PointerShape.cs` Zeigerbild; `MouseRouter.cs` Maus-Wechsel per Low-Level-Hook; `WindowFinder.cs` Fenster suchen/verschieben; `Native.cs` Win32.
-- Pakete (NuGet → `packages\`): Vortice.Direct3D11, Vortice.DXGI, Vortice.D3DCompiler.
+- `src\ds.FullscreenBend\` – C# program (x64, PerMonitorV2): main window and dialogs WPF; mirror, border and frame windows WinForms, all in the WPF message loop. `System.IO` as global using in the project (WPF removes it from the implicit usings); `System.Drawing` and `System.Windows.Forms` are global too – WPF types with the same name need an alias.
+  - `Program.cs` start, admin part, single instance, theme; `CommandLine.cs` command line and pipe to the running instance.
+  - `MainWindow.xaml` + `.xaml.cs` main window (Apply/Reset, log tab with filters, window title warning every 2 s, window size), hotkeys; `MainWindow.Look.cs` tabs with sliding indicator, state pill with heartbeat, colour pickers, icon; `MainWindow.Diagram.cs` monitor picture; `Theme.xaml` static colours, icons and styles; `AppTheme.cs` accent/base colour and program icon; `WindowBackdrop.cs` translucent window background; `DialogWindow.cs` frame of the dialogs; `InfoWindows.cs` info dialog and changelog; `WindowPickerWindow.cs` window title dialog; `TrayIcon.cs` notification area icon; `Texts.cs` texts German/English.
+  - `Assets\app.svg` icon template, `Assets\app.ico` (16–256 px, rendered from the SVG with headless Edge; icon of the .exe).
+  - `AppSettings.cs` program settings; `BendConfig.cs` configuration (.fb); `FileAssociation.cs` file extension; `Log.cs` log with levels.
+  - `BendController.cs` flow; `VirtualDisplay.cs` connect/disconnect; `DriverConfig.cs` settings file, reload; `DriverSetup.cs` admin part; `NativeSetup.cs` SetupAPI.
+  - `DisplayLayout.cs` geometry; `MirrorWindow.cs` mirror window, app bar; `SplitterWindow.cs` border with grip; `SplitterPreview.cs` preview while dragging; `BusyOverlay.cs` greyed-out area with busy animation; `FrameWindow.cs` frame; `ExplorerRestart.cs` Explorer restart; `DesktopMirror.cs` capture (DXGI Desktop Duplication) and display (D3D11);
+    `PointerShape.cs` pointer image; `MouseRouter.cs` mouse switching through a low-level hook; `WindowFinder.cs` find/move windows; `Native.cs` Win32.
+- Packages (NuGet → `packages\`): Vortice.Direct3D11, Vortice.DXGI, Vortice.D3DCompiler.
 
-## Fallstricke
+## Pitfalls
 
-- `ChangeDisplaySettingsEx` direkt mit `CDS_UPDATEREGISTRY` schlägt beim Verbinden fehl (−1); nur NORESET + globales Übernehmen funktioniert.
-- Zu viele Auflösungen in `vdd_settings.xml` (86 getestet) lassen den Treiber abstürzen (Gerätefehler nach dem Start); bis zu 3 zusätzliche gehen.
-- Deinstallieren des Geräts trifft auch Cathode (derselbe Treiber).
-- Stürzt das Programm ab, bleibt die virtuelle Anzeige verbunden (wird beim nächsten Start neu gesetzt).
-- Zeiger, die Pixel invertieren (z. B. Textcursor), erscheinen schwarz.
+- `ChangeDisplaySettingsEx` directly with `CDS_UPDATEREGISTRY` fails when connecting (−1); only NORESET + global apply works.
+- Too many resolutions in `vdd_settings.xml` (86 tested) crash the driver (device error after start); up to 3 additional ones work.
+- Uninstalling the device also affects Cathode (same driver).
+- If the program crashes, the virtual display stays connected (set again on the next start).
+- Pointers that invert pixels (e.g. text cursor) appear black.

@@ -1,11 +1,12 @@
-// Main window logic: changes in both tabs (setup, language, close button, frame, Explorer option) take effect only with
+// Main window logic: changes in both tabs (setup, colours, language, close button, frame, Explorer option) take effect only with
 // "Apply" (which also fetches the app) and can be reset; start/stop, close button (to the notification area or exit), exit,
 // driver actions, .fb configurations (recently used list), window title (picker on click, warning when no window
-// matches, checked every 2 s), log tab (coloured parts, level chips, search, clear), status pill with running border,
-// window size remembered, hotkeys
+// matches, checked every 2 s), log tab (coloured parts, level chips with counts, search, clear), window size remembered,
+// hotkeys
 // (Ctrl+Alt+F11 show, Ctrl+Alt+F12 exit), command line options from start and later starts.
-// Depends on: AppSettings, BendConfig, BendController, CommandOptions, TrayIcon, WindowPickerDialog, InfoWindows, Texts,
-// Native, Log, Theme.xaml.
+// Look (tabs, state pill, colours, icon) in MainWindow.Look.cs, monitor picture in MainWindow.Diagram.cs.
+// Depends on: AppSettings, BendConfig, BendController, CommandOptions, TrayIcon, WindowPickerWindow, InfoWindows, Texts,
+// WindowBackdrop, Native, Log, Theme.xaml.
 
 using System.Reflection;
 using System.Text.RegularExpressions;
@@ -35,6 +36,7 @@ internal partial class MainWindow : Wpf.Window
     private HwndSource? _source;
     private bool _showingConfig;
     private bool _exiting;
+    private readonly string _version;
 
     public MainWindow(AppSettings settings, BendController controller, CommandOptions startOptions)
     {
@@ -44,10 +46,11 @@ internal partial class MainWindow : Wpf.Window
 
         InitializeComponent();
 
-        VersionText.Text = GetVersionText();
+        _version = GetVersionText();
         PercentSlider.Minimum = BendConfig.MinPercent;
         PercentSlider.Maximum = BendConfig.MaxPercent;
 
+        BuildColourPickers();
         ShowConfig(settings.Bend);
         ShowProgramSettings();
 
@@ -55,6 +58,8 @@ internal partial class MainWindow : Wpf.Window
         _controller.Frame = settings.Frame;
 
         _tray = new TrayIcon(BuildTrayMenu, ShowFromTray);
+        AppTheme.Changed += OnThemeChanged;
+        OnThemeChanged();
 
         ApplyTexts();
         WireEvents();
@@ -96,8 +101,8 @@ internal partial class MainWindow : Wpf.Window
         QuitButton.Click += (_, _) => Exit();
         ApplyButton.Click += async (_, _) => await ApplyChangesAsync();
         ResetButton.Click += (_, _) => ResetChanges();
-        NameText.MouseLeftButtonUp += (_, _) => InfoWindows.ShowInfo(this, VersionText.Text);
-        VersionPill.MouseLeftButtonUp += (_, _) => InfoWindows.ShowChangelog(this);
+        NameText.MouseLeftButtonUp += (_, _) => InfoWindows.ShowInfo(this, _version);
+        LogoImage.MouseLeftButtonUp += (_, _) => InfoWindows.ShowInfo(this, _version);
 
         LanguageSystem.Checked += (_, _) => OnEdited();
         LanguageGerman.Checked += (_, _) => OnEdited();
@@ -115,11 +120,7 @@ internal partial class MainWindow : Wpf.Window
         LoadButton.Click += async (_, _) => await LoadConfigAsync();
         SaveButton.Click += (_, _) => SaveConfig();
 
-        Tabs.SelectionChanged += (_, e) =>
-        {
-            if (e.Source == Tabs && LogTab.IsSelected)
-                Dispatcher.BeginInvoke(ScrollLogToEnd, DispatcherPriority.Loaded);
-        };
+        WireTabs();
         foreach (var chip in new[] { LogVerbose, LogInfo, LogWarning, LogError })
             chip.Click += (_, _) => ShowLog();
 
@@ -148,20 +149,18 @@ internal partial class MainWindow : Wpf.Window
     {
         var german = Texts.IsGerman;
 
-        UseTab.Header = Texts.Get("TabUse");
-        SettingsTab.Header = Texts.Get("TabSettings");
-        LogTab.Header = Texts.Get("TabLog");
+        UseTabText.Text = Texts.Get("TabUse");
+        SettingsTabText.Text = Texts.Get("TabSettings");
+        LogTabText.Text = Texts.Get("TabLog");
         QuitButton.ToolTip = Texts.Get("QuitTip");
-        ApplyButton.Content = Texts.Get("Apply");
-        ApplyButton.ToolTip = Texts.Get("ApplyTip");
-        ResetButton.Content = Texts.Get("Reset");
-        ResetButton.ToolTip = Texts.Get("ResetTip");
+        ApplyButton.ToolTip = $"{Texts.Get("Apply")} – {Texts.Get("ApplyTip")}";
+        ResetButton.ToolTip = $"{Texts.Get("Reset")} – {Texts.Get("ResetTip")}";
         NameText.ToolTip = Texts.Get("InfoTip");
-        VersionPill.ToolTip = Texts.Get("ChangelogTip");
-        CopyLogButton.Content = Texts.Get("CopyLog");
-        OpenLogFolderButton.Content = Texts.Get("OpenLogFolder");
-        ClearLogButton.Content = Texts.Get("ClearLog");
-        ClearLogButton.ToolTip = Texts.Get("ClearLogTip");
+        LogoImage.ToolTip = Texts.Get("InfoTip");
+        CopyLogButton.ToolTip = $"{Texts.Get("CopyLog")} – {Texts.Get("CopyLogTip")}";
+        OpenLogFolderText.Text = Texts.Get("LogFiles");
+        OpenLogFolderButton.ToolTip = Texts.Get("OpenLogFolder");
+        ClearLogButton.ToolTip = $"{Texts.Get("ClearLog")} – {Texts.Get("ClearLogTip")}";
         LogSearchHint.Text = Texts.Get("SearchLog");
         MinimizeButton.ToolTip = Texts.Get("Minimize");
         CloseButton.ToolTip = Texts.Get("Close");
@@ -182,6 +181,9 @@ internal partial class MainWindow : Wpf.Window
         ClearTitleButton.ToolTip = Texts.Get("ClearTitle");
 
         GeneralTitle.Text = Texts.Get("General");
+        AccentLabel.Text = Texts.Get("AccentLabel");
+        BaseLabel.Text = Texts.Get("BaseLabel");
+        UpdateColourNames();
         LanguageLabel.Text = Texts.Get("Language");
         LanguageSystem.Content = Texts.Get("LanguageSystem");
         CloseLabel.Text = Texts.Get("CloseMinimizes");
@@ -203,7 +205,7 @@ internal partial class MainWindow : Wpf.Window
         InstallButton.Content = Texts.Get("Install");
 
         ConfigTitle.Text = Texts.Get("Config");
-        LoadButton.Content = Texts.Get("Load");
+        LoadText.Text = Texts.Get("Load");
         SaveButton.Content = Texts.Get("Save");
         SaveButton.ToolTip = Texts.Get("ConfigTip");
 
@@ -220,7 +222,8 @@ internal partial class MainWindow : Wpf.Window
         UpdateConfigList();
         UpdateEditState();
         UpdateWindowWarning();
-        _tray.SetText("ds.FullscreenBend");
+        UpdateLogChips();
+        Dispatcher.BeginInvoke(() => MoveTabIndicator(false), DispatcherPriority.Loaded);
     }
 
 
@@ -254,6 +257,7 @@ internal partial class MainWindow : Wpf.Window
         FrameThin.IsChecked = _settings.Frame == FrameStyle.Thin;
         FrameGlow.IsChecked = _settings.Frame == FrameStyle.Glow;
         FrameOff.IsChecked = _settings.Frame == FrameStyle.Off;
+        ShowColours(_settings.Accent, _settings.Base);
 
         _showingConfig = false;
     }
@@ -286,7 +290,8 @@ internal partial class MainWindow : Wpf.Window
 
         return config.MirrorOnLeft != saved.MirrorOnLeft || config.Percent != saved.Percent || config.TaskbarOverlap != saved.TaskbarOverlap
             || config.WindowTitle != saved.WindowTitle || ReadLanguage() != _settings.Language || ReadFrame() != _settings.Frame
-            || (CloseSwitch.IsChecked == true) != _settings.CloseMinimizesToTray || (ExplorerSwitch.IsChecked == true) != _settings.RestartExplorer;
+            || (CloseSwitch.IsChecked == true) != _settings.CloseMinimizesToTray || (ExplorerSwitch.IsChecked == true) != _settings.RestartExplorer
+            || AppTheme.CurrentAccent != _settings.Accent || AppTheme.CurrentBase != _settings.Base;
     }
 
     private void OnEdited()
@@ -316,6 +321,8 @@ internal partial class MainWindow : Wpf.Window
         _settings.CloseMinimizesToTray = CloseSwitch.IsChecked == true;
         _settings.RestartExplorer = ExplorerSwitch.IsChecked == true;
         _settings.Frame = ReadFrame();
+        _settings.Accent = AppTheme.CurrentAccent;
+        _settings.Base = AppTheme.CurrentBase;
         _settings.Save();
 
         _controller.RestartExplorer = _settings.RestartExplorer;
@@ -397,57 +404,22 @@ internal partial class MainWindow : Wpf.Window
     {
         var active = _controller.IsActive;
 
-        StartStopText.Text = Texts.Get(active ? "Stop" : "Start");
+        StartStopButton.ToolTip = Texts.Get(active ? "StopTip" : "StartTip");
         StopSymbol.Visibility = active ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
         StartSymbol.Visibility = active ? Wpf.Visibility.Collapsed : Wpf.Visibility.Visible;
 
-        string pill;
-        string dotKey;
+        ShowStatePill(active);
 
-        if (!active)
-        {
-            pill = Texts.Get("PillStopped");
-            dotKey = "Muted";
-        }
-        else
+        if (active)
         {
             var config = _controller.Config;
             var size = _controller.GetVirtualSize(config);
-            pill = Texts.Get("PillActive", config.Percent, Texts.Get(config.MirrorOnLeft ? "Left" : "Right"), size.Width, size.Height);
-            dotKey = "Accent2";
+            _tray.SetText($"ds.FullscreenBend · {Texts.Get("PillActive", config.Percent, Texts.Get(config.MirrorOnLeft ? "Left" : "Right"), size.Width, size.Height)}");
         }
+        else
+            _tray.SetText($"ds.FullscreenBend · {Texts.Get("PillStopped")}");
 
-        StatusPillText.Text = pill;
-        StatusDot.Fill = (WpfMedia.Brush)FindResource(dotKey);
-        StatusDot.Effect = active ? new WpfMedia.Effects.DropShadowEffect { Color = ((WpfMedia.SolidColorBrush)StatusDot.Fill).Color, BlurRadius = 8, ShadowDepth = 0 } : null;
-        _tray.SetText($"ds.FullscreenBend · {pill}");
-
-        SetStatusRunner(active);
         UpdateEditState();
-    }
-
-    private void SetStatusRunner(bool running)
-    {
-        if (!running)
-        {
-            StatusRunner.BeginAnimation(Wpf.Shapes.Shape.StrokeDashOffsetProperty, null);
-            StatusRunner.Visibility = Wpf.Visibility.Collapsed;
-            return;
-        }
-
-        StatusRunner.Visibility = Wpf.Visibility.Visible;
-        StatusRunner.UpdateLayout();
-
-        var perimeter = 2 * (StatusRunner.ActualWidth + StatusRunner.ActualHeight) / StatusRunner.StrokeThickness;
-
-        if (perimeter <= 0)
-            return;
-
-        var dash = perimeter * 0.18;
-        StatusRunner.StrokeDashArray = new WpfMedia.DoubleCollection { dash, perimeter - dash };
-
-        var spin = new WpfMedia.Animation.DoubleAnimation(0, -perimeter, TimeSpan.FromSeconds(3)) { RepeatBehavior = WpfMedia.Animation.RepeatBehavior.Forever };
-        StatusRunner.BeginAnimation(Wpf.Shapes.Shape.StrokeDashOffsetProperty, spin);
     }
 
     private void UpdateDriverState()
@@ -461,12 +433,15 @@ internal partial class MainWindow : Wpf.Window
             _ => "DriverError"
         });
 
-        DriverState.Foreground = (WpfMedia.Brush)FindResource(state switch
+        var (text, back) = state switch
         {
-            ds.FullscreenBend.DriverState.Installed => "Accent2",
-            ds.FullscreenBend.DriverState.Missing => "Muted",
-            _ => "Red"
-        });
+            ds.FullscreenBend.DriverState.Installed => ("Accent2", "GreenSoft"),
+            ds.FullscreenBend.DriverState.Missing => ("Muted", "Glass2"),
+            _ => ("Red", "RedSoft")
+        };
+
+        DriverState.Foreground = (WpfMedia.Brush)FindResource(text);
+        DriverBadge.Background = (WpfMedia.Brush)FindResource(back);
 
         var missing = state == ds.FullscreenBend.DriverState.Missing;
         RestartDriverButton.Visibility = missing ? Wpf.Visibility.Collapsed : Wpf.Visibility.Visible;
@@ -492,8 +467,8 @@ internal partial class MainWindow : Wpf.Window
                     }
                 },
                 ToolTip = path,
-                Style = (Wpf.Style)FindResource("QuietButton"),
-                Margin = new Wpf.Thickness(0, 0, 6, 4),
+                Style = (Wpf.Style)FindResource("BaseButton"),
+                Margin = new Wpf.Thickness(0, 0, 6, 6),
                 FontSize = 13.5
             };
 
@@ -564,10 +539,8 @@ internal partial class MainWindow : Wpf.Window
 
     private void ChooseWindow()
     {
-        using var dialog = new WindowPickerDialog(WindowTitleBox.Text);
-
-        if (dialog.ShowDialog(new OwnerHandle(new WindowInteropHelper(this).Handle)) == System.Windows.Forms.DialogResult.OK)
-            WindowTitleBox.Text = dialog.SelectedPattern;
+        if (WindowPickerWindow.Show(this, WindowTitleBox.Text) is { } title)
+            WindowTitleBox.Text = title;
     }
 
     private void UpdateWindowWarning()
@@ -656,6 +629,8 @@ internal partial class MainWindow : Wpf.Window
         foreach (var entry in _logEntries.Where(IsLogVisible))
             LogList.Items.Add(CreateLogLine(entry));
 
+        UpdateLogChips();
+
         ScrollLogToEnd();
     }
 
@@ -669,6 +644,8 @@ internal partial class MainWindow : Wpf.Window
             ShowLog();
             return;
         }
+
+        UpdateLogChips();
 
         if (!IsLogVisible(entry))
             return;
@@ -744,6 +721,17 @@ internal partial class MainWindow : Wpf.Window
         Log.Clear();
         _logEntries.Clear();
         LogList.Items.Clear();
+        UpdateLogChips();
+    }
+
+    private void UpdateLogChips()
+    {
+        int Count(LogLevel level) => _logEntries.Count(e => e.Level == level);
+
+        LogVerbose.Content = $"{Texts.Get("LogVerbose")}  {Count(LogLevel.Verbose)}";
+        LogInfo.Content = $"{Texts.Get("LogInfo")}  {Count(LogLevel.Info)}";
+        LogWarning.Content = $"{Texts.Get("LogWarning")}  {Count(LogLevel.Warning)}";
+        LogError.Content = $"{Texts.Get("LogError")}  {Count(LogLevel.Error)}";
     }
 
     private static void OpenLogFolder()
@@ -760,7 +748,7 @@ internal partial class MainWindow : Wpf.Window
     {
         var entries = new List<TrayMenuEntry>
         {
-            new(StatusPillText.Text, null, Header: true),
+            new(Texts.Get(_controller.IsActive ? "PillActiveShort" : "PillStopped"), null, Header: true),
             new(Texts.Get("Open"), ShowFromTray, Bold: true),
             new(Texts.Get(_controller.IsActive ? "Stop" : "Start"), async () => await StartStopAsync()),
             TrayMenuEntry.Separator
@@ -834,6 +822,8 @@ internal partial class MainWindow : Wpf.Window
     {
         base.OnSourceInitialized(e);
 
+        WindowBackdrop.Enable(this);
+
         _source = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
         _source?.AddHook(WndProc);
 
@@ -872,10 +862,5 @@ internal partial class MainWindow : Wpf.Window
         }
 
         return IntPtr.Zero;
-    }
-
-    private sealed class OwnerHandle(IntPtr handle) : System.Windows.Forms.IWin32Window
-    {
-        public IntPtr Handle { get; } = handle;
     }
 }

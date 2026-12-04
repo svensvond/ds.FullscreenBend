@@ -1,32 +1,32 @@
 # ds.FullscreenBend
 
-Version 0.3.2-alpha – determ sense
+Version 0.3.3-alpha – determ sense
 
-Eine beliebige App (z. B. eine Citrix-Sitzung im Vollbild) läuft auf einer virtuellen Anzeige; ds.FullscreenBend zeigt deren Bild auf einem einstellbaren Teil des Hauptmonitors. Daneben bleibt Platz für lokale Programme, die Maus wechselt nahtlos zwischen beiden.
+Any app (e.g. a Citrix session in full screen) runs on a virtual display; ds.FullscreenBend shows its picture on an adjustable part of the main monitor. Next to it there is room for local programs, the mouse moves seamlessly between both.
 
-## Funktionen
+## Features
 
-- Grafische Oberfläche mit Tabs „Bedienung“, „Einstellungen“ und „Log“ (farbig, nach Kategorie und Text filterbar, leerbar), Monitorbild; Fenster frei ziehbar; Änderungen wirken mit „Anwenden“, „Zurücksetzen“ verwirft sie; Info und Changelog per Klick auf Name bzw. Version; Symbol im Infobereich mit Menü.
-- Eigene virtuelle Anzeige: Treiber im Programm installieren, neu starten und deinstallieren; die Anzeige hängt außen auf der gewählten Seite und wird beim Start verbunden, beim Stop/Beenden getrennt.
-- Start/Stop in der Titelleiste; per Kommandozeile oder .fb-Datei startet der Bereich sofort.
-- Maus wechselt nur, wenn die App auf der virtuellen Anzeige den Fokus hat; ein Klick in den Bereich gibt ihn ihr.
-- Seite (links/rechts) und Anteil der Breite (10–95 %); die Grenze lässt sich auch direkt am Bildschirm an einer Lasche ziehen. Während eine neue Größe aufgebaut wird, ist der Bereich ausgegraut mit Ladeanimation.
-- Schalter „Volle Höhe“: Bereich endet über der Taskleiste oder verdeckt sie.
-- Rahmen um den Bereich: Dünn, Leuchtend oder Aus.
-- Option „Explorer neu starten“ nach Start und jeder Größenänderung.
-- Fenster per Titel (mit `*`) auf die virtuelle Anzeige holen – per Auswahl (Klick ins Feld) oder Kommandozeile; Warnung, wenn gerade kein Fenster passt.
-- Einrichtung als `.fb`-Datei speichern und laden (zuletzt genutzte in den Einstellungen, auch per Doppelklick).
-- Schließen (✕) legt das Programm wahlweise in den Infobereich; Beenden über das rote ⏻ unten rechts.
-- Oberfläche Deutsch / English / System.
+- Glass design (translucent on Windows 11) with selectable accent and base colour; program icon in the accent colour. Tabs "Operation", "Settings" and "Log" (coloured, filterable by level and text, clearable), monitor picture; window resizable; changes take effect with Apply, Reset discards them; info with version and changelog on a click on logo or name; notification area icon with menu.
+- Own virtual display: install, restart and uninstall the driver from the program; the display sits outside on the chosen side, connected on Start, disconnected on Stop/Exit.
+- All actions as icons in the footer: Exit, Reset, Apply, Start/Stop; with command line or .fb file the area starts at once. State "ACTIVE" with heartbeat in the title bar.
+- The mouse only switches when the app on the virtual display has the focus; a click into the area gives it the focus. Windows can be dragged into the area.
+- Side (left/right) and share of width (10–95 %); the border can also be dragged on the screen at a grip. While a new size is set up the area is greyed out with a busy animation until Explorer and the app are done.
+- Switch "Full height": the area ends above the taskbar or covers it.
+- Frame around the area: Thin, Glowing or Off.
+- Option "Restart Explorer" after Start and every size change.
+- Move a window by title (with `*`) onto the virtual display – via a dialog (click into the field, type, Enter) or the command line; warning when no window matches.
+- Save and load the setup as a `.fb` file (recently used in the settings, also by double click).
+- Close (✕) optionally puts the program into the notification area.
+- Interface German / English / System.
 
-## Technik
+## Technology
 
-C#, .NET 8 (WPF-Oberfläche), Direct3D 11 / DXGI Desktop Duplication; virtueller Anzeigetreiber „Virtual Display Driver“ (MIT).
+C#, .NET 8 (WPF interface), Direct3D 11 / DXGI Desktop Duplication; virtual display driver "Virtual Display Driver" (MIT).
 
-## Schnellstart
+## Quick start
 
 1. `build.cmd`
-2. `publish\ds.FullscreenBend.exe` starten, „Start“ drücken, bei Bedarf (Treiber-Installation) Admin-Abfrage bestätigen.
-3. Fenster wählen oder per Kommandozeile: `ds.FullscreenBend.exe -window "Titel*" -size 70`. Beenden: rotes ⏻ unten rechts, Tray-Menü oder Strg+Alt+F12.
+2. Start `publish\ds.FullscreenBend.exe`, press ▶ (Start), confirm the administrator prompt if needed (driver installation).
+3. Choose a window or use the command line: `ds.FullscreenBend.exe -window "Title*" -size 70`. Exit: ⏻ bottom left, tray menu or Ctrl+Alt+F12.
 
 Details: [docs/Developer.md](docs/Developer.md), [docs/Concept.md](docs/Concept.md).

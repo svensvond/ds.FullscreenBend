@@ -1,78 +1,65 @@
-# Stand
+# Status
 
-## Aktueller Stand
+## Current state
 
-0.3.2-alpha – ds.FullscreenBend: eine beliebige App auf einer eigenen virtuellen Anzeige, gespiegelt auf einen einstellbaren Teil des 4K-Monitors.
+0.3.3-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of the 4K monitor.
 
-- 0.3.2 gebaut (nicht angesehen, nicht live getestet): Absturz bei „Anwenden“ behoben, unerwartete Fehler beenden das Programm nicht mehr; Log wie Vorlage mit Kategorie-Chips, Suche und „Log leeren“, altes Log → log-alt.txt; Fenster frei ziehbar; Fenstertitel per Klick ins Feld, gelbe Warnung ohne passendes Fenster.
-- 0.3.1 gebaut, nicht live getestet.
+- 0.3.3 built (builds without errors, starts without errors; not looked at, not tested live): glass design with accent and base colour, all actions in the footer, state pill "ACTIVE" with heartbeat, version in the info dialog, new window title dialog, busy animation until Explorer and app are done, dragging windows into the area works again.
+- All project documents are now in English.
 
-Als Nächstes:
-- Sven testet 0.3.2 (Tests.md c, e, n zuerst) und 0.3.1 (b, f, o) – 15 Tests warten auf Abnahme.
-- Danach: mehr Bedienung über Tray (Plan „Später“).
+Next:
+- Sven tests 0.3.3 (Tests.md c, e, p, q first) – 17 tests wait for acceptance.
+- 0.3.4: tab "Bedienung" becomes "Start" / "Main"; the area is no longer always on top (with "Full height" only while the app has the focus) – both ready to build.
+- Flat program icon: variant 2 (tile, split monitor) – ready to build.
+- Bugs found in 0.3.3: busy animation hangs waiting for the app, "AKTIV" during setup, no question before the driver installation – ready to build.
+- Open question: driver folder flatter?
+- Then: more control via the tray (Plan "Later").
 
-## Eingang
-
-
-## Offene Fragen
-
-1. CHANGE Treiber-Ordner flacher (Punkt i)
-   - Soll der Treiber nach driver\25.7.23\ (vier Dateien + Zip) umziehen?
-   Antwort:
+## Inbox
 
 
-## Details (0.3.3)
+## Open questions
+
+1. CHANGE Flatter driver folder (item a)
+   - Should the driver move to driver\25.7.23\ (four driver files + the zip next to them)?
+   Answer:
+
+
+## Details (0.3.4)
 
 ### FIX
 
-e) FIX Fenster lassen sich nicht mehr in den virtuellen Bereich ziehen (Concept 2.1, Plan 0.3.3 e)
-   - Status: in Arbeit
-   - Was: Anfangs konnte man ein Fenster in den Bereich ziehen und es landete auf der virtuellen Anzeige; seit der Maus-Steuerung nach Fokus (0.3.1) geht das nicht mehr. Ursache im Code bestätigt: Beim Ziehen hat das gezogene Fenster den Fokus, liegt aber noch nicht auf der virtuellen Anzeige und verdeckt den Bereich, daher springt die Maus nicht. Künftig springt die Maus, sobald ein gezogenes Fenster mit der Maus in den Bereich kommt; das Fenster folgt auf die virtuelle Anzeige.
+e) FIX Busy animation hangs while waiting for the app (Concept 2.1, Plan 0.3.4 e)
+   - Status: ready to build
+   - What: Since 0.3.3 the greyed-out area waits for the window with the set title (up to a minute, sometimes it seemed to hang for good, e.g. "Warte auf Fenster „C:\shell\opt\ds.FullscreenBend\publish“ …"). The area no longer waits for the app: the animation ends once the area and (if on) Explorer are ready; the app is fetched afterwards in the background, the footer shows the step.
+   - Decided: This replaces the part of 0.3.3 b that waited for the app.
+
+f) FIX State "AKTIV" while the area is not running (yet) (Concept 2.1, Plan 0.3.4 f)
+   - Status: ready to build
+   - What: While the area is being set up (busy animation) the state pill already shows "AKTIV". During setup it shows "Wird aufgebaut …", "AKTIV" with heartbeat only once the area really runs.
+   - What (after Stop): If Stop is pressed while the program still waits for the app, the footer says "Gestoppt", but the pill keeps "AKTIV" and the button stays ■ until the wait ends (up to a minute). Cause confirmed in the code: the setup still counts as running. Stop ends the wait at once; pill and button switch to "Gestoppt" / ▶ immediately.
+
+g) FIX Ask before installing the driver (Concept 2.1, Plan 0.3.4 g)
+   - Status: ready to build
+   - What: If the driver is not installed, "Start" first asks in the program whether the driver should be installed (with the hint that Windows then asks for administrator rights); only on "Yes" the Windows prompt appears, on "No" nothing happens.
 
 ### CHANGE
 
-a) CHANGE Alle Aktionen in die Fußzeile, Knöpfe mit Symbolen (Concept 2.1, Plan 0.3.3 a)
-   - Status: baubereit
-   - Mockup: http://127.0.0.1:8779/app-hq3.html (Fußzeile)
-   - Was: Start/Stop wandert aus der Titelleiste in die Fußzeile zu Anwenden, Zurücksetzen und Beenden. Alle Knöpfe nur als Symbole im gleichen Stil, Text im Hinweis.
-   - Entschieden: Runde 1 (footer.html, mit Beschriftungen) verworfen. Start/Stop ist ein Knopf, das Symbol wechselt nur zwischen ▶ und ■ (kein Pause-Zustand). Anordnung 2 aus Runde 2 (footer2.html): Beenden links, rechts Zurücksetzen, Anwenden, Trennstrich, Start/Stop. Der Beenden-Knopf wird neu gestaltet: abgesetzt, unauffällig, rot erst beim Darüberfahren. Runden 3 und 4 (footer3.html, footer4.html) verworfen: keine runden Knöpfe, keine Symbole mit Kreis, kein Leuchten beim Darüberfahren. Ganz andere Symbole als bisher. Runden 5 und 6 (footer5.html, footer6.html) aufgegangen in Punkt c: Knöpfe in der Akzentfarbe im Stil von ds.HQ (dunkle Fläche, Rahmen und Symbol in der Akzentfarbe).
+a) CHANGE Flatter driver folder (Developer, Plan 0.3.4 a)
+   - What: Today the driver lies under driver\VirtualDisplayDriver-25.7.23\files\VirtualDisplayDriver\ (a folder per version, inside it the downloaded zip and the unpacked content two levels deeper). Proposal: driver\25.7.23\ with the four driver files and the zip next to them.
 
-b) CHANGE Ladeanimation bleibt, bis alles wirklich fertig ist (Concept 2.1, Plan 0.3.3 b)
-   - Status: in Arbeit
-   - Was: Heute verschwindet die Ladeanimation, sobald der neue Bereich angelegt ist; danach lädt der Explorer noch weiter und die App wird erst noch auf die virtuelle Anzeige gesetzt. Künftig bleibt sie stehen, bis
-     - der Explorer fertig neu gestartet ist (nur wenn „Explorer neu starten“ an ist) und
-     - die App auf der virtuellen Anzeige liegt und sie ausfüllt (nur wenn ein Fenstertitel eingetragen ist),
-     - höchstens so lange, wie heute auf das Fenster gewartet wird; der Schritt steht jeweils in der Animation.
+b) CHANGE Rename the tab "Bedienung" (Concept 2.1, Plan 0.3.4 b)
+   - Status: ready to build
+   - What: The first tab gets a new name.
+   - Decided: German "Start", English "Main" (today "Bedienung" / "Operation").
 
-c) CHANGE Ganzes Fenster im Design von ds.HQ (Concept 2.1, Plan 0.3.3 c)
-   - Status: baubereit
-   - Mockup: http://127.0.0.1:8779/app-hq3.html
-   - Was: Kopf, Reiter, Karten, Schalter, Log-Filter und Knöpfe wie in ds.HQ: dunkles Blau, Programmname zweifarbig, Zustand groß in Grün mit Angaben dahinter, aktiver Reiter in Akzentfarbe gefüllt, Filter als Pillen, Knöpfe mit Rahmen und Symbol in Akzentfarbe.
-   - Entschieden: Knopfform abgerundetes Quadrat (app-hq.html, Form 2). Runde 1 (app-hq.html) noch zu weit weg: nah am Original ds.HQ bleiben, mehr Richtung Web.
-   - Entschieden: Runde 2 (app-hq2.html) mit dem bisherigen Design mischen: eigene Titelleiste wie bisher (Logo, Name, Version, Zustand, eigene Fensterknöpfe), kein Windows-Rahmen.
-   - Entschieden: zusätzlich Vorlage Glas-Design: mehr Transparenz (Fenster durchscheinend mit Unschärfe, Flächen halbtransparent), mehr Rundung (Flächen, Reiter und Auswahlen als Pillen). Durchscheinen mit Unschärfe über die Windows-11-Fensterhintergründe – Vermutung, wird vor dem Bau geprüft.
-   - Entschieden: Runde 3 (app-hq3.html) passt. Die Zustands-Pille zeigt nur „AKTIV“ bzw. „Gestoppt“, ohne Seite, Anteil und Größe; statt des umlaufenden Rands läuft eine kleine grüne Herzschlag-Linie vor „AKTIV“ (status-badge.html, Vorschlag 5).
-   - Entschieden: Versionsnummer raus aus der Titelleiste. Sie steht im Info-Fenster (Klick auf Logo oder Namen), von dort öffnet „Changelog“ die Änderungen.
-   - Entschieden: Zustands-Pille rechts vor den Fensterknöpfen.
-   - Entschieden: „Log leeren“ als Symbol-Knopf (Liste mit Kreuz), Text im Hinweis.
-   - Entschieden: Reiterwechsel animiert: die gefüllte Pille gleitet zum neuen Reiter, der Inhalt blendet mit leichtem Schieben ein.
+c) CHANGE Flat program icon (Concept 2.1, Plan 0.3.4 c)
+   - Mockup: http://127.0.0.1:8779/icon-flat.html
+   - What: The program icon becomes flat, without 3D effect (no gloss, no gradients, no depth): in the title bar, taskbar, notification area and info dialog in the accent colour, and the icon of the .exe the same way.
+   - Status: ready to build
+   - Decided: Variant 2 (icon-flat.html): accent tile, white monitor, the mirrored area as a full accent area, the rest light, no arrow. The .exe icon in orange.
 
-g) CHANGE Auswahl des Fenstertitels als Dialog im neuen Design (Concept 2.1, Plan 0.3.3 g)
-   - Status: baubereit
-   - Mockup: http://127.0.0.1:8779/app-hq3.html (Klick ins Feld „Fenstertitel“)
-   - Was: Klick ins Feld öffnet einen Dialog im Design von Punkt c. Man kann sofort tippen; die Liste darunter zeigt die offenen Fenster, gefiltert nach der Eingabe, ein Klick übernimmt einen Titel. Enter bestätigt, Esc bricht ab.
-
-h) CHANGE Alle Dokumente des Projekts auf Englisch (Plan 0.3.3 h)
-   - Status: baubereit
-   - Was: README und alle Dateien unter docs auf Englisch übersetzen und künftig auf Englisch führen; Programmtexte bleiben Deutsch/Englisch.
-
-i) CHANGE Treiber-Ordner flacher (Plan 0.3.3 i)
-   - Was: Heute liegt der Treiber unter driver\VirtualDisplayDriver-25.7.23\files\VirtualDisplayDriver\ (Ordner je Version, darin die heruntergeladene Zip und der entpackte Inhalt in zwei weiteren Ebenen). Vorschlag: driver\25.7.23\ mit den vier Treiberdateien und der Zip daneben.
-
-### NEW
-
-d) NEW Akzent- und Grundfarbe in den Einstellungen wählbar (Concept 2.1, Plan 0.3.3 d)
-   - Status: baubereit
-   - Mockup: http://127.0.0.1:8779/app-hq3.html (Reiter Einstellungen)
-   - Was: Einstellungen → Allgemein → Akzentfarbe und Grundfarbe (Hintergrund, Flächen, Linien), Auswahl aus Farbfeldern; wirkt sofort auf das ganze Fenster.
-   - Entschieden: Akzentfarbe Standard Orange, Grundfarbe Standard Graphit. Das Programm-Symbol ist ebenfalls in der Akzentfarbe: in der Titelleiste, in der Taskleiste und im Infobereich (die Datei-Ansicht der .exe bleibt fest).
+d) CHANGE Area no longer always on top (Concept 2.1, Plan 0.3.4 d)
+   - What: Today the mirrored area, border and frame always lie on top of all windows. Without "Full height" the area becomes a normal window: its space stays reserved (maximized windows leave it free), but a window moved over it covers it.
+   - Status: ready to build
+   - Decided: With "Full height" the area lies on top only while the app on the virtual display has the focus; otherwise the taskbar and other windows come to the front. This also makes the taskbar below the area reachable (Plan "Later").

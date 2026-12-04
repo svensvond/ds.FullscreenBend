@@ -2,59 +2,68 @@
 
 ## 0.3.0
 
-- a) FIX Virtuelle Anzeige hängt auf der gewählten Seite (links/rechts) (Concept 2.1) [gebaut – testen]
-- b) NEW Grafische Oberfläche mit WPF, Tabs „Bedienung“ und „Einstellungen“ (Concept 2.1) [gebaut – testen]
-- c) NEW Schließen legt in den Infobereich, Tray-Symbol mit Menü (Concept 2.1) [gebaut – testen]
-- d) NEW Knopf „Beenden“ in der Fußzeile (Concept 2.1) [gebaut – testen]
-- e) NEW Eigenes Icon, „ds“ vor dem Namen (Concept 2.1) [gebaut – testen]
-- f) NEW Rahmen um den eingeblendeten Bereich (Concept 2.1) [gebaut – testen]
-- Aus 0.2.9: Bereich bleibt, wenn Citrix über Monitor 2 und die virtuelle Anzeige geht (Concept 2.1) [gebaut – testen]
-- Aus 0.2.8: Virtuelle Anzeige außen am anderen realen Monitor (Concept 2.1) [gebaut – testen]
-- Aus 0.2.7: Treiber hängt mit Knopf statt Abfrage, automatische Pause, Maus durchgängig (Concept 2.1) [gebaut – testen]
-- Aus 0.2.6: App nach Ziehen wieder im Vollbild, Vorschau-Fläche, Option „Explorer neu starten“, „Volle Höhe“ wirkt (Concept 2.1) [gebaut – testen]
-- Aus 0.2.5: App sofort nach Auswahl (Concept 2.1) [gebaut – testen]
-- Aus 0.2.4: Schalter heißt „Volle Höhe“, Einstellungen automatisch speichern (Concept 2.1) [gebaut – testen]
-- Aus 0.2.3: Explorer-Last behoben, Start/Stop-Knopf (Concept 2.1) [gebaut – testen]
-- Aus 0.2.2: Fenster per Titel, Grenze mit Lasche, Sprache, .fb-Datei, Treiber installieren/deinstallieren (Concept 2.1) [gebaut – testen]
-- Aus 0.2.1: Virtuelle Anzeige bekommt Auflösung ohne Admin (Concept 2.1) [gebaut – testen]
-- Aus 0.2.0: virtuelle Anzeige selbst verwalten, Einstellungsfenster, neuer Name (Concept 2.1) [gebaut – testen]
-- Aus 0.1.0: Spiegelbild und Maus-Wechsel (Concept 2.1) [gebaut – testen]
+- a) FIX Virtual display sits on the chosen side (left/right) (Concept 2.1) [built – test]
+- b) NEW Graphical interface with WPF, tabs "Operation" and "Settings" (Concept 2.1) [built – test]
+- c) NEW Close puts the program into the notification area, tray icon with menu (Concept 2.1) [built – test]
+- d) NEW Button "Exit" in the footer (Concept 2.1) [built – test]
+- e) NEW Own icon, "ds" before the name (Concept 2.1) [built – test]
+- f) NEW Frame around the mirrored area (Concept 2.1) [built – test]
+- From 0.2.9: area stays when Citrix spans monitor 2 and the virtual display (Concept 2.1) [built – test]
+- From 0.2.8: virtual display outside next to the other real monitor (Concept 2.1) [built – test]
+- From 0.2.7: stuck driver with button instead of prompt, automatic pause, seamless mouse (Concept 2.1) [built – test]
+- From 0.2.6: app back in full screen after dragging, preview area, option "Restart Explorer", "Full height" works (Concept 2.1) [built – test]
+- From 0.2.5: app at once after choosing (Concept 2.1) [built – test]
+- From 0.2.4: switch called "Full height", settings saved automatically (Concept 2.1) [built – test]
+- From 0.2.3: Explorer load fixed, Start/Stop button (Concept 2.1) [built – test]
+- From 0.2.2: window by title, border with grip, language, .fb file, install/uninstall driver (Concept 2.1) [built – test]
+- From 0.2.1: virtual display gets its resolution without admin (Concept 2.1) [built – test]
+- From 0.2.0: manage the virtual display itself, settings window, new name (Concept 2.1) [built – test]
+- From 0.1.0: mirror picture and mouse switch (Concept 2.1) [built – test]
 
 ## 0.3.1
 
-- a) FIX Grenze ziehen: Größe verzögert, Bereich verschwindet teils (Concept 2.1) [gebaut – testen]
-- b) CHANGE Block „App“: Feld leeren, „Fenstertitel“, „Jetzt holen“ entfällt (Concept 2.1) [gebaut – testen]
-- c) CHANGE Maus wechselt nur bei Fokus, keine automatische Pause mehr (Concept 2.1) [gebaut – testen]
-- d) NEW Änderungen erst mit großem Knopf „Anwenden“, dazu „Zurücksetzen“ (Concept 2.1) [gebaut – testen]
-- e) NEW Ladeanimation im Bereich nach dem Loslassen (Concept 2.1) [gebaut – testen]
-- f) CHANGE Seitenleiste entfernen, Laden/Speichern + zuletzt genutzte in den Einstellungen (Concept 2.1) [gebaut – testen]
-- g) NEW Tab „Log“, farbig mit Kategorien (Concept 2.1) [gebaut – testen]
-- h) CHANGE Knopf „Beenden“ nur noch als rotes Symbol (Concept 2.1) [gebaut – testen]
-- i) NEW Statusanzeige oben mit laufendem Rand, solange das Programm läuft (Concept 2.1) [gebaut – testen]
-- j) NEW Klick auf die Version zeigt den Changelog (Concept 2.1) [gebaut – testen]
-- k) NEW Klick auf den Programmnamen zeigt einen Info-Dialog (Concept 2.1) [gebaut – testen]
+- a) FIX Dragging the border: size delayed, area partly disappears (Concept 2.1) [built – test]
+- b) CHANGE Block "App": clear field, "Window title", "Fetch now" gone (Concept 2.1) [built – test]
+- c) CHANGE Mouse switches only with focus, no automatic pause (Concept 2.1) [built – test]
+- d) NEW Changes only with the big "Apply" button, plus "Reset" (Concept 2.1) [built – test]
+- e) NEW Busy animation in the area after letting go (Concept 2.1) [built – test]
+- f) CHANGE Side bar removed, load/save + recently used in the settings (Concept 2.1) [built – test]
+- g) NEW Tab "Log", coloured with levels (Concept 2.1) [built – test]
+- h) CHANGE Button "Exit" only as a red icon (Concept 2.1) [built – test]
+- i) NEW Status display at the top with running border while active (Concept 2.1) [built – test]
+- j) NEW Click on the version shows the changelog (Concept 2.1) [built – test]
+- k) NEW Click on the program name shows an info dialog (Concept 2.1) [built – test]
 
 ## 0.3.2
 
-- a) FIX Log zeigt keine Kategorien bei alten Zeilen (Concept 2.1) [gebaut – testen]
-- b) FIX Absturz bei „Anwenden“ (Concept 2.1) [gebaut – testen]
-- c) CHANGE Log farbig und filterbar wie Vorlage (Concept 2.1) [gebaut – testen]
-- d) CHANGE Hauptfenster frei ziehbar, Log nutzt die Breite (Concept 2.1) [gebaut – testen]
-- e) CHANGE Fenstertitel: Auswahl per Klick ins Feld, Warnung wenn nicht gefunden (Concept 2.1) [gebaut – testen]
-- f) NEW Knopf „Log leeren“ (Concept 2.1) [gebaut – testen]
+- a) FIX Log shows no levels for old lines (Concept 2.1) [built – test]
+- b) FIX Crash on "Apply" (Concept 2.1) [built – test]
+- c) CHANGE Log coloured and filterable like the template (Concept 2.1) [built – test]
+- d) CHANGE Main window resizable, log uses the width (Concept 2.1) [built – test]
+- e) CHANGE Window title: chooser on click into the field, warning when not found (Concept 2.1) [built – test]
+- f) NEW Button "Clear log" (Concept 2.1) [built – test]
 
 ## 0.3.3
 
-- a) CHANGE Alle Aktionen in die Fußzeile, Knöpfe mit Symbolen (Concept 2.1) [in Arbeit]
-- b) CHANGE Ladeanimation bleibt, bis Explorer und App wirklich fertig sind (Concept 2.1) [in Arbeit]
-- c) CHANGE Ganzes Fenster im Design von ds.HQ (Concept 2.1) [in Arbeit]
-- d) NEW Akzent- und Grundfarbe in den Einstellungen wählbar, Akzent Standard Orange (Concept 2.1) [in Arbeit]
-- e) FIX Fenster lassen sich wieder in den virtuellen Bereich ziehen (Concept 2.1) [in Arbeit]
-- g) CHANGE Auswahl des Fenstertitels als Dialog im neuen Design, sofort tippen, Enter bestätigt (Concept 2.1) [in Arbeit]
-- h) CHANGE Alle Dokumente des Projekts auf Englisch [baubereit]
-- i) CHANGE Treiber-Ordner flacher [wartet Entscheidung]
+- a) CHANGE All actions in the footer, buttons as icons (Concept 2.1) [built – test]
+- b) CHANGE Busy animation stays until Explorer and app are really done (Concept 2.1) [built – test]
+- c) CHANGE Whole window in the glass design (Concept 2.1) [built – test]
+- d) NEW Accent and base colour in the settings, accent default orange (Concept 2.1) [built – test]
+- e) FIX Windows can be dragged into the virtual area again (Concept 2.1) [built – test]
+- g) CHANGE Window title chooser as a dialog in the new design, type at once, Enter confirms (Concept 2.1) [built – test]
+- h) CHANGE All project documents in English [built – test]
 
-## Später
+## 0.3.4
 
-- FIX Taskleiste unter dem Bereich bei „Volle Höhe“ erreichbar machen (Concept 2.1) [offen] – zurückgestellt, „Volle Höhe“ ist standardmäßig aus. Wege: A Symbole linksbündig, B Streifen frei lassen, C Taskleiste kommt nach vorn, wenn die Maus im Bereich am untersten Rand steht.
-- NEW Mehr Bedienung über Tray (Tray-Symbol selbst kommt mit 0.3.0 c): Prozent, Seite, Autostart, neue Sitzungen automatisch erfassen (Concept 2.1) [offen]
+- a) CHANGE Flatter driver folder (Developer) [waiting for decision]
+- b) CHANGE Rename the tab "Bedienung" to "Start", English "Main" (Concept 2.1) [ready to build]
+- c) CHANGE Flat program icon (tile with split monitor), also the .exe icon (Concept 2.1) [ready to build]
+- d) CHANGE Area no longer always on top; with "Full height" only while the app has the focus (Concept 2.1) [ready to build]
+- e) FIX Busy animation no longer waits for the app (Concept 2.1) [ready to build]
+- f) FIX State pill "AKTIV" only once the area really runs (Concept 2.1) [ready to build]
+- g) FIX Ask in the program before the driver installation (Concept 2.1) [ready to build]
+
+## Later
+
+- FIX Make the taskbar below the area reachable with "Full height" (Concept 2.1) [open] – largely covered by 0.3.4 d; check after it is built. Deferred, "Full height" is off by default. Options: A icons left-aligned, B keep a strip free, C taskbar comes to the front when the mouse rests at the very bottom of the area.
+- NEW More control via the tray (the tray icon itself came with 0.3.0 c): share, side, autostart, catch new sessions automatically (Concept 2.1) [open]

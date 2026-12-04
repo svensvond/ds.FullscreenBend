@@ -1,160 +1,178 @@
 # Changelog
 
+## 0.3.3-alpha
+
+### FIX
+
+1. FIX Windows can be dragged into the virtual area again: While a window is being dragged, the mouse jumps into the virtual display as soon as it enters the area, and the window follows onto the virtual display (broken since 0.3.1).
+
+### CHANGE
+
+1. CHANGE All actions in the footer, buttons as icons: Start/Stop moved from the title bar into the footer next to Reset and Apply; Exit sits apart on the left and only turns red on hover. All buttons are icons in the accent colour, the text is in the tooltip; Start/Stop switches between ▶ and ■.
+2. CHANGE Busy animation stays until everything is done: The greyed-out area with the spinner now stays until Explorer has finished restarting (if "Restart Explorer" is on) and the app sits on the virtual display and fills it (if a window title is set).
+3. CHANGE New glass design for the whole window: translucent, blurred window background (Windows 11), rounded cards, tabs, filters and buttons as pills; the filled tab pill slides to the new tab and the content slides in. The state pill on the right shows "ACTIVE" with a running green heartbeat line, or "Stopped". The version moved from the title bar into the info dialog (click on the logo or the name), which also opens the changelog. "Clear log" is an icon button, log filters show their counts.
+4. CHANGE Window title chooser as a dialog in the new design: Clicking into the field opens a dialog where you can type at once; the list below shows the open windows filtered by the input with the match highlighted. A click takes a title, Enter confirms (the entry chosen with ↑/↓, else the input), Esc cancels.
+5. CHANGE Documentation in English: README and all project documents are now in English; the program itself stays German/English.
+
+### NEW
+
+1. NEW Accent and base colour: Settings → General → Accent colour (default orange) and Base colour (default graphite), chosen from swatches; the whole window changes at once, "Apply" keeps it, "Reset" undoes it. The program icon follows the accent colour in the title bar, taskbar and notification area.
+
 ## 0.3.2-alpha
 
 ### FIX
 
-1. FIX Log zeigt keine Kategorien: Beim ersten Start wird das alte Log ohne Kategorien in log-alt.txt umbenannt; das neue Log enthält nur Zeilen mit Kategorie.
-2. FIX Absturz bei „Anwenden“: Mit laufendem Bereich und sichtbarem Rahmen schloss sich das Programm beim Klick auf „Anwenden“. Behoben; zusätzlich beendet ein unerwarteter Fehler das Programm nicht mehr, sondern erscheint als Error im Log und in der Fußzeile.
+1. FIX Log shows no levels: On the first start the old log without levels is renamed to log-alt.txt; the new log only contains lines with a level.
+2. FIX Crash on "Apply": With the area running and the frame visible, the program closed on "Apply". Fixed; in addition an unexpected error no longer ends the program but shows up as Error in the log and in the footer.
 
 ### CHANGE
 
-1. CHANGE Log farbig wie Vorlage und filterbar: Jede Zeile zeigt Zeit (grau), [KATEGORIE] (farbig) und Text; Zahlen, Größen und Namen in Anführungszeichen sind hervorgehoben. Kategorien lassen sich einzeln an- und abschalten (Verbose ist anfangs aus), dazu ein Suchfeld.
-2. CHANGE Hauptfenster frei ziehbar: Breite und Höhe lassen sich ziehen (die bisherige Größe ist die kleinste), der Log nutzt die ganze Fläche; die Größe bleibt nach dem Neustart erhalten.
-3. CHANGE Fenstertitel: Klick ins Feld öffnet die Auswahl mit Eingabefeld (* als Platzhalter, Klick in der Liste übernimmt den Titel); „Auswählen …“ entfällt. Der Hinweis erklärt * und dass nur das zuerst gefundene Fenster genommen wird. Passt gerade kein Fenster, steht darunter eine gelbe Warnung (geprüft alle 2 s).
+1. CHANGE Log coloured like the template and filterable: Each line shows time (grey), [LEVEL] (coloured) and text; numbers, sizes and quoted names are highlighted. Levels can be switched on and off one by one (Verbose is off at first), plus a search field.
+2. CHANGE Main window resizable: Width and height can be dragged (the old size is the minimum), the log uses the whole space; the size is kept after a restart.
+3. CHANGE Window title: Clicking into the field opens the chooser with an input field (* as wildcard, a click in the list takes the title); "Choose …" is gone. The tooltip explains * and that only the first window found is taken. If no window matches, a yellow warning shows below (checked every 2 s).
 
 ### NEW
 
-1. NEW Knopf „Log leeren“: leert die Anzeige und die Datei log.txt.
+1. NEW Button "Clear log": clears the view and the file log.txt.
 
 ## 0.3.1-alpha
 
 ### FIX
 
-1. FIX Grenze ziehen: Bereich verschwindet nicht mehr: Nach dem Loslassen bleibt der bisherige Bereich stehen, bis die neue Breite fertig ist; erst dann wird umgeschaltet. Klappt die neue Breite nicht, kommt die alte zurück (Fußzeile „Neue Breite nicht möglich – zurück auf … %“). Während der Umstellung lässt sich die Grenze nicht ziehen.
+1. FIX Dragging the border: the area no longer disappears: After letting go the old area stays until the new width is ready; only then it switches. If the new width fails, the old one comes back (footer "New width not possible – back to … %"). While switching, the border cannot be dragged.
 
 ### CHANGE
 
-1. CHANGE Block „App“: „Fenster“ heißt „Fenstertitel“, ein ✕ leert das Feld. „Jetzt holen“ entfällt – das erledigt jetzt „Anwenden“.
-2. CHANGE Maus wechselt nur bei Fokus, keine automatische Pause mehr: Der Zeiger springt nur auf die virtuelle Anzeige, wenn die App dort den Fokus hat und an der Stelle kein anderes Fenster über dem Bereich liegt. Ein Klick in den Bereich gibt der App den Fokus; verliert sie ihn, kommt der Zeiger zurück. Schließen oder Verschieben der App lässt den Bereich stehen.
-3. CHANGE Seitenleiste entfernt: Das Fenster ist schmaler; die zuletzt genutzten Konfigurationen stehen im Tab „Einstellungen“ unter „Konfiguration (.fb)“ neben „Laden …“ und „Speichern …“.
-4. CHANGE „Beenden“ als rotes Symbol: Unten rechts nur noch ⏻ in Rot, der Text steht im Hinweis.
+1. CHANGE Block "App": "Window" is now "Window title", an ✕ clears the field. "Fetch now" is gone – "Apply" does it now.
+2. CHANGE Mouse switches only with focus, no automatic pause: The pointer only jumps onto the virtual display when the app there has the focus and no other window lies over the area at that spot. A click into the area gives the app the focus; if it loses it, the pointer comes back. Closing or moving the app leaves the area in place.
+3. CHANGE Side bar removed: The window is narrower; the recently used configurations are in the "Settings" tab under "Configuration (.fb)" next to "Load …" and "Save …".
+4. CHANGE "Exit" as a red icon: Bottom right only a red ⏻, the text is in the tooltip.
 
 ### NEW
 
-1. NEW „Anwenden“ und „Zurücksetzen“: Änderungen in „Bedienung“ und „Einstellungen“ wirken erst mit dem großen Knopf „Anwenden“ unten rechts; er holt auch die App auf die virtuelle Anzeige. „Zurücksetzen“ verwirft die Änderungen. Das Ziehen der Grenze wirkt weiter sofort.
-2. NEW Ladeanimation: Nach dem Loslassen der Grenze, bei „Anwenden“ und bei „Start“ ist der neue Bereich ausgegraut und zeigt einen drehenden Kreis mit Anteil, Auflösung und dem aktuellen Schritt.
-3. NEW Tab „Log“: zeigt das Log laufend und farbig (Verbose grau, Info normal, Warning gelb, Error rot); wählbar, ab welcher Kategorie angezeigt wird; „Kopieren“ und „Ordner öffnen“.
-4. NEW Laufender Rand an der Statusanzeige: Solange der Bereich läuft, wandert ein grüner Lichtstreifen um die Anzeige oben.
-5. NEW Changelog: Klick auf die Versionsnummer zeigt den Changelog.
-6. NEW Info-Dialog: Klick auf „ds.FullscreenBend“ zeigt Version, Kurzbeschreibung, determ sense, den verwendeten Treiber und wo Einstellungen und Log liegen.
+1. NEW "Apply" and "Reset": Changes in "Operation" and "Settings" only take effect with the big "Apply" button bottom right; it also moves the app onto the virtual display. "Reset" discards the changes. Dragging the border still takes effect at once.
+2. NEW Busy animation: After letting go of the border, on "Apply" and on "Start" the new area is greyed out and shows a spinner with share, resolution and the current step.
+3. NEW Tab "Log": shows the log live and coloured (Verbose grey, Info normal, Warning yellow, Error red); choose from which level on lines are shown; "Copy" and "Open folder".
+4. NEW Running border on the status display: While the area runs, a green light strip moves around the status display at the top.
+5. NEW Changelog: A click on the version number shows the changelog.
+6. NEW Info dialog: A click on "ds.FullscreenBend" shows version, short description, determ sense, the driver used and where settings and log are.
 
 ## 0.3.0-alpha
 
 ### FIX
 
-1. FIX Virtuelle Anzeige auf der gewählten Seite: Die virtuelle Anzeige hängt jetzt immer außen auf der Seite, die bei „Seite“ gewählt ist (links → links neben dem linkesten Monitor, rechts → rechts neben dem rechtesten), oben bündig. So kann Citrix sie mit dem Monitor daneben kombinieren.
+1. FIX Virtual display on the chosen side: The virtual display now always sits outside on the side chosen under "Side" (left → left of the leftmost monitor, right → right of the rightmost), aligned at the top. So Citrix can combine it with the monitor next to it.
 
 ### NEW
 
-1. NEW Grafische Oberfläche: Neues dunkles Hauptfenster mit fester Größe, Tabs „Bedienung“ (Monitorbild, Seite, Anteil, Volle Höhe, App) und „Einstellungen“ (Sprache, Schließen, Rahmen, Explorer, Treiber, Konfiguration, Tastenkürzel), links die zuletzt genutzten Konfigurationen. Start/Stop als grauer Knopf mit farbigem Symbol in der Titelleiste; Hinweise beim Darüberfahren statt Beschreibungszeilen. Änderungen an Seite und Anteil wirken bei laufendem Bereich nach kurzer Pause von selbst – „Übernehmen“ entfällt.
-2. NEW Schließen legt in den Infobereich: ✕ versteckt das Fenster, das Programm läuft mit Symbol neben der Uhr weiter (abschaltbar, Voreinstellung on). Doppelklick öffnet das Fenster, Rechtsklick zeigt Status, „Öffnen“, „Start“/„Stop“, Konfigurationen und „Beenden“.
-3. NEW Knopf „Beenden“: unauffällig unten rechts in der Fußzeile; beendet das Programm und trennt die virtuelle Anzeige.
-4. NEW Eigenes Icon: Icon „Glas mit Tiefe“ für Programm, Fenster, Taskleiste und Infobereich; in der Titelleiste steht „ds.FullscreenBend“.
-5. NEW Rahmen um den Bereich: Der eingeblendete Bereich auf dem Monitor bekommt einen Rahmen, wählbar „Dünn“, „Leuchtend“ oder „Aus“ (Voreinstellung „Dünn“); Klicks gehen hindurch.
+1. NEW Graphical interface: New dark main window with fixed size, tabs "Operation" (monitor picture, side, share, full height, app) and "Settings" (language, close, frame, Explorer, driver, configuration, hotkeys), the recently used configurations on the left. Start/Stop as a grey button with a coloured icon in the title bar; tooltips instead of description lines. Changes to side and share take effect by themselves after a short pause while the area runs – "Apply" is gone.
+2. NEW Close puts the program into the notification area: ✕ hides the window, the program keeps running with an icon next to the clock (can be switched off, default on). Double click opens the window, right click shows status, "Open", "Start"/"Stop", configurations and "Exit".
+3. NEW Button "Exit": unobtrusive bottom right in the footer; exits the program and disconnects the virtual display.
+4. NEW Own icon: icon "glass with depth" for program, window, taskbar and notification area; the title bar shows "ds.FullscreenBend".
+5. NEW Frame around the area: The mirrored area on the monitor gets a frame, "Thin", "Glowing" or "Off" (default "Thin"); clicks go through it.
 
 ## 0.2.9-alpha
 
 ### FIX
 
-1. FIX Bereich verschwindet, wenn Citrix über Monitor 2 und die virtuelle Anzeige geht: Die automatische Pause prüfte nur die Mitte des Citrix-Fensters. Jetzt pausiert das Programm nur, wenn kein Fenster mit dem eingetragenen Titel die virtuelle Anzeige berührt.
+1. FIX Area disappears when Citrix spans monitor 2 and the virtual display: The automatic pause only checked the centre of the Citrix window. Now the program only pauses when no window with the given title touches the virtual display.
 
 ## 0.2.8-alpha
 
 ### FIX
 
-1. FIX Citrix kann virtuelle Anzeige und zweiten Monitor nicht kombinieren: Die virtuelle Anzeige hängt jetzt außen an dem anderen realen Monitor (bei Sven links neben Monitor 2, oben bündig), nicht mehr am 4K-Monitor mit dem Programm; so liegen 2 und 3 nebeneinander. Gibt es nur den 4K-Monitor, liegt sie rechts daneben.
+1. FIX Citrix cannot combine the virtual display and the second monitor: The virtual display now sits outside next to the other real monitor (for Sven left of monitor 2, aligned at the top), no longer next to the 4K monitor with the program; so 2 and 3 lie side by side. With only the 4K monitor it sits to its right.
 
 ## 0.2.7-alpha
 
 ### FIX
 
-1. FIX Admin-Abfrage mitten im Betrieb: Kommt der Treiber nach einer Größenänderung nicht zurück, lädt das Programm ihn noch einmal ohne Admin neu (bis ca. 30 s). Scheitert auch das, fragt es nicht selbst: Die Statuszeile meldet „Treiber hängt“, der Knopf „Treiber neu starten“ löst die Admin-Abfrage erst auf Klick aus. Das Log hält den Zustand des Treibers fest.
-2. FIX Maus verschwindet, wenn Citrix auf den normalen Monitoren liegt: Liegt die gewählte App nicht auf der virtuellen Anzeige, pausiert das Programm – Bild und Grenze verschwinden, die Maus springt nicht mehr. Kommt die App zurück, geht es weiter. Ohne Fenstertitel keine Pause.
+1. FIX Administrator prompt during operation: If the driver does not come back after a size change, the program reloads it once more without administrator rights (up to about 30 s). If that fails too, it does not ask by itself: the status line says "Driver is stuck", the button "Restart driver" asks for administrator rights only on click. The log records the driver's state.
+2. FIX Mouse disappears when Citrix is on the normal monitors: If the chosen app is not on the virtual display, the program pauses – picture and border disappear, the mouse no longer jumps. When the app comes back, it goes on. Without a window title no pause.
 
 ### CHANGE
 
-1. CHANGE Virtuelle Anzeige außen rechts: Sie liegt jetzt rechts neben dem äußersten Monitor (oben bündig) statt darunter, so kann Citrix sie zusammen mit einem physischen Monitor nutzen. Für den Nutzer bleibt sie kein eigener Monitor: Die Maus erreicht sie nur über den eingeblendeten Bereich und bewegt sich durchgängig, auch während der Pause.
+1. CHANGE Virtual display outside on the right: It now sits right of the outermost monitor (aligned at the top) instead of below, so Citrix can use it together with a physical monitor. For the user it is still not a monitor of its own: the mouse reaches it only through the mirrored area and moves seamlessly, also during the pause.
 
 ## 0.2.6-alpha
 
 ### FIX
 
-1. FIX Ziehen der Grenze zeigt nur einen Rahmen: Beim Ziehen zeigt jetzt eine halbdurchsichtige Fläche den neuen Bereich mit Angabe wie „70 % · 2688 × 2112“; das Bild bleibt bis zum Loslassen, wie es ist.
-2. FIX Schalter „Volle Höhe“ wirkt nicht: Nach „on“ meldete Windows die beiseitegeschobene Taskleiste außerhalb des Bildschirms, daher blieb es beim Zurückschalten bei voller Höhe. Die Höhe richtet sich jetzt nach dem freien Arbeitsbereich des Monitors; das Log nennt die Schalterstellung.
+1. FIX Dragging the border only shows a frame: While dragging, a semi-transparent area now shows the new area with a label like "70 % · 2688 × 2112"; the picture stays as it is until letting go.
+2. FIX Switch "Full height" has no effect: After "on", Windows reported the taskbar it had pushed aside as outside the screen, so switching back kept full height. The height now follows the free work area of the monitor; the log names the switch position.
 
 ### NEW
 
-1. NEW App nach dem Ziehen der Grenze wieder im Vollbild: Nach jeder Größenänderung wird die App wieder auf die ganze virtuelle Anzeige gelegt und kurz danach nachgeprüft; Vollbild-Fenster (z. B. Citrix) behalten ihren Vollbild-Modus.
-2. NEW Option „Explorer neu starten“: Kippschalter im Einstellungsfenster, Voreinstellung on. Explorer wird nach jedem „Start“ und jeder Größenänderung neu gestartet (Taskleiste kurz weg, offene Ordnerfenster schließen sich); der Bereich meldet sich danach wieder bei der Taskleiste an.
+1. NEW App in full screen again after dragging the border: After every size change the app is put onto the whole virtual display again and checked shortly after; full-screen windows (e.g. Citrix) keep their full-screen mode.
+2. NEW Option "Restart Explorer": switch in the settings window, default on. Explorer is restarted after every "Start" and every size change (taskbar briefly gone, open folder windows close); the area then registers with the taskbar again.
 
 ## 0.2.5-alpha
 
 ### FIX
 
-1. FIX „Volle Höhe“ wirkt sofort: Umlegen des Schalters wirkt bei laufendem Bereich sofort, ohne „Übernehmen“ (Bild ca. 2–3 s weg); die App auf der virtuellen Anzeige wird auf die neue Höhe maximiert.
+1. FIX "Full height" takes effect at once: Flipping the switch takes effect at once while the area runs, without "Apply" (picture gone for about 2–3 s); the app on the virtual display is maximized to the new height.
 
 ### NEW
 
-1. NEW App sofort nach Auswahl übernehmen: Nach der Auswahl im Dialog „Auswählen …“ liegt die App sofort auf der virtuellen Anzeige, ohne „Übernehmen“.
+1. NEW Take the app at once after choosing: After choosing in the dialog "Choose …" the app is on the virtual display at once, without "Apply".
 
 ## 0.2.4-alpha
 
 ### CHANGE
 
-1. CHANGE Schalter heißt „Volle Höhe“: Der Schalter „Taskleiste überdecken“ heißt jetzt „Volle Höhe“ (englisch „Full height“). „off“: Bereich endet über der Taskleiste; „on“: volle Höhe über der Taskleiste.
+1. CHANGE Switch is called "Full height": The switch "Cover taskbar" is now "Full height". "off": the area ends above the taskbar; "on": full height over the taskbar.
 
 ### NEW
 
-1. NEW Letzte Einstellungen automatisch speichern: Seite, Anteil, „Volle Höhe“, Fenstertitel und Sprache werden bei jeder Änderung sofort gespeichert und stehen beim nächsten Programmstart wieder da.
+1. NEW Save the last settings automatically: Side, share, "Full height", window title and language are saved on every change and are there again at the next start.
 
 ## 0.2.3-alpha
 
 ### FIX
 
-1. FIX Explorer voll ausgelastet: Mit „Taskleiste überdecken“ an drängte sich das Programm ständig über die Taskleiste, Explorer lastete voll aus und Windows hing. Jetzt legt es sich nur noch darüber, wenn die Taskleiste wirklich davor liegt, und gibt nach wiederholten Versuchen auf.
+1. FIX Explorer at full load: With "Cover taskbar" on, the program kept pushing itself over the taskbar, Explorer ran at full load and Windows hung. Now it only moves over the taskbar when the taskbar really lies in front, and gives up after repeated attempts.
 
 ### NEW
 
-1. NEW Start/Stop-Knopf: „Stop“ entfernt Bereich und Grenze und trennt die virtuelle Anzeige, das Programm läuft weiter; „Start“ baut alles wieder auf. Beim Programmstart passiert erst nach „Start“ etwas – mit Kommandozeile oder .fb-Datei sofort. „Übernehmen“ im gestoppten Zustand speichert nur.
+1. NEW Start/Stop button: "Stop" removes area and border and disconnects the virtual display, the program keeps running; "Start" sets everything up again. At program start nothing happens until "Start" – with command line or .fb file at once. "Apply" while stopped only saves.
 
 ## 0.2.2-alpha
 
 ### FIX
 
-1. FIX Taskleiste überdeckt den virtuellen Bereich: Neuer Kippschalter „Taskbar overlapping“ (Voreinstellung aus). Aus: Der Bereich endet über der Taskleiste, die virtuelle Anzeige ist entsprechend niedriger. An: Der Bereich hat volle Höhe und verdeckt die Taskleiste in seinem Teil.
+1. FIX Taskbar covers the virtual area: New switch "Taskbar overlapping" (default off). Off: the area ends above the taskbar, the virtual display is lower accordingly. On: the area has full height and covers the taskbar in its part.
 
 ### CHANGE
 
-1. CHANGE Texte ohne Citrix: Das Programm funktioniert mit jeder App; die Seitenwahl heißt „Virtueller Monitor: links / rechts“ bzw. „virtual-monitor: left / right“.
+1. CHANGE Texts without Citrix: The program works with any app; the side choice is called "Virtual monitor: left / right".
 
 ### NEW
 
-1. NEW Fenster per Titel auf die virtuelle Anzeige: Ein Titelmuster mit `*` holt das erste passende Fenster maximiert auf die virtuelle Anzeige; Fenster, die erst noch erscheinen, werden bis zu einer Minute abgewartet. Auswahl über einen Dialog mit Liste und Filter oder per Kommandozeile `ds.FullscreenBend.exe -window "adz*" -size 70`; läuft das Programm schon, übernimmt die laufende Instanz.
-2. NEW Grenze am Bildschirm ziehen: Am inneren Rand des Bereichs sitzt eine Begrenzung mit Lasche; ziehen und loslassen übernimmt den neuen Anteil (Bild ca. 2–3 s weg). Auf der Begrenzung springt die Maus nicht.
-3. NEW Sprache wählbar: Deutsch / English / System im Einstellungsfenster, wirkt sofort.
-4. NEW Konfiguration als .fb-Datei: Seite, Anteil, Taskbar overlapping und Fenstertitel speichern und laden – über „Laden …“/„Speichern …“, die Kommandozeile oder Doppelklick auf die Datei.
-5. NEW Treiber installieren und deinstallieren: Knöpfe im Einstellungsfenster mit Statusanzeige; Deinstallieren entfernt nur das Gerät (Cathode funktioniert danach ebenfalls nicht mehr).
+1. NEW Window by title onto the virtual display: A title pattern with `*` moves the first matching window maximized onto the virtual display; windows that only appear later are awaited for up to a minute. Chosen in a dialog with list and filter or by command line `ds.FullscreenBend.exe -window "adz*" -size 70`; if the program already runs, the running instance takes over.
+2. NEW Drag the border on the screen: The inner edge of the area has a border with a grip; dragging and letting go takes the new share (picture gone for about 2–3 s). On the border the mouse does not jump.
+3. NEW Language: German / English / System in the settings window, takes effect at once.
+4. NEW Configuration as .fb file: save and load side, share, taskbar overlapping and window title – via "Load …"/"Save …", the command line or a double click on the file.
+5. NEW Install and uninstall the driver: buttons in the settings window with status; uninstalling only removes the device (Cathode stops working as well).
 
 ## 0.2.1-alpha
 
 ### FIX
 
-1. FIX Virtuelle Anzeige bekommt keine Auflösung: Das Programm trug alle Auflösungen auf einmal ein; damit stürzte der Treiber ab und die Anzeige erschien nie. Jetzt wird nur die gerade nötige Auflösung eingetragen und der Treiber ohne Admin-Abfrage neu geladen; Adminrechte braucht es nur noch für die Installation oder einen abgestürzten Treiber.
+1. FIX Virtual display gets no resolution: The program entered all resolutions at once; that crashed the driver and the display never appeared. Now only the resolution needed is entered and the driver is reloaded without administrator prompt; administrator rights are only needed for installing or a crashed driver.
 
 ## 0.2.0-alpha
 
 ### CHANGE
 
-1. CHANGE Neuer Name ds.FullscreenBend: Das Programm heißt jetzt ds.FullscreenBend (vorher CitrixClamp).
+1. CHANGE New name ds.FullscreenBend: The program is now called ds.FullscreenBend (before: CitrixClamp).
 
 ### NEW
 
-1. NEW Virtuelle Anzeige selbst verwalten: Das Programm installiert den Treiber für die virtuelle Anzeige selbst (einmal Admin-Abfrage) und trägt alle nötigen Auflösungen ein. Beim Start verbindet es die Anzeige in passender Größe unter dem 4K-Monitor, beim Beenden trennt es sie wieder. Cathode wird nicht mehr gebraucht.
-2. NEW Einstellungsfenster für Seite und Anteil: Links/rechts und Anteil der Breite (10–95 %) im Hauptfenster wählen und mit „Übernehmen“ anwenden; die Werte bleiben gespeichert. Strg+Alt+F11 holt das Fenster nach vorn, Strg+Alt+F12 beendet.
+1. NEW Manage the virtual display itself: The program installs the driver for the virtual display itself (one administrator prompt) and enters all resolutions needed. On start it connects the display in a matching size below the 4K monitor, on exit it disconnects it. Cathode is no longer needed.
+2. NEW Settings window for side and share: Choose left/right and share of width (10–95 %) in the main window and apply with "Apply"; the values are saved. Ctrl+Alt+F11 brings the window to the front, Ctrl+Alt+F12 exits.
 
 ## 0.1.0-alpha
 
 ### NEW
 
-1. NEW Citrix-Bereich über virtuelle Anzeige (Proof of Concept): Das Programm zeigt das Bild der virtuellen Anzeige, auf der Citrix im Vollbild läuft, auf einem einstellbaren Anteil des 4K-Monitors (links oder rechts); maximierte lokale Fenster belegen nur den Rest. Die Maus springt beim Betreten des Bereichs in die Citrix-Sitzung und am Rand zurück.
+1. NEW Citrix area through a virtual display (proof of concept): The program shows the picture of the virtual display, on which Citrix runs in full screen, on an adjustable share of the 4K monitor (left or right); maximized local windows only use the rest. The mouse jumps into the Citrix session on entering the area and back at the edge.

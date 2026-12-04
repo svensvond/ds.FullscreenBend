@@ -1,33 +1,33 @@
-# Konzept – ds.FullscreenBend
+# Concept – ds.FullscreenBend
 
-## 1. Ziel
+## 1. Goal
 
-Eine beliebige App (Ausgangsfall: Citrix-Sitzung im Vollbild) soll nur einen festgelegten Teil des Hauptmonitors belegen und diesen für einen ganzen Monitor halten. Daneben bleibt lokal Platz zum Arbeiten. Bei Citrix funktioniert so Fenster-Teilen (Andocken) in der Sitzung weiter.
+Any app (original case: a Citrix session in full screen) should only take a fixed part of the main monitor and treat it as a whole monitor. Next to it there is local room to work. With Citrix, window snapping inside the session keeps working this way.
 
-## 2. Kernbereiche
+## 2. Core areas
 
-### 2.1 Virtueller Bereich
+### 2.1 Virtual area
 
-- Unabhängig von Citrix: funktioniert für jede App. Ausgangsfall Citrix muss im Vollbild laufen, nur dort bietet der Desktop Viewer „virtuelle Monitore“.
-- Weg: Ein virtueller Anzeigetreiber („Virtual Display Driver“, signiert, wie in Cathode 1.0.6) stellt Windows eine zusätzliche Anzeige bereit, so groß wie der virtuelle Bereich (z. B. 2688 × 2160 = 70 % der 4K-Breite). Die App läuft darauf ganz normal, auch im Vollbild.
-- Ein randloses Fenster zeigt das Bild der virtuellen Anzeige auf dem eingestellten Anteil des 4K-Monitors (links/rechts einstellbar). Lokale Fenster nutzen den Rest; maximierte lokale Fenster füllen nur den Rest.
-- Apps kommen auf die virtuelle Anzeige, indem man sie in den virtuellen Bereich zieht oder per Fenstertitel (Einstellungsfenster, Kommandozeile).
-- Maus: Hat die App auf der virtuellen Anzeige den Fokus und fährt die Maus in den sichtbaren Bereich, springt sie an die entsprechende Stelle der virtuellen Anzeige; die App bekommt echte Eingaben, die Tastatur folgt dem angeklickten Fenster. Am Rand zur lokalen Seite springt sie zurück. Ohne Fokus bleibt der Zeiger lokal; ein Klick in den Bereich gibt der App den Fokus. Liegt ein anderes Fenster über dem Bereich, springt die Maus dort nicht. Keine automatische Pause: Schließen oder Verschieben der App lässt den Bereich stehen.
-- Bildaufnahme über die Grafikkarte, volle Auflösung, nur bei Änderung. Den Mauszeiger zeichnet das Fenster selbst.
-- Verworfen: Monitor-Abfragen im Citrix-Prozess abfangen (Eingriff in Citrix); Fenster nach dem Wechsel ins Vollbild per Programm verkleinern (funktioniert nicht).
-- Andere Monitore bleiben unverändert.
-- Die virtuelle Anzeige verwaltet das Programm selbst: Treiber installieren, verbinden, Auflösung passend zum Anteil setzen, anordnen. Kein Cathode nötig.
-- Technik: C#-Tool, .NET 8.
-- Die virtuelle Anzeige hängt außen auf der gewählten Seite (links/rechts), oben bündig, damit Citrix sie mit dem Monitor daneben kombinieren kann; für den Nutzer ist sie kein eigener Monitor.
-- Ein Rahmen markiert den eingeblendeten Bereich (Dünn / Leuchtend / Aus).
-- Bedienung: grafisches Hauptfenster (WPF, dunkel, angelehnt an den YouTube Manager) mit eigenem Icon, frei ziehbar (Mindestgröße). Tabs „Bedienung“ (Monitorbild, Seite, Anteil, Volle Höhe, App mit Fenstertitel), „Einstellungen“ (Sprache, Schließen minimiert, Rahmen, Explorer, Treiber, .fb mit zuletzt genutzten, Tastenkürzel) und „Log“ (Zeit, [KATEGORIE] farbig, Werte hervorgehoben; Kategorien einzeln filterbar, Suche, „Log leeren“); Fenster frei ziehbar, Größe wird gemerkt; Fenstertitel per Klick ins Feld wählbar, gelbe Warnung, wenn kein Fenster passt; Start/Stop und Status (mit laufendem Rand, solange aktiv) in der Titelleiste, Klick auf den Namen zeigt Info, auf die Version den Changelog; Fußzeile mit „Zurücksetzen“, „Anwenden“ und rotem ⏻. Änderungen in beiden Tabs wirken erst mit „Anwenden“ (holt auch die App); das Ziehen der Grenze wirkt sofort. Während eine neue Größe angewendet wird, bleibt der alte Bereich stehen, der neue ist ausgegraut mit Ladeanimation; scheitert sie, kommt die alte zurück. ✕ legt das Programm in den Infobereich (abschaltbar); Tray-Menü: Öffnen, Start/Stop, Konfigurationen, Beenden. Strg+Alt+F11 holt das Fenster, Strg+Alt+F12 beendet.
+- Independent of Citrix: works for any app. The original case Citrix has to run in full screen, only there the Desktop Viewer offers "virtual monitors".
+- Approach: a virtual display driver ("Virtual Display Driver", signed, as in Cathode 1.0.6) gives Windows an additional display as large as the virtual area (e.g. 2688 × 2160 = 70 % of the 4K width). The app runs on it normally, also in full screen.
+- A borderless window shows the picture of the virtual display on the set share of the 4K monitor (left/right adjustable). Local windows use the rest; maximized local windows only fill the rest.
+- Apps get onto the virtual display by dragging them into the virtual area (the mouse jumps into the virtual display while a window is being dragged) or by window title (main window, command line).
+- Mouse: if the app on the virtual display has the focus and the mouse enters the visible area, it jumps to the matching spot of the virtual display; the app gets real input, the keyboard follows the clicked window. At the edge to the local side it jumps back. Without focus the pointer stays local; a click into the area gives the app the focus. If another window lies over the area, the mouse does not jump there. No automatic pause: closing or moving the app leaves the area in place.
+- Capture through the graphics card, full resolution, only on change. The window draws the mouse pointer itself.
+- Rejected: intercepting monitor queries in the Citrix process (interfering with Citrix); shrinking the window by program after switching to full screen (does not work).
+- Other monitors stay unchanged.
+- The program manages the virtual display itself: install the driver, connect, set the resolution matching the share, arrange. No Cathode needed.
+- Technology: C# tool, .NET 8.
+- The virtual display sits outside on the chosen side (left/right), aligned at the top, so Citrix can combine it with the monitor next to it; for the user it is not a monitor of its own.
+- A frame marks the mirrored area (Thin / Glowing / Off).
+- Operation: graphical main window (WPF) in a glass design (translucent, blurred background on Windows 11, rounded cards, pills), accent colour (default orange) and base colour (default graphite) selectable; program icon in the accent colour (title bar, taskbar, notification area). Own title bar: logo and name (click → info with version and changelog), state pill right ("ACTIVE" with running heartbeat line / "Stopped"), minimize, close. Tabs as pills with sliding indicator: "Operation" (monitor picture, side, share, full height, app with window title), "Settings" (accent and base colour, language, close minimizes, frame, Explorer, driver, .fb with recently used, hotkeys) and "Log" (time, [LEVEL] coloured, values highlighted; levels filterable with counts, search, copy, clear, log folder). Window resizable, size remembered. Window title via a dialog on click into the field (type at once, filtered list of open windows, Enter/Esc), yellow warning when no window matches. Footer: Exit left (red on hover), status text, Reset, Apply, Start/Stop (▶/■) – all as icons with tooltips. Changes in both tabs only take effect with Apply (which also fetches the app); dragging the border takes effect at once. While a new size is applied the old area stays, the new one is greyed out with a busy animation until Explorer and the app are done; if it fails, the old one comes back. ✕ puts the program into the notification area (can be switched off); tray menu: open, start/stop, configurations, exit. Ctrl+Alt+F11 brings the window, Ctrl+Alt+F12 exits.
 
-## 3. Umgebung (vorgefunden 03.12.2026)
+## 3. Environment (found 03.12.2026)
 
-- Monitore: links 2560×1440, rechts (Haupt) 3840×2160.
-- Citrix Workspace App 25.8.10, neuer Desktop Viewer; das Vollbild-Fenster liegt aktuell über beiden Monitoren.
-- Alle Citrix-Programme sind 32 Bit. Zwei sind beteiligt:
-  - Desktop Viewer (.NET 8): legt Größe und Lage des Vollbild-Fensters fest; fragt Monitore, Monitor-Infos und Bildschirmmaße ab. Kennt eine eigene Monitor-Auswahl für Vollbild (eigenes Layout).
-  - Sitzungs-Engine (WFICA32): meldet dem Server die Monitore der Sitzung; fragt Monitore, Monitor-Infos, Bildschirmmaße, Anzeige-Einstellungen, Anzeige-Topologie und Arbeitsbereich ab.
-- Visual Studio 2026 Community mit C++-Werkzeugen vorhanden.
-- Virtual Display Driver über Cathode 1.0.6 installiert; Citrix im gespiegelten Bild sichtbar (getestet von Sven).
+- Monitors: left 2560×1440, right (main) 3840×2160.
+- Citrix Workspace App 25.8.10, new Desktop Viewer; the full-screen window currently spans both monitors.
+- All Citrix programs are 32 bit. Two are involved:
+  - Desktop Viewer (.NET 8): sets size and position of the full-screen window; queries monitors, monitor info and screen metrics. Has its own monitor selection for full screen (custom layout).
+  - Session engine (WFICA32): reports the session's monitors to the server; queries monitors, monitor info, screen metrics, display settings, display topology and work area.
+- Visual Studio 2026 Community with C++ tools present.
+- Virtual Display Driver installed through Cathode 1.0.6; Citrix visible in the mirrored picture (tested by Sven).

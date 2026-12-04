@@ -1,6 +1,7 @@
 // Monitor picture on the "Operation" tab: the real displays, the virtual display where it will sit (chosen side,
 // outside all real displays) and the mirrored area with the splitter on the main display, scaled to the canvas.
-// Depends on: DisplayLayout, VirtualDisplay, Texts, Theme.xaml.
+// Drawn in the accent colour.
+// Depends on: DisplayLayout, VirtualDisplay, AppTheme, Texts, Theme.xaml.
 
 using Wpf = System.Windows;
 using WpfControls = System.Windows.Controls;
@@ -54,7 +55,7 @@ internal partial class MainWindow
             AddArea(box, areaLeft, areaTop, areaWidth, areaHeight, config.MirrorOnLeft, $"{config.Percent} %");
 
             if (!config.TaskbarOverlap && areaTop + areaHeight < box.Height - 1)
-                AddRect(box, 0, box.Height - 5, box.Width, 5, Brush("#2A3843"));
+                AddRect(box, 0, box.Height - 5, box.Width, 5, Brush("#33FFFFFF"));
         }
 
         AddMonitor(X(target.Left), Y(target.Top), target.Width * scale, target.Height * scale, $"{number + 1} · {Texts.Get("MonitorVirtual")}", true);
@@ -70,8 +71,8 @@ internal partial class MainWindow
             Height = Math.Max(4, height),
             CornerRadius = new Wpf.CornerRadius(3),
             BorderThickness = new Wpf.Thickness(2),
-            BorderBrush = isVirtual ? Brush("#2F8FDD") : Brush("#3B4B58"),
-            Background = isVirtual ? Brush("#0E2232") : Brush("#0F1A22"),
+            BorderBrush = isVirtual ? Accent() : Brush("#40FFFFFF"),
+            Background = isVirtual ? Accent(0x1A) : Brush("#33000000"),
             Child = inner
         };
 
@@ -83,7 +84,7 @@ internal partial class MainWindow
                 Height = Math.Max(4, height),
                 RadiusX = 3,
                 RadiusY = 3,
-                Stroke = Brush("#2F8FDD"),
+                Stroke = Accent(),
                 StrokeThickness = 2,
                 StrokeDashArray = [3, 2]
             };
@@ -102,7 +103,7 @@ internal partial class MainWindow
         {
             Text = label,
             FontSize = 11,
-            Foreground = isVirtual ? Brush("#9FD1FF") : Brush("#8B9AA7"),
+            Foreground = isVirtual ? Accent(0xFF, 0.45) : Brush("#929CA8"),
             FontWeight = Wpf.FontWeights.SemiBold
         };
 
@@ -125,17 +126,17 @@ internal partial class MainWindow
         };
 
         var group = new WpfMedia.DrawingGroup();
-        group.Children.Add(new WpfMedia.GeometryDrawing(Brush("#332F8FDD"), null, new WpfMedia.RectangleGeometry(new Wpf.Rect(0, 0, 10, 10))));
-        group.Children.Add(new WpfMedia.GeometryDrawing(Brush("#552F8FDD"), null, new WpfMedia.RectangleGeometry(new Wpf.Rect(0, 0, 5, 10))));
+        group.Children.Add(new WpfMedia.GeometryDrawing(Accent(0x33), null, new WpfMedia.RectangleGeometry(new Wpf.Rect(0, 0, 10, 10))));
+        group.Children.Add(new WpfMedia.GeometryDrawing(Accent(0x55), null, new WpfMedia.RectangleGeometry(new Wpf.Rect(0, 0, 5, 10))));
         hatch.Drawing = group;
 
         AddRect(box, left, top, width, height, hatch);
 
         var gripX = mirrorOnLeft ? left + width - 2 : left - 2;
-        AddRect(box, gripX, top, 4, height, Brush("#59B0F5"));
-        AddRect(box, gripX - 4, top + height * 0.4, 12, Math.Min(22, height * 0.25), Brush("#2F8FDD"), 3);
+        AddRect(box, gripX, top, 4, height, Accent(0xFF, 0.25));
+        AddRect(box, gripX - 4, top + height * 0.4, 12, Math.Min(22, height * 0.25), Accent(), 3);
 
-        var text = new WpfControls.TextBlock { Text = label, FontSize = 11, FontWeight = Wpf.FontWeights.SemiBold, Foreground = Brush("#E6F3FF") };
+        var text = new WpfControls.TextBlock { Text = label, FontSize = 11, FontWeight = Wpf.FontWeights.SemiBold, Foreground = Brush("#F4F6F8") };
         WpfControls.Canvas.SetLeft(text, left + 6);
         WpfControls.Canvas.SetTop(text, top + 4);
         box.Children.Add(text);
@@ -147,6 +148,12 @@ internal partial class MainWindow
         WpfControls.Canvas.SetLeft(rect, left);
         WpfControls.Canvas.SetTop(rect, top);
         canvas.Children.Add(rect);
+    }
+
+    private static WpfMedia.SolidColorBrush Accent(byte alpha = 0xFF, double lighten = 0)
+    {
+        var color = AppTheme.Mix(AppTheme.Accent, WpfMedia.Colors.White, lighten);
+        return new WpfMedia.SolidColorBrush(AppTheme.WithAlpha(color, alpha));
     }
 
     private static WpfMedia.SolidColorBrush Brush(string color)

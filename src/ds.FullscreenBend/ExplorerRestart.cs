@@ -73,7 +73,8 @@ internal static class ExplorerRestart
         {
             await Task.Delay(250);
 
-            var ready = Native.IsWindowVisible(taskbar) && Native.GetWindowRect(taskbar, out var rect)
+            var rect = default(Native.RECT);
+            var ready = Native.IsWindowVisible(taskbar) && Native.GetWindowRect(taskbar, out rect)
                 && Native.FindWindow("Progman", null) != IntPtr.Zero;
 
             if (!ready || last is not { } previous || !previous.Equals(rect))

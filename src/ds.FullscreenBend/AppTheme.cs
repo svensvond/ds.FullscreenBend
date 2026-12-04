@@ -6,6 +6,9 @@
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using Color = System.Windows.Media.Color;
+using Pen = System.Windows.Media.Pen;
+using Application = System.Windows.Application;
 
 namespace ds.FullscreenBend;
 

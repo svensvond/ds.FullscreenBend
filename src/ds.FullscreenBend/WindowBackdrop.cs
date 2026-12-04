@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Shell;
+using Brushes = System.Windows.Media.Brushes;
 
 namespace ds.FullscreenBend;
 

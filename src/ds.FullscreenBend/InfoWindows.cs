@@ -1,7 +1,7 @@
-// Info dialog (click on the program name) and changelog window (click on the version): dark borderless WPF windows with
-// the main window's theme; drag at the header, close with ✕ or Esc. The changelog is embedded at build time from
-// docs\Changelog.md (resource "Changelog.md").
-// Depends on: Texts, Log, Theme.xaml (through the owner's resources).
+// Info dialog (click on the logo or the program name; shows the version, "Changelog" opens the changes) and changelog
+// window, both in the glass dialog frame. The changelog is embedded at build time from docs\Changelog.md
+// (resource "Changelog.md").
+// Depends on: DialogWindow, AppTheme, Texts, Log, Theme.xaml (through the owner's resources).
 
 using System.Reflection;
 using Wpf = System.Windows;
@@ -27,19 +27,19 @@ internal static class InfoWindows
         var head = new WpfControls.StackPanel { Orientation = WpfControls.Orientation.Horizontal, Margin = new Wpf.Thickness(0, 0, 0, 14) };
         head.Children.Add(new WpfControls.Image
         {
-            Source = new WpfMedia.Imaging.BitmapImage(new Uri("pack://application:,,,/Assets/app.ico")),
+            Source = AppTheme.CreateIcon(112),
             Width = 56,
             Height = 56,
             Margin = new Wpf.Thickness(0, 0, 14, 0)
         });
 
         var name = new WpfControls.TextBlock { FontSize = 22, FontWeight = Wpf.FontWeights.Bold, VerticalAlignment = Wpf.VerticalAlignment.Center };
-        name.Inlines.Add(new WpfDocuments.Run("ds.") { Foreground = Brush(owner, "Muted") });
-        name.Inlines.Add(new WpfDocuments.Run("FullscreenBend"));
+        name.Inlines.Add(new WpfDocuments.Run("ds.") { Foreground = Brush(owner, "Soft") });
+        name.Inlines.Add(new WpfDocuments.Run("FullscreenBend") { Foreground = Brush(owner, "Accent") });
 
         var nameBlock = new WpfControls.StackPanel { VerticalAlignment = Wpf.VerticalAlignment.Center };
         nameBlock.Children.Add(name);
-        nameBlock.Children.Add(new WpfControls.TextBlock { Text = version, FontFamily = new WpfMedia.FontFamily("Consolas"), Foreground = Brush(owner, "Value") });
+        nameBlock.Children.Add(new WpfControls.TextBlock { Text = $"{Texts.Get("InfoVersion")} {version}", FontFamily = new WpfMedia.FontFamily("Cascadia Mono, Consolas"), Foreground = Brush(owner, "Soft"), Margin = new Wpf.Thickness(0, 2, 0, 0) });
         head.Children.Add(nameBlock);
 
         content.Children.Add(head);
@@ -49,14 +49,25 @@ internal static class InfoWindows
         content.Children.Add(Line(owner, Texts.Get("InfoSettings"), Path.Combine(folder, "settings.json")));
         content.Children.Add(Line(owner, Texts.Get("InfoLog"), Log.FilePath));
 
-        CreateWindow(owner, Texts.Get("InfoTip"), content, 520).ShowDialog();
+        var changelog = new WpfControls.Button
+        {
+            Style = (Wpf.Style)owner.FindResource("FillButton"),
+            Content = Texts.Get("ChangelogTip"),
+            HorizontalAlignment = Wpf.HorizontalAlignment.Right,
+            Margin = new Wpf.Thickness(0, 16, 0, 0)
+        };
+        content.Children.Add(changelog);
+
+        var window = DialogWindow.Create(owner, Texts.Get("InfoTip"), content, 540);
+        changelog.Click += (_, _) => ShowChangelog(window);
+        window.ShowDialog();
     }
 
     private static WpfControls.DockPanel Line(Wpf.Window owner, string label, string value)
     {
         var line = new WpfControls.DockPanel { Margin = new Wpf.Thickness(0, 3, 0, 3) };
         line.Children.Add(new WpfControls.TextBlock { Text = label, Width = 110, Foreground = Brush(owner, "Muted") });
-        line.Children.Add(new WpfControls.TextBox { Text = value, IsReadOnly = true, BorderThickness = new Wpf.Thickness(0), Background = WpfMedia.Brushes.Transparent, Padding = new Wpf.Thickness(0), TextWrapping = Wpf.TextWrapping.Wrap });
+        line.Children.Add(new WpfControls.TextBlock { Text = value, TextWrapping = Wpf.TextWrapping.Wrap, Foreground = Brush(owner, "Text") });
 
         return line;
     }
@@ -77,7 +88,7 @@ internal static class InfoWindows
 
             if (line.StartsWith("## "))
             {
-                list.Children.Add(new WpfControls.TextBlock { Text = line[3..], FontSize = 16, FontWeight = Wpf.FontWeights.Bold, Foreground = Brush(owner, "Value"), Margin = new Wpf.Thickness(0, 14, 0, 2) });
+                list.Children.Add(new WpfControls.TextBlock { Text = line[3..], FontSize = 16, FontWeight = Wpf.FontWeights.Bold, Foreground = Brush(owner, "Accent"), Margin = new Wpf.Thickness(0, 14, 0, 2) });
                 continue;
             }
 
@@ -92,7 +103,7 @@ internal static class InfoWindows
 
         var scroll = new WpfControls.ScrollViewer { Content = list, VerticalScrollBarVisibility = WpfControls.ScrollBarVisibility.Auto, Height = 520 };
 
-        CreateWindow(owner, Texts.Get("ChangelogTip"), scroll, 640).ShowDialog();
+        DialogWindow.Create(owner, Texts.Get("ChangelogTip"), scroll, 640).ShowDialog();
     }
 
     private static WpfControls.TextBlock Entry(Wpf.Window owner, string line)
@@ -135,55 +146,6 @@ internal static class InfoWindows
         return reader.ReadToEnd().Split('\n');
     }
 
-
-    // --- Window
-
-    private static Wpf.Window CreateWindow(Wpf.Window owner, string title, Wpf.UIElement content, double width)
-    {
-        var window = new Wpf.Window
-        {
-            Owner = owner,
-            Title = title,
-            Width = width,
-            SizeToContent = Wpf.SizeToContent.Height,
-            WindowStyle = Wpf.WindowStyle.None,
-            ResizeMode = Wpf.ResizeMode.NoResize,
-            ShowInTaskbar = false,
-            WindowStartupLocation = Wpf.WindowStartupLocation.CenterOwner,
-            Background = Brush(owner, "Panel"),
-            BorderBrush = Brush(owner, "LineHover"),
-            BorderThickness = new Wpf.Thickness(1),
-            Foreground = Brush(owner, "Text"),
-            FontFamily = owner.FontFamily,
-            FontSize = 13.5,
-            UseLayoutRounding = true
-        };
-
-        window.Resources.MergedDictionaries.Add(owner.Resources);
-
-        var close = new WpfControls.Button { Style = (Wpf.Style)owner.FindResource("ChromeButton"), Content = "✕", FontSize = 13 };
-        close.Click += (_, _) => window.Close();
-
-        var header = new WpfControls.DockPanel { Background = WpfMedia.Brushes.Transparent, Margin = new Wpf.Thickness(22, 8, 8, 4) };
-        WpfControls.DockPanel.SetDock(close, WpfControls.Dock.Right);
-        header.Children.Add(close);
-        header.Children.Add(new WpfControls.TextBlock { Text = title.ToUpperInvariant(), FontWeight = Wpf.FontWeights.Bold, FontSize = 12, Foreground = Brush(owner, "Muted"), VerticalAlignment = Wpf.VerticalAlignment.Center });
-        header.MouseLeftButtonDown += (_, _) => window.DragMove();
-
-        var root = new WpfControls.DockPanel();
-        WpfControls.DockPanel.SetDock(header, WpfControls.Dock.Top);
-        root.Children.Add(header);
-        root.Children.Add(content);
-
-        window.Content = root;
-        window.KeyDown += (_, e) =>
-        {
-            if (e.Key == Wpf.Input.Key.Escape)
-                window.Close();
-        };
-
-        return window;
-    }
 
     private static WpfMedia.Brush Brush(Wpf.Window owner, string key)
     {

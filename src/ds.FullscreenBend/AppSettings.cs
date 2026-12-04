@@ -26,6 +26,10 @@ internal sealed class AppSettings
 
     public FrameStyle Frame { get; set; } = FrameStyle.Thin;
 
+    public AccentColor Accent { get; set; } = AccentColor.Orange;
+
+    public BaseColor Base { get; set; } = BaseColor.Graphite;
+
     public List<string> RecentConfigs { get; set; } = [];
 
     public BendConfig Bend { get; set; } = new();

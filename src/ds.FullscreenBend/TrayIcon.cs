@@ -1,6 +1,7 @@
 // Notification area icon while the program runs: double click opens the window, right click shows the menu the main
 // window builds on demand (status, open, start/stop, recent configurations, exit). Dark menu like the main window.
-// Depends on: Assets/app.ico (WPF resource).
+// The icon is drawn in the accent colour and replaced when the colour changes.
+// Depends on: AppTheme.
 
 namespace ds.FullscreenBend;
 
@@ -29,13 +30,20 @@ internal sealed class TrayIcon : IDisposable
 
         _icon = new NotifyIcon
         {
-            Icon = LoadIcon(),
+            Icon = AppTheme.CreateTrayIcon(SystemInformation.SmallIconSize.Width),
             Text = "ds.FullscreenBend",
             ContextMenuStrip = _menu,
             Visible = true
         };
 
         _icon.DoubleClick += (_, _) => open();
+    }
+
+    public void RefreshIcon()
+    {
+        var old = _icon.Icon;
+        _icon.Icon = AppTheme.CreateTrayIcon(SystemInformation.SmallIconSize.Width);
+        old?.Dispose();
     }
 
     public void SetText(string text)
@@ -77,17 +85,6 @@ internal sealed class TrayIcon : IDisposable
 
             _menu.Items.Add(item);
         }
-    }
-
-    private static Icon LoadIcon()
-    {
-        var resource = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/Assets/app.ico"));
-
-        if (resource == null)
-            return SystemIcons.Application;
-
-        using var stream = resource.Stream;
-        return new Icon(stream, SystemInformation.SmallIconSize);
     }
 
     private sealed class DarkColors : ProfessionalColorTable

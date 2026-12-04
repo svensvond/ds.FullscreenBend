@@ -1,106 +1,120 @@
 # Tests
 
-a) Einrichten, virtuelle Anzeige, Treiber hängt (0.2.0, 0.2.1, 0.2.3, 0.2.7, 0.2.8, 0.3.0, 0.3.1)
-   - Wo: `publish\ds.FullscreenBend.exe` starten, Tab „Bedienung“, „Start“ in der Titelleiste.
-   - Tun: Seite „links“, „Start“; in den Windows-Anzeigeeinstellungen nachsehen; in Citrix „Benutzerdefiniertes Layout“ 2 + 3 wählen. Dann Seite „rechts“ und „Anwenden“, wieder nachsehen, in Citrix 1 + 3 wählen. Anteil mehrmals ändern; „Beenden“.
-   - Erwartet: Bei „links“ liegt die virtuelle Anzeige links neben Monitor 2, bei „rechts“ rechts neben Monitor 1, jeweils oben bündig; das Monitorbild im Tab zeigt dieselbe Lage. Citrix nimmt die Kombination an. Keine Admin-Abfrage beim Ändern. Kommt der Treiber einmal nicht zurück: Fußzeile „Treiber hängt …“, ↻ in „Einstellungen“ → „Treiber“ startet ihn neu (Abfrage erst auf Klick). Nach „Beenden“ ist die Anzeige weg.
-   - Von mir geprüft: Bauen ohne Fehler; Monitorbild zeigt die virtuelle Anzeige links neben 2. Verbinden auf der Seite nicht live.
-   Ergebnis:
+a) Setup, virtual display, stuck driver (0.2.0, 0.2.1, 0.2.3, 0.2.7, 0.2.8, 0.3.0, 0.3.1)
+   - Where: start `publish\ds.FullscreenBend.exe`, tab "Bedienung", Start/Stop (▶) in the footer.
+   - Do: Side "links", ▶; look in the Windows display settings; in Citrix choose "Benutzerdefiniertes Layout" 2 + 3. Then side "rechts" and Apply, look again, in Citrix choose 1 + 3. Change the share several times; Exit.
+   - Expected: With "links" the virtual display sits left of monitor 2, with "rechts" right of monitor 1, both aligned at the top; the monitor picture in the tab shows the same position. Citrix accepts the combination. No administrator prompt when changing. If the driver does not come back: footer "Treiber hängt …", ↻ in "Einstellungen" → "Treiber" restarts it (prompt only on click). After Exit the display is gone.
+   - Checked by me: builds without errors; monitor picture shows the virtual display left of 2. Connecting on the side not live.
+   Result:
 
-b) Spiegelbild, Maus-Wechsel bei Fokus (0.1.0, 0.2.0, 0.2.7, 0.2.9, 0.3.1)
-   - Wo: Programm läuft; Citrix im Vollbild auf die virtuelle Anzeige (Monitor 3) legen.
-   - Tun: Ein lokales Fenster anklicken, dann die Maus über den Bereich bewegen. In den Bereich klicken, in Citrix tippen, Maus in den lokalen Teil, zum rechten Rand des 4K-Monitors und zum linken Monitor. Ein lokales Fenster teilweise über den Bereich schieben und mit Citrix-Fokus die Maus über diese Stelle bewegen. Alt+Tab zu einem lokalen Programm. Citrix auf Monitor 1/2 verschieben, dann schließen.
-   - Erwartet: Ohne Citrix-Fokus bleibt der Zeiger normal über dem Bereich (kein Sprung). Der erste Klick in den Bereich gibt Citrix den Fokus und landet an der richtigen Stelle; danach wechselt die Maus nahtlos, Bild scharf und flüssig, Zeiger im Bild sichtbar. Über einem fremden Fenster im Bereich springt der Zeiger nicht. Nach Alt+Tab kommt der Zeiger bei der nächsten Bewegung zurück. Verschieben oder Schließen von Citrix lässt Bereich, Rahmen und Grenze stehen (keine Pause mehr).
-   - Von mir geprüft: Bauen ohne Fehler; nicht live.
-   Ergebnis:
+b) Mirror picture, mouse switch with focus (0.1.0, 0.2.0, 0.2.7, 0.2.9, 0.3.1)
+   - Where: program runs; Citrix in full screen on the virtual display (monitor 3).
+   - Do: Click a local window, then move the mouse over the area. Click into the area, type in Citrix, move the mouse into the local part, to the right edge of the 4K monitor and to the left monitor. Push a local window partly over the area and, with Citrix focused, move the mouse over that spot. Alt+Tab to a local program. Move Citrix to monitor 1/2, then close it.
+   - Expected: Without Citrix focus the pointer stays normal over the area (no jump). The first click into the area gives Citrix the focus and lands at the right spot; after that the mouse switches seamlessly, picture sharp and smooth, pointer visible in the picture. Over another window in the area the pointer does not jump. After Alt+Tab the pointer comes back on the next move. Moving or closing Citrix leaves area, frame and border in place.
+   - Checked by me: builds without errors; not live.
+   Result:
 
-c) Oberfläche, Start/Stop, Anwenden/Zurücksetzen, Fenstergröße (0.2.0, 0.2.2, 0.2.3, 0.2.4, 0.3.0, 0.3.1, 0.3.2)
-   - Wo: Hauptfenster „ds.FullscreenBend“.
-   - Tun: Programm starten; alle drei Tabs ansehen. Seite „rechts“, Anteil 60 %, in „Einstellungen“ Rahmen „Leuchtend“ – dann „Zurücksetzen“; dasselbe noch einmal und „Anwenden“ – auch mit laufendem Bereich und Rahmen „Dünn“. Fenster am Rand größer ziehen. Programm beenden und neu starten. „Start“, „Stop“, „Start“; Maus über Beschriftungen und das rote ⏻ halten.
-   - Erwartet: Dunkles Fenster ohne Seitenleiste, Version 0.3.2-alpha; lässt sich größer ziehen (nicht kleiner als zu Beginn), Größe bleibt nach Neustart. „Anwenden“ schließt das Programm nie. Änderungen wirken erst mit „Anwenden“ (großer blauer Knopf unten rechts); „Zurücksetzen“ ist nur bei Änderungen aktiv und stellt den angewendeten Stand wieder her. Angewendete Werte bleiben nach Neustart erhalten. Bei laufendem Bereich holt „Anwenden“ auch die App. Status oben „Gestoppt“ / „Aktiv · 60 % rechts · …“ mit grünem Lichtstreifen, der um die Anzeige läuft, solange der Bereich läuft. „Beenden“ ist nur ein rotes ⏻ mit Hinweis.
-   - Von mir geprüft: Bauen ohne Fehler; Tabs „Bedienung“, „Einstellungen“, „Log“ per Screenshot geprüft. Anwenden, Start/Stop und Lichtstreifen nicht live.
-   Ergebnis:
+c) Glass design, footer, Start/Stop, Apply/Reset, window size (0.2.0–0.3.3)
+   - Where: main window "ds.FullscreenBend".
+   - Do: Start the program; switch through all three tabs. Side "rechts", share 60 %, in "Einstellungen" frame "Leuchtend" – then Reset (↺); same again and Apply (✓) – also with the area running. Drag the window larger. Exit and restart. ▶, ■, ▶; hover over all footer buttons.
+   - Expected: Translucent, blurred window with rounded corners, no version in the title bar. Tab change: the orange pill slides to the new tab, the content slides in. Footer: Exit (⏻) left, only red on hover; right Reset, Apply, divider, Start/Stop (▶ ↔ ■), each with tooltip. Changes only take effect with Apply; Reset is only active with changes. State pill right: "AKTIV" in green with a running heartbeat line, or "Gestoppt". Size and values stay after restart.
+   - Checked by me: builds without errors, starts without error in the log; not looked at (no screenshot), glass effect unchecked.
+   Result:
 
-d) Volle Höhe, Explorer-Last (0.2.2–0.2.6, 0.3.1)
-   - Wo: Tab „Bedienung“, Schalter „Volle Höhe“.
-   - Tun: Schalter aus, „Start“; dann Schalter an + „Anwenden“, wieder aus + „Anwenden“, wieder an + „Anwenden“; Task-Manager offen lassen, eine Minute arbeiten, Windows-Taste drücken.
-   - Erwartet: Jedes „Anwenden“ baut den Bereich neu auf (ausgegraut mit Ladeanimation), die App passt sich der neuen Höhe an; Explorer bleibt ruhig. Aus: Bereich endet über der Taskleiste. An: Bereich volle Höhe und über der Taskleiste; nach der Windows-Taste kehrt der Bereich binnen einer Sekunde nach vorn zurück.
-   - Von mir geprüft: Bauen ohne Fehler; nicht live.
-   Ergebnis:
+d) Full height, Explorer load (0.2.2–0.2.6, 0.3.1)
+   - Where: tab "Bedienung", switch "Volle Höhe".
+   - Do: Switch off, ▶; then switch on + Apply, off + Apply, on + Apply; keep Task Manager open, work for a minute, press the Windows key.
+   - Expected: Every Apply rebuilds the area (greyed out with busy animation), the app adapts to the new height; Explorer stays calm. Off: area ends above the taskbar. On: area full height over the taskbar; after the Windows key the area comes back to the front within a second.
+   - Checked by me: builds without errors; not live.
+   Result:
 
-e) Fenster per Titel (0.2.2, 0.2.5, 0.3.1, 0.3.2)
-   - Wo: Tab „Bedienung“ → „App“; PowerShell.
-   - Tun: Maus über das Feld halten; ins Feld klicken, im Dialog „editor*“ tippen, einen Eintrag der Liste anklicken, OK, „Anwenden“. Einen Titel eintragen, zu dem kein Fenster offen ist; dann das Fenster öffnen. ✕ neben dem Feld. Bei laufendem Programm `publish\ds.FullscreenBend.exe -window "adz*" -size 70`; Programm beenden und denselben Befehl erneut.
-   - Erwartet: Hinweis erklärt * und „nur das zuerst gefundene“. Klick ins Feld öffnet die Auswahl (kein Knopf „Auswählen …“ mehr); Tippen filtert die Liste, Klick in der Liste setzt den Titel ins Eingabefeld. Nach „Anwenden“ liegt das Fenster auf der virtuellen Anzeige. Ohne passendes Fenster gelbe Warnung unter dem Feld, sie verschwindet binnen 2 s, wenn das Fenster aufgeht. Der Befehl stellt 70 % ein und holt das erste passende Fenster.
-   - Von mir geprüft: Bauen ohne Fehler; nicht angesehen, nicht live.
-   Ergebnis:
+e) Window by title, title dialog (0.2.2, 0.2.5, 0.3.1, 0.3.2, 0.3.3)
+   - Where: tab "Bedienung" → "App"; PowerShell.
+   - Do: Click into the field "Fenstertitel", type "editor" right away, use ↓ and Enter; open again, click an entry; open again, Esc. Enter a title with no open window; then open the window. ✕ next to the field. With the program running `publish\ds.FullscreenBend.exe -window "adz*" -size 70`; exit and run the same command again.
+   - Expected: The dialog in the glass design opens with the cursor in the input; the list filters while typing and highlights the match in orange; "Kein offenes Fenster passt." when nothing matches. Enter takes the entry chosen with ↓ (else the input), a click takes the title, Esc changes nothing. After Apply the window sits on the virtual display. Without a matching window a yellow warning below the field, gone within 2 s once the window opens. The command sets 70 % and fetches the first matching window.
+   - Checked by me: builds without errors; dialog not looked at, not live.
+   Result:
 
-f) Grenze ziehen, Ladeanimation (0.2.2, 0.2.6, 0.3.1)
-   - Wo: Innerer Rand des virtuellen Bereichs; Citrix im Vollbild auf der virtuellen Anzeige.
-   - Tun: Lasche ziehen, loslassen; gleich danach erneut versuchen zu ziehen; das Ganze mehrmals schnell hintereinander.
-   - Erwartet: Beim Ziehen blaue Vorschau mit „Prozent · Breite × Höhe“. Nach dem Loslassen bleibt der alte Bereich sichtbar, der neue Bereich ist ausgegraut mit drehendem Kreis, Anteil, Auflösung und dem aktuellen Schritt; die Lasche lässt sich solange nicht ziehen. Danach Bereich mit neuem Anteil, Citrix füllt ihn aus; Regler und Monitorbild folgen. Der Bereich verschwindet nie ganz; klappt eine Breite nicht, kommt die alte zurück (Fußzeile nennt es).
-   - Von mir geprüft: Bauen ohne Fehler; nicht live.
-   Ergebnis:
+f) Dragging the border, busy animation (0.2.2, 0.2.6, 0.3.1, 0.3.3)
+   - Where: inner edge of the virtual area; Citrix in full screen on the virtual display, "Explorer neu starten" on, window title set.
+   - Do: Drag the grip, let go; right after try to drag again; repeat quickly several times. Then ▶ from stopped.
+   - Expected: While dragging a preview with "percent · width × height". After letting go the old area stays visible, the new one is greyed out with spinner, share, resolution and the current step; the grip cannot be dragged meanwhile. The animation stays until Explorer has restarted and Citrix sits on the virtual display and fills it, then the area appears with the new share. The area never disappears completely; if a width fails, the old one comes back.
+   - Checked by me: builds without errors; not live.
+   Result:
 
-g) Sprache (0.2.2, 0.3.0, 0.3.1)
-   - Wo: Tab „Einstellungen“ → „Sprache“.
-   - Tun: English wählen + „Apply“, dann Deutsch + „Anwenden“, dann System + „Anwenden“; Programm neu starten.
-   - Erwartet: Alle Texte wechseln mit „Anwenden“, auch Tabs, Tray-Menü und Tastenkürzel (Ctrl/Strg); Auswahl bleibt nach Neustart.
-   - Von mir geprüft: Bauen ohne Fehler; nicht live.
-   Ergebnis:
+g) Language (0.2.2, 0.3.0, 0.3.1)
+   - Where: tab "Einstellungen" → "Sprache".
+   - Do: Choose English + Apply, then Deutsch + Apply, then System + Apply; restart the program.
+   - Expected: All texts switch with Apply, also tabs, tooltips, tray menu, colour names and hotkeys (Ctrl/Strg); the choice stays after restart.
+   - Checked by me: builds without errors; not live.
+   Result:
 
-h) Konfigurationen (.fb) (0.2.2, 0.3.0, 0.3.1)
-   - Wo: Tab „Einstellungen“ → „Konfiguration (.fb)“; Explorer.
-   - Tun: Werte einstellen, „Speichern …“; Werte ändern, eine Datei in der Liste anklicken; „Laden …“ mit einer anderen Datei; Programm beenden, Doppelklick auf eine Datei.
-   - Erwartet: Gespeicherte und geladene Dateien stehen als Liste über „Laden …“/„Speichern …“ (zuletzt genutzte zuerst, Name ohne Endung, Pfad beim Darüberfahren). Klick stellt Seite, Anteil, Volle Höhe und Fenstertitel wieder her und wendet sie sofort an. Doppelklick startet das Programm mit der Datei.
-   - Von mir geprüft: Bauen ohne Fehler; Liste per Screenshot geprüft; nicht live.
-   Ergebnis:
+h) Configurations (.fb) (0.2.2, 0.3.0, 0.3.1)
+   - Where: tab "Einstellungen" → "Konfiguration (.fb)"; Explorer.
+   - Do: Set values, "Speichern …"; change values, click a file in the list; "Laden …" with another file; exit, double click a file.
+   - Expected: Saved and loaded files show as a list (most recent first, name without extension, path on hover). A click restores side, share, full height and window title and applies them at once. Double click starts the program with the file.
+   - Checked by me: builds without errors; not live.
+   Result:
 
-i) Treiber (0.2.2, 0.3.0)
-   - Wo: Tab „Einstellungen“ → „Treiber“.
-   - Tun: Papierkorb, Hinweis bestätigen, Admin-Abfrage bestätigen; danach „Installieren“, Admin-Abfrage bestätigen; ↻ drücken.
-   - Erwartet: Installiert: „● installiert“ mit ↻ und Papierkorb; nicht installiert: „○ nicht installiert“ nur mit „Installieren“. ↻ startet den Treiber neu (Admin-Abfrage). Danach baut „Start“ den Bereich wieder auf.
-   - Von mir geprüft: Bauen ohne Fehler; Anzeige „installiert“ mit beiden Symbolen per Screenshot geprüft; Aktionen nicht live (brauchen Admin).
-   Ergebnis:
+i) Driver (0.2.2, 0.3.0, 0.3.3)
+   - Where: tab "Einstellungen" → "Treiber".
+   - Do: Bin icon, confirm the notice and the administrator prompt; then "Installieren", confirm; press ↻.
+   - Expected: Installed: green badge "● installiert" with ↻ and bin; not installed: grey "○ nicht installiert" with "Installieren" only. ↻ restarts the driver (administrator prompt). After that ▶ sets up the area again.
+   - Checked by me: builds without errors; actions not live (need admin).
+   Result:
 
-j) Explorer neu starten (0.2.6, 0.3.1)
-   - Wo: Tab „Einstellungen“, Schalter „Explorer neu starten“ (Voreinstellung on).
-   - Tun: Schalter on + „Anwenden“, „Start“; Grenze ziehen; „Volle Höhe“ umlegen + „Anwenden“; dann Schalter off + „Anwenden“ und Grenze erneut ziehen.
-   - Erwartet: Bei on nach „Start“ und jeder Größenänderung Fußzeile „Explorer wird neu gestartet …“, Taskleiste kurz weg und wieder da. Bei off kein Neustart.
-   - Von mir geprüft: Bauen ohne Fehler; nicht live.
-   Ergebnis:
+j) Restart Explorer (0.2.6, 0.3.1)
+   - Where: tab "Einstellungen", switch "Explorer neu starten" (default on).
+   - Do: Switch on + Apply, ▶; drag the border; flip "Volle Höhe" + Apply; then switch off + Apply and drag the border again.
+   - Expected: With on, after ▶ and every size change footer "Explorer wird neu gestartet …", taskbar briefly gone and back. With off no restart.
+   - Checked by me: builds without errors; not live.
+   Result:
 
-k) Schließen, Infobereich, Beenden (0.3.0, 0.3.1)
-   - Wo: ✕ in der Titelleiste; Symbol im Infobereich neben der Uhr; rotes ⏻ unten rechts.
-   - Tun: „Start“, dann ✕; Rechtsklick auf das Symbol, Menü ansehen, „Stop“/„Start“, eine Konfiguration; Doppelklick aufs Symbol; in „Einstellungen“ „Schließen (✕) minimiert“ off + „Anwenden“, ✕; Programm neu starten, „Beenden“.
-   - Erwartet: Mit on verschwindet das Fenster, der Bereich läuft weiter, das Symbol bleibt. Menü: Status, „Öffnen“, „Start“/„Stop“, „Konfiguration laden“ mit den Dateien, „Beenden“ – alle wirken. Doppelklick holt das Fenster. Mit off beendet ✕ das Programm. Das rote ⏻ (Hinweis „Beenden – …“) beendet das Programm samt virtueller Anzeige; das Symbol verschwindet.
-   - Von mir geprüft: Bauen ohne Fehler; nicht live.
-   Ergebnis:
+k) Close, notification area, Exit (0.3.0, 0.3.1, 0.3.3)
+   - Where: ✕ in the title bar; icon in the notification area next to the clock; ⏻ bottom left.
+   - Do: ▶, then ✕; right click the icon, look at the menu, "Stop"/"Start", a configuration; double click the icon; in "Einstellungen" "Schließen (✕) minimiert" off + Apply, ✕; restart, ⏻.
+   - Expected: With on the window disappears, the area keeps running, the icon stays. Menu: state, "Öffnen", "Start"/"Stop", "Konfiguration laden" with the files, "Beenden" – all work. Double click brings the window back. With off ✕ exits. ⏻ exits the program with the virtual display; the icon disappears.
+   - Checked by me: builds without errors; not live.
+   Result:
 
-l) Icon (0.3.0)
-   - Wo: Titelleiste, Taskleiste, Infobereich, Explorer (`publish\ds.FullscreenBend.exe`).
-   - Tun: Programm starten, Icons ansehen.
-   - Erwartet: Überall das Icon A2 „Glas mit Tiefe“ (Monitor mit hellem Bereich und Biegepfeil), scharf auch klein.
-   - Von mir geprüft: Icon-Datei 16–256 px erzeugt; Titelleiste per Screenshot geprüft.
-   Ergebnis:
+l) Icon in the accent colour (0.3.0, 0.3.3)
+   - Where: title bar, taskbar, notification area, info dialog, Explorer (`publish\ds.FullscreenBend.exe`).
+   - Do: Start the program, look at the icons; choose another accent colour (test p).
+   - Expected: Title bar, taskbar, notification area and info dialog show the icon (monitor with light area and bend arrow) in the accent colour, sharp also small; they follow the colour at once. The .exe in Explorer keeps the fixed icon.
+   - Checked by me: builds without errors; not looked at.
+   Result:
 
-m) Rahmen um den Bereich (0.3.0, 0.3.1)
-   - Wo: Tab „Einstellungen“ → „Rahmen“; 4K-Monitor.
-   - Tun: „Start“; „Dünn“, „Leuchtend“, „Aus“ nacheinander wählen, jeweils „Anwenden“; in den Bereich klicken.
-   - Erwartet: Dünn: blaue 2-px-Linie um den Bereich; Leuchtend: türkiser Rand mit Leuchten nach innen; Aus: kein Rahmen – wirkt mit „Anwenden“. Klicks gehen durch den Rahmen.
-   - Von mir geprüft: Bauen ohne Fehler; nicht live.
-   Ergebnis:
+m) Frame around the area (0.3.0, 0.3.1)
+   - Where: tab "Einstellungen" → "Rahmen"; 4K monitor.
+   - Do: ▶; "Dünn", "Leuchtend", "Aus" one after the other, each with Apply; click into the area.
+   - Expected: Thin: blue 2 px line around the area; Glowing: turquoise edge glowing inwards; Off: no frame – takes effect with Apply. Clicks go through the frame.
+   - Checked by me: builds without errors; not live.
+   Result:
 
-n) Tab „Log“ (0.3.1, 0.3.2)
-   - Wo: Tab „Log“; Ordner mit log.txt.
-   - Tun: 0.3.2 zum ersten Mal starten, Ordner öffnen; „Start“, Grenze ziehen; Chips Verbose/Info/Warning/Error an- und abschalten; im Suchfeld „Explorer“ tippen; „Kopieren“ und in einen Editor einfügen; „Log leeren“.
-   - Erwartet: Im Ordner liegt log-alt.txt, das neue Log beginnt leer. Zeilen wie in der Vorlage: Zeit grau, [KATEGORIE] farbig (Verbose grau, Info grün, Warning gelb, Error rot), Text normal, Zahlen grün und Namen in „…“ hellblau. Neue Zeilen erscheinen sofort unten. Chips und Suche filtern sofort; Verbose ist anfangs aus. „Kopieren“ übernimmt die angezeigten Zeilen, „Log leeren“ leert Anzeige und log.txt.
-   - Von mir geprüft: Bauen ohne Fehler; 0.3.1-Ansicht per Screenshot, 0.3.2 nicht angesehen.
-   Ergebnis:
+n) Tab "Log" (0.3.1, 0.3.2, 0.3.3)
+   - Where: tab "Log"; folder with log.txt.
+   - Do: ▶, drag the border; switch the chips Details/Info/Warnung/Fehler on and off; type "Explorer" in the search; copy (⧉) and paste into an editor; clear (list with ✕); "Log-Dateien".
+   - Expected: Lines: time grey, [LEVEL] coloured (Verbose grey, Info green, Warning yellow, Error red), text normal, numbers green and quoted names light blue. New lines appear at once. Chips show their counts and filter at once; Details is off at first. Copy takes the shown lines, clear empties view and log.txt, "Log-Dateien" opens the folder.
+   - Checked by me: builds without errors; not looked at.
+   Result:
 
-o) Info-Dialog und Changelog (0.3.1)
-   - Wo: Titelleiste: „ds.FullscreenBend“ und Versionsnummer.
-   - Tun: Auf den Namen klicken, Dialog ansehen, mit Esc schließen; auf die Version klicken, scrollen, mit ✕ schließen.
-   - Erwartet: Info: Icon, Name, Version, Kurzbeschreibung, © determ sense, Treiber „Virtual Display Driver 25.7.23 (MikeTheTech, MIT)“, Pfade von Einstellungen und Log. Changelog: Versionen mit Überschriften, Tags FIX rot, CHANGE gelb, NEW grün; neueste Version oben.
-   - Von mir geprüft: Bauen ohne Fehler; Dialoge nicht angesehen.
-   Ergebnis:
+o) Info dialog and changelog (0.3.1, 0.3.3)
+   - Where: title bar: logo and "ds.FullscreenBend".
+   - Do: Click the logo, look at the dialog, "Changelog", scroll, Esc; Esc; click the name, close with ✕.
+   - Expected: Info in the glass design: icon in the accent colour, name, "Version 0.3.3-alpha", short description, © determ sense, driver, paths of settings and log, button "Changelog". Changelog: versions as headings in the accent colour, tags FIX red, CHANGE yellow, NEW green; newest version on top (now in English).
+   - Checked by me: builds without errors; dialogs not looked at.
+   Result:
+
+p) Accent and base colour (0.3.3)
+   - Where: tab "Einstellungen" → "Allgemein" → "Akzentfarbe", "Grundfarbe".
+   - Do: Click several accent swatches and base tiles; Reset; again and Apply; restart.
+   - Expected: Default orange and graphite. Each click changes the whole window at once (buttons, tab pill, monitor picture, icon), the name appears next to the swatches; Reset brings back the applied colours, Apply keeps them, they stay after restart.
+   - Checked by me: builds without errors; not looked at.
+   Result:
+
+q) Drag windows into the virtual area (0.3.3)
+   - Where: area running; a local window, e.g. Notepad.
+   - Do: Drag the window by its title bar into the mirrored area and let go.
+   - Expected: As soon as the mouse enters the area while dragging, it jumps into the virtual display and the window follows; after letting go the window sits on the virtual display and is visible in the area.
+   - Checked by me: builds without errors; not live.
+   Result:

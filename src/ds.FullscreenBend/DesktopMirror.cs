@@ -1,5 +1,6 @@
 // Captures the virtual display with DXGI desktop duplication and draws it into the mirror window
-// through a flip-model swap chain. The frame stays on the GPU; only changed frames are presented.
+// through a flip-model swap chain. The frame stays on the GPU; only changed frames are presented. The buffers keep the
+// size the area had at start; a window resized meanwhile gets the picture stretched until the new size is applied.
 // The pointer is drawn as a separate alpha-blended quad.
 // Depends on: Vortice.Direct3D11 / DXGI / D3DCompiler, DisplayLayout, PointerShape.
 
@@ -46,6 +47,7 @@ internal sealed class DesktopMirror : IDisposable
     private IDXGIOutputDuplication? _duplication;
     private IDXGISwapChain1? _swapChain;
     private ID3D11RenderTargetView? _backBufferView;
+    private Size _bufferSize;
 
     private ID3D11VertexShader? _vertexShader;
     private ID3D11PixelShader? _desktopShader;
@@ -113,6 +115,7 @@ internal sealed class DesktopMirror : IDisposable
             [FeatureLevel.Level_11_0], out _device, out _context).CheckError();
         adapter.Dispose();
 
+        _bufferSize = _layout.MirrorArea.Size;
         _swapChain = _factory!.CreateSwapChainForHwnd(_device, _windowHandle, new SwapChainDescription1
         {
             Width = (uint)_layout.MirrorArea.Width,
@@ -361,10 +364,8 @@ internal sealed class DesktopMirror : IDisposable
     private void Render()
     {
         var context = _context!;
-        var area = _layout.MirrorArea;
-
         context.OMSetRenderTargets(_backBufferView!);
-        context.RSSetViewport(0, 0, area.Width, area.Height);
+        context.RSSetViewport(0, 0, _bufferSize.Width, _bufferSize.Height);
         context.IASetPrimitiveTopology(PrimitiveTopology.TriangleStrip);
         context.VSSetShader(_vertexShader);
         context.VSSetConstantBuffer(0, _quadBuffer);

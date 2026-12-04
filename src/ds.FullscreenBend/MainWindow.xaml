@@ -92,85 +92,93 @@
 
                 <!-- Operation -->
                 <TabItem x:Name="UseTab">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
-                        <StackPanel>
-                            <Border Style="{StaticResource Card}">
-                                <StackPanel>
-                                    <TextBlock x:Name="MonitorTitle" Style="{StaticResource CardTitle}" />
-                                    <Border Background="#48000000" BorderBrush="{StaticResource Edge}" BorderThickness="1" CornerRadius="14" Height="190" Padding="10">
-                                        <Canvas x:Name="Diagram" ClipToBounds="True" Focusable="True" FocusVisualStyle="{x:Null}" Background="Transparent" />
-                                    </Border>
-                                    <Border Margin="0,10,0,0" Padding="12,6" CornerRadius="12" Background="{StaticResource Glass}" BorderBrush="{StaticResource Edge}" BorderThickness="1">
-                                        <DockPanel MinHeight="34">
-                                            <CheckBox x:Name="FloatingSwitch" Style="{StaticResource Switch}" Margin="0,0,10,0" />
-                                            <ComboBox DockPanel.Dock="Right" x:Name="WindowSizeBox" Width="160" />
-                                            <TextBlock x:Name="FloatingLabel" VerticalAlignment="Center" Cursor="Hand" />
-                                        </DockPanel>
-                                    </Border>
+                    <DockPanel>
+                        <Border x:Name="SystemCard" Style="{StaticResource Card}" Cursor="Hand" Padding="18,14" Margin="0,4,8,8" DockPanel.Dock="Bottom">
+                            <DockPanel>
+                                <Border x:Name="Rocker" Width="70" Height="34" CornerRadius="7" Background="#40000000" BorderBrush="{StaticResource Edge2}" BorderThickness="1" Padding="3" Margin="0,0,16,0" VerticalAlignment="Center">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition />
+                                            <ColumnDefinition />
+                                        </Grid.ColumnDefinitions>
+                                        <Border x:Name="RockerOn" CornerRadius="5" Margin="0,0,1,0">
+                                            <TextBlock x:Name="RockerOnText" Text="I" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <Border x:Name="RockerOff" Grid.Column="1" CornerRadius="5" Margin="1,0,0,0">
+                                            <TextBlock x:Name="RockerOffText" Text="O" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock x:Name="SystemStateText" FontSize="21" FontWeight="Bold" />
+                                    <TextBlock x:Name="SystemDetailText" Style="{StaticResource MutedText}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock x:Name="StatusText" Foreground="{StaticResource Soft}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
                                 </StackPanel>
-                            </Border>
-
-                            <Border Style="{StaticResource Card}" Padding="18,14,18,0">
-                                <StackPanel>
-                                    <TextBlock x:Name="AppTitle" Style="{StaticResource CardTitle}" />
-                                    <DockPanel x:Name="AppRow" Margin="0,0,0,12">
-                                        <Button DockPanel.Dock="Right" x:Name="SendWindowButton" Style="{StaticResource BaseButton}" Margin="10,0,0,0" ToolTipService.ShowOnDisabled="True">
-                                            <StackPanel Orientation="Horizontal">
-                                                <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconSend}" Margin="0,0,8,0" />
-                                                <TextBlock x:Name="SendWindowText" VerticalAlignment="Center" />
-                                            </StackPanel>
-                                        </Button>
-                                        <Button x:Name="AppPickerButton" Style="{StaticResource PlainButton}" Padding="8,6">
-                                            <DockPanel>
-                                                <Path DockPanel.Dock="Right" Data="M0 0 L4 4 L8 0" Stroke="{StaticResource Muted}" StrokeThickness="1.5" VerticalAlignment="Center" Margin="10,0,6,0" />
-                                                <Border DockPanel.Dock="Left" Width="34" Height="34" CornerRadius="8" Background="{StaticResource Glass2}" Margin="0,0,12,0">
-                                                    <Grid>
-                                                        <Image x:Name="AppIcon" Width="22" Height="22" />
-                                                        <Path x:Name="AppIconEmpty" Style="{StaticResource SmallGlyph}" Data="{StaticResource IconSearch}" Stroke="{StaticResource Muted}" />
-                                                    </Grid>
-                                                </Border>
-                                                <StackPanel VerticalAlignment="Center">
-                                                    <TextBlock x:Name="AppNameText" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock x:Name="AppDetailText" Style="{StaticResource MutedText}" FontSize="12" TextTrimming="CharacterEllipsis" />
-                                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+                            <StackPanel>
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <TextBlock x:Name="MonitorTitle" Style="{StaticResource CardTitle}" />
+                                        <Border Background="#48000000" BorderBrush="{StaticResource Edge}" BorderThickness="1" CornerRadius="14" Height="190" Padding="10">
+                                            <Canvas x:Name="Diagram" ClipToBounds="True" Focusable="True" FocusVisualStyle="{x:Null}" Background="Transparent" />
+                                        </Border>
+                                        <Border Margin="0,10,0,0" Padding="12,6" CornerRadius="12" Background="{StaticResource Glass}" BorderBrush="{StaticResource Edge}" BorderThickness="1">
+                                            <DockPanel MinHeight="34">
+                                                <CheckBox x:Name="FloatingSwitch" Style="{StaticResource Switch}" Margin="0,0,10,0" />
+                                                <ComboBox DockPanel.Dock="Right" x:Name="WindowSizeBox" Width="160" />
+                                                <TextBlock x:Name="FloatingLabel" VerticalAlignment="Center" Cursor="Hand" />
                                             </DockPanel>
-                                        </Button>
-                                    </DockPanel>
-                                    <Border x:Name="AutoBar" Margin="-18,0" Padding="18,11" CornerRadius="0,0,18,18" BorderThickness="0,1,0,0" Cursor="Hand">
-                                        <DockPanel>
-                                            <Ellipse x:Name="AutoDot" Width="11" Height="11" Margin="0,0,12,0" VerticalAlignment="Center" />
-                                            <CheckBox DockPanel.Dock="Right" x:Name="AutoSwitch" Style="{StaticResource Switch}" />
-                                            <TextBlock x:Name="AutoText" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                        </DockPanel>
-                                    </Border>
-                                </StackPanel>
-                            </Border>
-
-                            <Border x:Name="SystemCard" Style="{StaticResource Card}" Cursor="Hand" Padding="16,12">
-                                <DockPanel>
-                                    <Border x:Name="Rocker" Width="30" Height="52" CornerRadius="6" Background="#40000000" BorderBrush="{StaticResource Edge2}" BorderThickness="1" Padding="3" Margin="0,0,16,0" VerticalAlignment="Center">
-                                        <Grid>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition />
-                                                <RowDefinition />
-                                            </Grid.RowDefinitions>
-                                            <Border x:Name="RockerOn" CornerRadius="4" Margin="0,0,0,1">
-                                                <TextBlock x:Name="RockerOnText" Text="I" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                            </Border>
-                                            <Border x:Name="RockerOff" Grid.Row="1" CornerRadius="4" Margin="0,1,0,0">
-                                                <TextBlock x:Name="RockerOffText" Text="O" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                            </Border>
-                                        </Grid>
-                                    </Border>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock x:Name="SystemStateText" FontSize="21" FontWeight="Bold" />
-                                        <TextBlock x:Name="SystemDetailText" Style="{StaticResource MutedText}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock x:Name="StatusText" Foreground="{StaticResource Soft}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                                        </Border>
                                     </StackPanel>
-                                </DockPanel>
-                            </Border>
-                        </StackPanel>
-                    </ScrollViewer>
+                                </Border>
+
+                                <Border Style="{StaticResource Card}" Padding="18,14,18,0">
+                                    <StackPanel>
+                                        <TextBlock x:Name="AppTitle" Style="{StaticResource CardTitle}" />
+                                        <DockPanel x:Name="AppRow" Margin="0,0,0,12">
+                                            <Button DockPanel.Dock="Right" x:Name="SendWindowButton" Style="{StaticResource BaseButton}" Margin="10,0,0,0" ToolTipService.ShowOnDisabled="True">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconSend}" Margin="0,0,8,0" />
+                                                    <TextBlock x:Name="SendWindowText" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button DockPanel.Dock="Right" x:Name="DetachButton" Style="{StaticResource BaseButton}" Margin="10,0,0,0" ToolTipService.ShowOnDisabled="True">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconDetach}" Margin="0,0,8,0" />
+                                                    <TextBlock x:Name="DetachText" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button x:Name="AppPickerButton" Style="{StaticResource PlainButton}" Padding="8,6">
+                                                <DockPanel>
+                                                    <Path DockPanel.Dock="Right" Data="M0 0 L4 4 L8 0" Stroke="{StaticResource Muted}" StrokeThickness="1.5" VerticalAlignment="Center" Margin="10,0,6,0" />
+                                                    <Border DockPanel.Dock="Left" Width="34" Height="34" CornerRadius="8" Background="{StaticResource Glass2}" Margin="0,0,12,0">
+                                                        <Grid>
+                                                            <Image x:Name="AppIcon" Width="22" Height="22" />
+                                                            <Path x:Name="AppIconEmpty" Style="{StaticResource SmallGlyph}" Data="{StaticResource IconSearch}" Stroke="{StaticResource Muted}" />
+                                                        </Grid>
+                                                    </Border>
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock x:Name="AppNameText" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock x:Name="AppDetailText" Style="{StaticResource MutedText}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </Button>
+                                        </DockPanel>
+                                        <Border x:Name="AutoBar" Margin="-18,0" Padding="18,11" CornerRadius="0,0,18,18" BorderThickness="0,1,0,0" Cursor="Hand">
+                                            <DockPanel>
+                                                <Ellipse x:Name="AutoDot" Width="11" Height="11" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                                <CheckBox DockPanel.Dock="Right" x:Name="AutoSwitch" Style="{StaticResource Switch}" />
+                                                <TextBlock x:Name="AutoText" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            </DockPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
                 </TabItem>
 
                 <!-- Settings -->

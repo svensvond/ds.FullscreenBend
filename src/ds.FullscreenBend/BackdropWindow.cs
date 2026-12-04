@@ -1,6 +1,8 @@
 // Plain dark, click-through window over the whole virtual display while the area runs: it hides the wallpaper around
 // the app whatever the wallpaper settings are. It lies directly above the Windows desktop (Progman/WorkerW), below every
 // other window there, never takes the focus and refuses to be raised. Desktop icons on the virtual display are hidden.
+// It leaves out the taskbar of the virtual display (work area, followed on changes): a window over the whole display
+// would count as a full-screen program once no other window is left there, and Windows would hide the taskbar.
 // Depends on: Native.
 
 namespace ds.FullscreenBend;
@@ -9,6 +11,10 @@ internal sealed class BackdropWindow : Form
 {
     private static readonly Color Background = Color.FromArgb(17, 19, 22);
 
+    private const int WM_SETTINGCHANGE = 0x001A;
+    private const int SPI_SETWORKAREA = 0x002F;
+
+    private readonly Rectangle _display;
     private bool _placing;
 
     public BackdropWindow(Rectangle bounds)
@@ -19,7 +25,8 @@ internal sealed class BackdropWindow : Form
         TopMost = false;
         BackColor = Background;
         Text = "ds.FullscreenBend backdrop";
-        Bounds = bounds;
+        _display = bounds;
+        Bounds = GetWorkArea();
     }
 
     protected override bool ShowWithoutActivation => true;
@@ -44,6 +51,7 @@ internal sealed class BackdropWindow : Form
     {
         base.OnShown(e);
         PlaceAboveDesktop();
+        FitWorkArea();
     }
 
     protected override void WndProc(ref Message m)
@@ -54,6 +62,9 @@ internal sealed class BackdropWindow : Form
             return;
         }
 
+        if (m.Msg == WM_SETTINGCHANGE && m.WParam.ToInt32() == SPI_SETWORKAREA)
+            BeginInvoke(FitWorkArea);
+
         if (m.Msg == Native.WM_WINDOWPOSCHANGING && !_placing)
         {
             var flags = (uint)System.Runtime.InteropServices.Marshal.ReadInt32(m.LParam, FlagsOffset);
@@ -61,6 +72,23 @@ internal sealed class BackdropWindow : Form
         }
 
         base.WndProc(ref m);
+    }
+
+    private Rectangle GetWorkArea()
+    {
+        var screen = Screen.AllScreens.FirstOrDefault(screen => screen.Bounds == _display);
+        return screen != null && _display.Contains(screen.WorkingArea) && !screen.WorkingArea.IsEmpty ? screen.WorkingArea : _display;
+    }
+
+    private void FitWorkArea()
+    {
+        var area = GetWorkArea();
+
+        if (IsDisposed || Bounds == area)
+            return;
+
+        Bounds = area;
+        Log.Verbose($"Dark background on the virtual display fitted to the work area {area}.");
     }
 
     private static int FlagsOffset => 2 * IntPtr.Size + 16;

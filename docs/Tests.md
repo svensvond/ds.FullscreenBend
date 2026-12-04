@@ -114,17 +114,17 @@ p) Accent and base colour (0.3.3)
    - Checked by me: builds without errors; not looked at.
    Result:
 
-q) Drag windows into and out of the area (0.3.3, 0.3.6, 0.3.9.17, 0.4.0)
+q) Drag windows into and out of the area (0.3.3, 0.3.6, 0.3.9.17, 0.4.0, 0.4.1)
    - Where: area running; a local window, e.g. Notepad; "Einstellungen" → "Verhalten" → "Fenster in den Bereich ziehen" (Aus / Mit Strg / Automatisch).
    - Do: "Mit Strg": drag the window over the area and let go – without Ctrl, then with Ctrl. "Automatisch" + Apply: again without Ctrl. "Aus" + Apply: again with Ctrl. Then drag a window inside the area over the edge of the area onto the 4K monitor; also resize a window in the area at its border up to the edge.
-   - Expected: No snap at any time (no bar, no outline, no "Andockhilfe"). While letting go would move the window in (Ctrl held, or "Automatisch"), and while a window in the area comes close to its edge with Ctrl held (or "Automatisch"), the window itself is half see-through (no frame any more, nothing lags behind); it becomes solid again as Ctrl is released, after dropping and when it leaves that spot. "Mit Strg" (default): without Ctrl the window stays where dropped, with Ctrl it lands on the virtual display at the matching spot. "Automatisch": lands there without Ctrl. "Aus": never moves. Dragging out: as soon as the window touches the edge of the virtual display it changes over to the 4K monitor at the same spot and follows the mouse; without Ctrl ("Mit Strg") or with "Aus" it stops at the edge. Resizing at the edge does not move the window out. Windows that are see-through by themselves keep their own look afterwards.
-   - Checked by me: compiles without errors; not live; whether every program accepts the see-through state (e.g. browsers, UWP apps) is untested.
+   - Expected: No snap at any time (no bar, no outline, no "Andockhilfe"). While letting go would move the window in (Ctrl held, or "Automatisch"), and while a window in the area comes close to its edge with Ctrl held (or "Automatisch"), the edge of the area lights up and pulses in the accent colour and the window itself is half see-through (no frame around the window, nothing lags behind); edge and window go back to normal as Ctrl is released, after dropping and when it leaves that spot. "Mit Strg" (default): without Ctrl the window stays where dropped, with Ctrl it lands on the virtual display at the matching spot. "Automatisch": lands there without Ctrl. "Aus": never moves. Dragging out: as soon as the window touches the edge of the virtual display it changes over to the 4K monitor at the same spot and follows the mouse; without Ctrl ("Mit Strg") or with "Aus" it stops at the edge. Resizing at the edge does not move the window out. Windows that are see-through by themselves keep their own look afterwards.
+   - Checked by me: compiles without errors; not live; whether every program accepts the see-through state (e.g. browsers, UWP apps) is untested – the lit edge does not depend on it.
    Result:
 
-r) Dark background on the virtual display (0.3.9.13)
+r) Dark background on the virtual display (0.3.9.13, 0.4.1)
    - Where: tab "Start", area stopped; the virtual display had a wallpaper before.
-   - Do: Start the area (▶) and look at the area around the app; look at the other monitors. Drag a window into the area, click into the dark part. Stop with ■; start again and exit the program from the tray.
-   - Expected: Around the app the area is plain dark (no picture); 4K monitor and left monitor keep their wallpaper. Windows dragged onto the virtual display lie above the dark surface; a click into the dark part does not bring anything to the front. After stopping and exiting nothing of it stays on any monitor.
+   - Do: Start the area (▶) and look at the area around the app; look at the other monitors. Drag a window into the area, click into the dark part; minimize the app in the area. Stop with ■; start again and exit the program from the tray.
+   - Expected: Around the app the area is plain dark (no picture); 4K monitor and left monitor keep their wallpaper. Windows dragged onto the virtual display lie above the dark surface; a click into the dark part does not bring anything to the front. With the app minimized the taskbar inside the area stays visible. After stopping and exiting nothing of it stays on any monitor.
    - Checked by me: compiles and starts without errors; not live (whether the surface stays behind all windows also after an Explorer restart is untested).
    Result:
 
@@ -142,16 +142,30 @@ t) Monitor picture by dragging (0.4.0)
    - Checked by me: builds without errors; not looked at, not live.
    Result:
 
-u) System state with rocker switch (0.4.0)
+u) System state with rocker switch (0.4.0, 0.4.1)
    - Where: tab "Start", card below "App".
    - Do: Click the card (start), watch it during the setup, then click again (stop). Uninstall the driver (or on a machine without it) and click.
-   - Expected: Rocker switch with I/O, big "Aktiv" (orange) / "Wird aufgebaut …" / "Gestoppt", next to it "Bereich läuft" / "Bereich und virtuelle Anzeige getrennt" with the values (share and side or "Fenster", pixel size) – also when stopped; below it the last status message. While running the "I" glows softly on and off. Without driver the card is faded and does not start (tooltip says why).
+   - Expected: Horizontal rocker switch "I | O" (I lit orange while active, O marked while stopped), the card fixed at the bottom of the tab directly above the footer, free space between "App" and it; big "Aktiv" (orange) / "Wird aufgebaut …" / "Gestoppt", next to it "Bereich läuft" / "Bereich und virtuelle Anzeige getrennt" with the values (share and side or "Fenster", pixel size) – also when stopped; below it the last status message. While running the "I" glows softly on and off. Without driver the card is faded and does not start (tooltip says why).
    - Checked by me: builds without errors; not looked at, not live.
    Result:
 
-v) Movable window (0.4.0)
+v) Movable window (0.4.0, 0.4.1)
    - Where: tab "Start" → card "Virtueller Monitor", row "Verschiebbares Fenster" with the size box.
    - Do: Switch on "Verschiebbares Fenster", size "frei", Apply (area running). Drag the window at its title bar, then at a corner and an edge; switch "Immer oben" in its title bar off and on and click another window over it. Choose "1280 × 720" and Apply; try to resize. Drag the window rectangle in the monitor picture and Apply. Switch the option off and Apply. Exit and start again.
-   - Expected: Instead of the strip the area is a window with a thin title bar (program name, size, "Immer oben"). Moving takes the picture along at once, the mouse still switches into the app. Resizing shows "Neue Größe W × H" in the title bar; on letting go the virtual display gets that size (busy animation) and the app fills it. With "Immer oben" on, other windows stay below it. Fixed sizes (16:9 and 4:3 groups) give exactly that size; the edges no longer resize, the window only moves. Size box greyed while the option is off. Position, size and "Immer oben" stay after restart; off again brings back the strip at the edge.
-   - Checked by me: builds without errors; not looked at, not live; the speed of a new size (driver reload) is untested.
+   - Expected: Instead of the strip the area is a window with a thin title bar (program name, size, "Immer oben"). Moving takes the picture along at once, the mouse still switches into the app. Resizing shows "Neue Größe W × H" in the title bar and the picture follows the edge at once (stretched); on letting go the virtual display gets that size (busy animation) and the app fills it. With "Immer oben" on, other windows stay below it. Fixed sizes (16:9 and 4:3 groups) give exactly that size; the edges no longer resize, the window only moves. Size box greyed while the option is off. Position, size and "Immer oben" stay after restart; off again brings back the strip at the edge.
+   - Checked by me: builds without errors; not looked at, not live; after letting go the driver reload (and the Explorer restart, if switched on) still takes some seconds.
+   Result:
+
+w) Automatic moving and "Herauslösen" (0.4.1)
+   - Where: tab "Start" → card "App"; an app chosen (e.g. Notepad), "Automatisch verschieben" on, area running.
+   - Do: Close the app and open it again; wait a second. Click "Herauslösen". Open the app once more. Drag a window of it into the area by hand (Ctrl) and click "Herauslösen". Maximize the app on the 4K monitor, "Jetzt verschieben", then "Herauslösen"; also maximize it inside the area and click "Herauslösen".
+   - Expected: The newly opened app goes into the area by itself. "Herauslösen" (next to "Jetzt verschieben", only clickable while the app is in the area) puts it back where it was before – same place and size, maximized again if it was; a window dragged in by hand comes back centred on the 4K monitor. A window taken out or dragged out stays outside.
+   - Checked by me: builds without errors; not live.
+   Result:
+
+x) Keyboard focus mark (0.4.1)
+   - Where: main window and dialogs.
+   - Do: Press Tab several times; click buttons with the mouse after pressing Alt.
+   - Expected: No dotted rectangle anywhere; the control reached with the keyboard has a thin accent-coloured rounded edge.
+   - Checked by me: builds without errors; not live.
    Result:

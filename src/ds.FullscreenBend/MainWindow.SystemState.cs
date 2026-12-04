@@ -1,4 +1,4 @@
-// System state on the "Operation" tab: a rocker switch with I/O, "Aktiv"/"Gestoppt" in large letters and the values
+// System state on the "Operation" tab: a horizontal rocker switch I | O, "Aktiv"/"Gestoppt" in large letters and the values
 // (share and side, or the movable window, and the pixel size), below it the last status message. A click on the card
 // starts or stops; while running the "I" glows softly on and off. Without driver the card does not start (hint).
 // Depends on: BendController, AppTheme, Texts, Theme.xaml.

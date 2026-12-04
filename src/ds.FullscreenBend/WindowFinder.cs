@@ -58,19 +58,32 @@ internal static class WindowFinder
 
     public static WindowEntry? FindTarget(string target, TargetKind kind)
     {
-        if (target.Trim().Length == 0)
-            return null;
-
-        if (kind == TargetKind.Pattern)
-            return FindFirst(target);
-
-        foreach (var window in List())
-        {
-            if (string.Equals(window.Process, target, StringComparison.OrdinalIgnoreCase))
-                return window;
-        }
+        foreach (var window in FindTargets(target, kind))
+            return window;
 
         return null;
+    }
+
+    public static List<WindowEntry> FindTargets(string target, TargetKind kind)
+    {
+        if (target.Trim().Length == 0)
+            return [];
+
+        if (kind == TargetKind.Pattern)
+        {
+            var regex = ToRegex(target);
+            return List().Where(window => regex.IsMatch(window.Title)).ToList();
+        }
+
+        return List().Where(window => string.Equals(window.Process, target, StringComparison.OrdinalIgnoreCase)).ToList();
+    }
+
+    public static bool IsOn(IntPtr handle, Rectangle bounds)
+    {
+        if (!Native.GetWindowRect(handle, out var rect))
+            return false;
+
+        return bounds.Contains(new Point((rect.Left + rect.Right) / 2, (rect.Top + rect.Bottom) / 2));
     }
 
     public static string GetProcessName(uint processId)

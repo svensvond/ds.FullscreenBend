@@ -139,6 +139,17 @@
 - g) NEW Mode "Verschiebbares Fenster": the mirrored area as a movable window, size free or fixed 16:9/4:3 sizes (Concept 2.1) [built – test]
 
 
+## 0.4.1
+
+- a) FIX Movable window: picture follows at once while resizing (Concept 2.1) [built – test]
+- b) FIX Area edge lights up while a dragged window would change over (Concept 2.1) [built – test]
+- c) FIX Taskbar inside the area stays when the app is minimized (Concept 2.1) [built – test]
+- d) FIX "Automatisch verschieben" also for windows opened later (Concept 2.1) [built – test]
+- e) FIX Accent edge instead of the dotted focus rectangle (Concept 2.1) [built – test]
+- f) CHANGE System state with a horizontal rocker switch I | O (Concept 2.1) [built – test]
+- g) CHANGE Button "Herauslösen" next to "Jetzt verschieben" (Concept 2.1) [built – test]
+
+
 ## Later
 
 - NEW More control via the tray (the tray icon itself came with 0.3.0 c): share, side, autostart, catch new sessions automatically (Concept 2.1) [open]

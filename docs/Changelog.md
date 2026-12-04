@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.1.0-alpha
+
+### FIX
+
+1. FIX Resizing the movable window: The picture follows the edge at once while it is dragged (stretched); the new size of the virtual display is set once on letting go.
+2. FIX Drag feedback: While letting go would move a window into or out of the area, the edge of the area lights up and pulses in the accent colour (in addition to the half see-through window).
+3. FIX Taskbar inside the area: It no longer disappears when the app in the area is minimized; the dark background leaves the taskbar free.
+4. FIX "Automatisch verschieben": While the area runs, a window of the chosen app that opens later is moved into the area within about a second, not only at Start/Apply. A window dragged out by hand or taken out stays outside.
+5. FIX Dotted rectangle on buttons: Instead of Windows' dotted rectangle, a control reached with the keyboard gets a thin accent-coloured edge.
+
+### CHANGE
+
+1. CHANGE System state with a horizontal rocker switch: "I | O" side by side instead of on top of each other; the card sits fixed at the bottom of the tab, directly above the footer.
+2. CHANGE Button "Herauslösen": Next to "Jetzt verschieben" a second button takes the app out of the area back to where it was before (same place and size, maximized again if it was); centred on the 4K monitor if that place is unknown. Also works for an app maximized in the area.
+
 ## 0.4.0.0-alpha
 
 ### CHANGE

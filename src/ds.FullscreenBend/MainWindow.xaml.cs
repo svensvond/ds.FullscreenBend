@@ -203,6 +203,7 @@ internal partial class MainWindow : Wpf.Window
         FillWindowSizes();
         AppTitle.Text = Texts.Get("App");
         SendWindowText.Text = Texts.Get("SendNow");
+        DetachText.Text = Texts.Get("Detach");
 
         AppearanceTitle.Text = Texts.Get("Appearance");
         BehaviourTitle.Text = Texts.Get("Behaviour");

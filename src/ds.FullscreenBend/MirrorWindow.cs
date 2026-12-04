@@ -2,9 +2,9 @@
 // as an app bar (maximized local windows use only the rest) is switched off by ReserveArea: the app bar edge counts as a
 // screen edge for Windows snap; other windows may cover the area. When the app on the virtual display gets the focus it
 // comes to the front. A window dropped on the area is moved for the mouse router (MouseRouter); while one would be
-// moved between area and monitor, WindowFade makes it half see-through.
+// moved between area and monitor, WindowFade makes it half see-through and the area edge lights up (DropHighlightWindow).
 // After an Explorer restart (TaskbarCreated) it registers the app bar again.
-// Depends on: Native, DisplayLayout, DesktopMirror (rendering), MouseRouter (cursor switching), WindowFade,
+// Depends on: Native, DisplayLayout, DesktopMirror (rendering), MouseRouter (cursor switching), WindowFade, DropHighlightWindow,
 // SplitterWindow (bar width).
 
 namespace ds.FullscreenBend;
@@ -18,6 +18,7 @@ internal sealed class MirrorWindow : Form
     private DesktopMirror? _mirror;
     private MouseRouter? _router;
     private WindowFade? _fade;
+    private DropHighlightWindow? _highlight;
     private System.Windows.Forms.Timer? _hintTimer;
     private bool _appBarRegistered;
     private IntPtr _foregroundHook;
@@ -53,6 +54,17 @@ internal sealed class MirrorWindow : Form
 
     // --- Lifecycle
 
+    private void ShowHint()
+    {
+        var window = _router?.GetHintWindow(Cursor.Position) ?? IntPtr.Zero;
+        _fade?.Show(window);
+
+        if (window != IntPtr.Zero)
+            _highlight?.ShowAt(_layout.MirrorArea, this);
+        else
+            _highlight?.HideEdge();
+    }
+
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
@@ -75,7 +87,8 @@ internal sealed class MirrorWindow : Form
 
         _fade = new WindowFade();
         _hintTimer = new System.Windows.Forms.Timer { Interval = 15 };
-        _hintTimer.Tick += (_, _) => _fade.Show(_router?.GetHintWindow(Cursor.Position) ?? IntPtr.Zero);
+        _highlight = new DropHighlightWindow();
+        _hintTimer.Tick += (_, _) => ShowHint();
         _hintTimer.Start();
 
         _foregroundProc = (_, _, _, _, _, _, _) => OnForegroundChanged();
@@ -90,6 +103,10 @@ internal sealed class MirrorWindow : Form
 
         _fade?.Show(IntPtr.Zero);
         _fade = null;
+
+        _highlight?.Close();
+        _highlight?.Dispose();
+        _highlight = null;
 
         if (_foregroundHook != IntPtr.Zero)
         {

@@ -1,8 +1,8 @@
 // Card "App" on the "Operation" tab: the chosen app (icon, program name, current window title – or the title pattern)
 // opens the dialog "App auswählen" on click; "Jetzt verschieben" puts its window onto the virtual display at once (only
-// while the area runs and a window is found). The bar at the bottom switches "Automatisch verschieben" on and off; with
-// it off, app and button are hidden. App choice and the switch take effect with "Apply". Apps moved are remembered for
-// the dialog ("Zuletzt verschoben").
+// while the area runs and a window is found), "Herauslösen" puts it back where it was (only while it is in the area).
+// The bar at the bottom switches "Automatisch verschieben" on and off; with it off, app and buttons are hidden. App
+// choice and the switch take effect with "Apply". Apps moved are remembered for the dialog ("Zuletzt verschoben").
 // Depends on: AppPickerWindow, WindowFinder, BendController, AppSettings, Texts, Theme.xaml.
 
 using Wpf = System.Windows;
@@ -16,6 +16,7 @@ internal partial class MainWindow
     {
         AppPickerButton.Click += (_, _) => ChooseApp();
         SendWindowButton.Click += async (_, _) => await SendWindowAsync();
+        DetachButton.Click += (_, _) => DetachWindow();
         AutoBar.MouseLeftButtonUp += (_, e) =>
         {
             _edit.AutoMove = !_edit.AutoMove;
@@ -102,6 +103,24 @@ internal partial class MainWindow
         AppPickerButton.ToolTip = Texts.Get("AppPickTip");
         SendWindowButton.IsEnabled = found != null && _controller.IsRunning;
         SendWindowButton.ToolTip = found is { } target ? Texts.Get("SendWindowTip", target.Title) : Texts.Get("SendWindowNone");
+
+        var inArea = _controller.IsRunning && _controller.HasWindowInArea(_edit);
+        DetachButton.IsEnabled = inArea;
+        DetachButton.ToolTip = Texts.Get(inArea ? "DetachTip" : "DetachNone");
+    }
+
+    private void DetachWindow()
+    {
+        try
+        {
+            _controller.DetachWindows(_edit.Clone());
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Taking the window out failed: {ex}");
+        }
+
+        ShowApp();
     }
 
     private void SetAppIcon(WpfMedia.ImageSource? icon)

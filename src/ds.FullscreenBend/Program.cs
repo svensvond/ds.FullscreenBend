@@ -3,7 +3,7 @@
 // Unexpected errors on the UI thread are logged as Error instead of ending the program.
 // A second start passes its arguments to the running instance. "--setup ..." / "--uninstall" run elevated driver actions.
 // Depends on: AppSettings, BendController, MainWindow, DriverSetup, CommandOptions, InstanceChannel, FileAssociation, Texts,
-// AppTheme, WindowBackdrop.
+// AppTheme, WindowBackdrop, PressFeedback, FocusMark.
 
 namespace ds.FullscreenBend;
 
@@ -35,6 +35,7 @@ internal static class Program
         AppTheme.Translucent = WindowBackdrop.IsSupported;
         AppTheme.Apply(settings.Accent, settings.Base);
         PressFeedback.Register();
+        FocusMark.Register();
 
         var window = new MainWindow(settings, controller, CommandOptions.Parse(args));
 

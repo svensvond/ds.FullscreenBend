@@ -2,17 +2,14 @@
 
 ## Current state
 
-0.4.0.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of the 4K monitor or into a movable window.
+0.4.1.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of the 4K monitor or into a movable window.
 
-- 0.3.9.17 committed locally (not pushed); 0.4.0.0 built (no errors or warnings), not committed, not tested live.
-- 0.4.0: monitor picture by dragging (real monitors with cable, real aspect ratios), card "App" with picker dialog and "Automatisch verschieben", system state as rocker switch with glow (footer only Exit/Reset/Apply), tabs variant A, dragged window half see-through instead of the frame, new mode "Verschiebbares Fenster" (free or fixed 16:9/4:3 sizes, "Immer oben").
-
-- Test findings 0.4.0: resizing the movable window very slow; Ctrl + dragging shows no change; taskbar inside the area gone after minimizing the app; automatic moving only at Start/Apply. Picture in the area normal again (enlarged picture solved by itself).
-- Decided: horizontal rocker I | O, system card no longer pinned to the footer; button "Herauslösen".
+- 0.4.0 committed locally (not pushed); 0.4.1.0 built (no errors or warnings), not committed, not tested live.
+- After first test: "Herauslösen" fixed for maximized apps, system card now fixed at the bottom above the footer (built, not tested).
+- 0.4.1: picture follows at once while resizing the movable window, lit area edge while dragging, taskbar inside the area stays, automatic moving also for windows opened later, accent edge instead of the dotted rectangle, horizontal rocker I | O, button "Herauslösen".
 
 Next:
-- After "los": build b, c, d, e, f, g, h as 0.4.1.
-- Sven tests 0.4.0 (tests c, e, q, t, u, v in Tests.md); then commit.
+- Sven tests 0.4.1 (tests q, r, u, v, w, x in Tests.md) and the rest of 0.4.0 (c, e, t); then commit.
 - 24 tests wait for acceptance.
 
 ## Inbox
@@ -20,53 +17,45 @@ Next:
 
 ## Open questions
 
-none
+1. CHANGE Movable window: Explorer restart after resizing (point a)
+   - After letting go of a new window size the virtual display is reloaded and – with "Explorer neu starten" on – Explorer restarts, which takes the most time. Leave out the Explorer restart for size changes of the movable window (only at Start), or keep it?
+   Answer:
 
-## Details (0.4.0)
+2. FIX "Automatisch verschieben" does not take effect (point d)
+   - Today the switch only takes effect with Apply (✓), and a window taken out with "Herauslösen" or dragged out stays outside on purpose. Should switching it on act at once (without Apply) and pull the app in right away, also after "Herauslösen"?
+   Answer:
+
+3. CHANGE System bar at the bottom: last message (point e)
+   - Where does the last status message go instead: short notice above the footer that fades out, in the footer between Exit and Reset, or only in the tab "Log"?
+   Answer:
+
+## Details (0.4.1)
 
 ### FIX
 
-c) FIX Movable window: resizing is very slow (Concept 2.1, Plan 0.4.0 g)
-   - Status: open
-   - What: making the window smaller or larger at its edges takes far too long.
-   - Assumption: on letting go, the virtual display gets the new resolution (driver reload, mirror restart), which takes seconds; meanwhile the picture does not follow the edge.
-   - Test: drag an edge; the picture follows at once, the final size comes without a long wait.
-
-d) FIX Ctrl + dragging: no visible change (Concept 2.1, Plan 0.4.0 e)
-   - Status: open
-   - What: holding Ctrl while dragging a window shows nothing, so it is not clear when the app goes into or out of the area.
-   - Assumption: the half see-through state does not reach the dragged window (some programs refuse it, or the check does not see the drag); also nothing is shown at the area itself.
-   - Test: drag a window with Ctrl over the edge of the area; it clearly changes the moment letting go would move it.
-
-e) FIX Area: taskbar inside the area disappears when the app is minimized (Concept 2.1, Plan 0.4.0 e)
-   - Status: open
-   - What: with the app minimized (or no window left in the area), only the dark background is visible; the taskbar inside the area is gone. Dragging a maximized app out works.
-   - Assumption: the dark background covers the whole virtual display, so Windows takes it for a full-screen program and hides the taskbar there.
-   - Test: minimize the app in the area; the taskbar inside the area stays visible.
-
-g) FIX "Automatisch verschieben" only moves at Start/Apply (Concept 2.1, Plan 0.4.0 b)
-   - Status: ready to build
-   - What: with "Automatisch verschieben" on, the app only went into the area on "Jetzt verschieben". Today the app is only looked for right after Start/Apply (a few seconds); an app opened later stays outside.
-   - Decided: while the area runs and the switch is on, a window of the chosen app that opens (or is chosen) is moved into the area at once. A window dragged out by hand or with "Herauslösen" is not pulled back.
-   - Test: area running, switch on, open the app → it appears in the area without a click.
-
-h) FIX Dotted rectangle on buttons (Concept 2.1, Plan 0.4.0 a)
-   - Status: ready to build
-   - What: sometimes a dotted rectangle appears on buttons (Windows' keyboard focus mark, shown after a key press such as Alt or Tab).
-   - Decided: the dotted rectangle goes away everywhere; with the keyboard the focused control gets a thin accent-coloured edge instead.
-   - Test: press Tab several times in the main window and the dialogs → no dotted rectangle, the focused button has an accent edge.
+d) FIX "Automatisch verschieben" switched on, app stays on the main desktop (Concept 2.1, Plan 0.4.1 d)
+   - What: after switching "Automatisch verschieben" on, the Claude window stayed on the 4K monitor.
+   - Assumption: Apply was not pressed, or the window had been taken out with "Herauslösen" before (then it is left outside on purpose).
 
 ### CHANGE
 
-b) CHANGE System state: other switch instead of the vertical rocker (Concept 2.1, Plan 0.4.0 c)
-   - Status: ready to build
-   - Mockup: http://127.0.0.1:8779/system-switch.html
-   - What: the vertical rocker switch I/O does not please. The card with "Aktiv" is pinned to the footer at the bottom of the tab.
-   - Decided: the card is no longer pinned to the footer; it follows the card "App" with the usual gap between cards. Horizontal rocker I | O (version 2): "I" lit in the accent colour with glow while active, "O" marked while stopped.
+e) CHANGE System bar at the bottom: new look, no message line (Concept 2.1, Plan 0.4.1 f)
+   - Mockup: http://127.0.0.1:8779/system-bar.html
+   - What: the card "Aktiv" above the footer does not please at all any more; the line with the last status message does not belong there. Wanted: a different layout of the bar, a different button and a different effect – the glow of today cannot be seen.
+   - Decided: version 13 "Schwebende Pille": a centred pill floating above the footer with a round on/off button, "Aktiv" and the values in one line; while active a halo of light swells and fades around it.
 
-f) CHANGE Card "App": button "Herauslösen" beside "Jetzt verschieben" (Concept 2.1, Plan 0.4.0 b)
-   - Status: ready to build
-   - What: a second button next to "Jetzt verschieben" takes the chosen app out of the area and back onto the 4K monitor (also when it is maximized there); enabled only while the app is in the area. "Jetzt verschieben" stays as it is.
-   - Decided: the app goes back to where it was before it was moved in (same position and size; centred on the 4K monitor beside the area if that is unknown, e.g. it was opened directly in the area).
-   - Test: app in the area → "Herauslösen" → app back on the monitor, "Herauslösen" disabled.
+## Details (0.4.2)
 
+### CHANGE
+
+a) CHANGE Movable window: faster new size after letting go (Concept 2.1, Plan 0.4.1 a)
+   - What: even with the picture following at once, setting the new size after letting go still takes some seconds (driver reload, Explorer restart).
+
+### NEW
+
+b) NEW Movable window: no taskbar on the virtual display, no minimizing (Concept 2.1, Plan 0.4.2)
+   - Status: ready to build
+   - What: as a movable window the area shows only the app: the taskbar of the virtual display is hidden and the app fills the whole display. The app in the area cannot be minimized.
+   - Decided: for now only in the mode "Verschiebbares Fenster" (strip mode maybe later); taskbar back at once on Stop, in the strip mode and when the program ends. Minimizing: the app comes back at once (works also for apps with their own title bar, where the minimize button cannot be removed).
+   - Risk: Windows has no setting for one taskbar per display; hiding it is done by the program and Windows may show it again (e.g. after an Explorer restart) – then it is hidden again.
+   - Test: movable window running, app in it → no taskbar in the window, app fills it; minimize the app → it stays; Stop → taskbar back.

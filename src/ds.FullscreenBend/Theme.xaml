@@ -40,6 +40,7 @@
     <Geometry x:Key="IconTrash">M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13</Geometry>
     <Geometry x:Key="IconSearch">M11 5a6 6 0 1 1 0 12a6 6 0 1 1 0-12z M20 20l-4.5-4.5</Geometry>
     <Geometry x:Key="IconSend">M20.5 3.5L3.5 10.5l7 3 3 7z M20.5 3.5l-10 10</Geometry>
+    <Geometry x:Key="IconDetach">M14 4h6v6 M20 4l-9 9 M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4</Geometry>
     <Geometry x:Key="IconX">M7 7l10 10 M17 7L7 17</Geometry>
     <Geometry x:Key="IconMinimize">M6 12h12</Geometry>
     <Geometry x:Key="IconHeartbeat">M0 7h6l2-5 3 9 2-4h13 M26 7h6l2-5 3 9 2-4h13</Geometry>

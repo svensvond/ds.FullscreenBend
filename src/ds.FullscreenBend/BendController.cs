@@ -9,6 +9,7 @@
 // picture would stay beside the new area). If a new size fails, the previous one is applied again.
 // Depends on: BendConfig, DisplayLayout, VirtualDisplay, DriverConfig, DriverSetup, MirrorWindow, SplitterWindow,
 // FrameWindow, FloatingFrameWindow, BackdropWindow, BusyOverlay, WindowFinder, VirtualWallpaper, Texts. Runs on the UI thread.
+// Windows of the chosen app (automatic moving, "Herauslösen"): BendController.Apps.cs.
 
 using System.Drawing;
 
@@ -21,7 +22,7 @@ internal enum DriverState
     Error
 }
 
-internal sealed class BendController : IDisposable
+internal sealed partial class BendController : IDisposable
 {
     private MirrorWindow? _mirrorWindow;
     private BackdropWindow? _backdropWindow;
@@ -83,6 +84,9 @@ internal sealed class BendController : IDisposable
 
     public void SetTarget(BendConfig config)
     {
+        if (!_config.SameTarget(config))
+            _handled.Clear();
+
         _config.Target = config.Target;
         _config.TargetKind = config.TargetKind;
         _config.TargetName = config.TargetName;
@@ -197,6 +201,7 @@ internal sealed class BendController : IDisposable
         HideBusy();
         StopWindows();
         DisconnectVirtual();
+        ForgetWindows();
 
         Report("StatusStopped");
         ActiveChanged?.Invoke();
@@ -313,6 +318,7 @@ internal sealed class BendController : IDisposable
             }
 
             HideBusy();
+            StartWatching();
 
             if (config.HasTarget && config.AutoMove)
                 _ = FetchWindowAsync(config, moveWindow ? 60 : 3);
@@ -430,17 +436,26 @@ internal sealed class BendController : IDisposable
 
     private async Task PlaceWindowAsync(IntPtr handle, DisplayLayout layout)
     {
+        RememberHome(handle, layout);
         WindowFinder.MoveTo(handle, layout.VirtualBounds);
+        _moving = true;
 
-        for (var check = 0; check < 3; check++)
+        try
         {
-            await Task.Delay(1500);
+            for (var check = 0; check < 3; check++)
+            {
+                await Task.Delay(1500);
 
-            if (_layout != layout || WindowFinder.Fills(handle, layout.VirtualBounds))
-                return;
+                if (_layout != layout || WindowFinder.Fills(handle, layout.VirtualBounds))
+                    return;
 
-            Log.Warning("Window does not fill the virtual display yet; placing it again.");
-            WindowFinder.MoveTo(handle, layout.VirtualBounds);
+                Log.Warning("Window does not fill the virtual display yet; placing it again.");
+                WindowFinder.MoveTo(handle, layout.VirtualBounds);
+            }
+        }
+        finally
+        {
+            _moving = false;
         }
     }
 
@@ -603,6 +618,7 @@ internal sealed class BendController : IDisposable
         _floatingFrame.Caption = FloatingCaption();
         _floatingFrame.Moving += OnFloatingMoving;
         _floatingFrame.Moved += OnFloatingMoved;
+        _floatingFrame.Sizing += OnFloatingSizing;
         _floatingFrame.Resized += OnFloatingResized;
         _floatingFrame.TopmostChanged += SetTopmost;
         _floatingFrame.Show(_mirrorWindow);
@@ -621,6 +637,15 @@ internal sealed class BendController : IDisposable
 
         _layout.MirrorArea = area;
         Native.SetWindowPos(_mirrorWindow.Handle, IntPtr.Zero, area.X, area.Y, 0, 0, Native.SWP_NOSIZE | Native.SWP_NOZORDER | Native.SWP_NOACTIVATE);
+    }
+
+    private void OnFloatingSizing(Rectangle area)
+    {
+        if (_layout == null || _mirrorWindow == null)
+            return;
+
+        _layout.MirrorArea = area;
+        Native.SetWindowPos(_mirrorWindow.Handle, IntPtr.Zero, area.X, area.Y, area.Width, area.Height, Native.SWP_NOZORDER | Native.SWP_NOACTIVATE);
     }
 
     private void OnFloatingMoved(Rectangle area)
@@ -683,6 +708,8 @@ internal sealed class BendController : IDisposable
 
     private void StopWindows()
     {
+        StopWatching();
+
         if (_floatingFrame != null)
         {
             _floatingFrame.Close();

@@ -1,7 +1,7 @@
 // Frame of the area as a movable window: a thin title bar above the area (program name and size, switch "Immer oben")
 // and grips at the edges and corners; the area itself shows through (window region with a hole), so clicks reach the
 // mirror window. Moving at the title bar moves the area along at once (Moving); a new size is reported on letting go
-// (Resized, width rounded to a multiple of 8). With a fixed size the edges do not resize. Owned by the mirror window.
+// (Resized, width rounded to a multiple of 8); while the edge is dragged, Sizing lets the stretched picture follow at once. With a fixed size the edges do not resize. Owned by the mirror window.
 // Depends on: Native, DisplayLayout, BendConfig (minimum size), AppTheme (accent), Texts.
 
 using System.Drawing.Drawing2D;
@@ -59,6 +59,8 @@ internal sealed class FloatingFrameWindow : Form
     public event Action<Rectangle>? Moving;
 
     public event Action<Rectangle>? Moved;
+
+    public event Action<Rectangle>? Sizing;
 
     public event Action<Rectangle>? Resized;
 
@@ -118,6 +120,9 @@ internal sealed class FloatingFrameWindow : Form
         region.Exclude(new Rectangle(Grip, TitleHeight, Width - 2 * Grip, Height - TitleHeight - Grip));
         Region = region;
         Invalidate();
+
+        if (_inSizeMove && Area.Size != _startSize)
+            Sizing?.Invoke(Area);
     }
 
     private Rectangle PinRectangle

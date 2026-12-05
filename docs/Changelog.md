@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.12.0-alpha
+
+### CHANGE
+
+1. CHANGE Frame: the setting "Rahmen" is a switch on/off; on = thin accent line round the area. "Glas-Griff" is gone; a saved "Glas-Griff" becomes on. The edge with its capsule stays in every case.
+2. CHANGE Missing driver: only the card "Treiber erforderlich" is shown, in the place of the ring; the ring comes back once the driver is installed. The card no longer covers the card "Ziel".
+
+### NEW
+
+1. NEW Own license: ds.FullscreenBend is under the PolyForm Noncommercial License 1.0.0 (Copyright 2026 Deep Subsystem) – free for private and non-profit use, no selling, no paid passing on, no paid services. "LICENSE.txt" lies next to the program, the info dialog names it with a link, the README too.
+
 ## 0.4.11.0-alpha
 
 ### CHANGE

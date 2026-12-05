@@ -3,6 +3,7 @@
 ## Requirements
 
 - .NET SDK 10 (builds the target `net8.0-windows`), installed system-wide.
+- `LICENSE.txt` (PolyForm Noncommercial 1.0.0 with the required notice) lies in the project root and is copied next to the program by the project file.
 - Driver "Virtual Display Driver" 25.7.23 lies in the project under `driver\` (four driver files, `LICENSE.txt` with the MIT text from the driver repository, and the zip `VirtualDisplayDriver-x86.Driver.Only.zip`, no version folder; from GitHub, SHA-256 of the zip checked, signed by SignPath Foundation, valid until 07.09.2027); copied to `publish\driver\`.
 
 ## Build and run

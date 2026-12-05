@@ -110,7 +110,7 @@
                 <!-- Operation -->
                 <TabItem x:Name="UseTab">
                     <DockPanel>
-                        <Grid DockPanel.Dock="Bottom" HorizontalAlignment="Center" Margin="0,6,8,58">
+                        <Grid x:Name="SystemArea" DockPanel.Dock="Bottom" HorizontalAlignment="Center" Margin="0,6,8,58">
                             <Border x:Name="SystemCard" Cursor="Hand" Background="Transparent" Padding="4">
                                 <StackPanel>
                                     <Grid x:Name="PowerHost" Width="104" Height="104" HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5">
@@ -137,7 +137,7 @@
                                 </StackPanel>
                             </Border>
                         </Grid>
-                        <Grid x:Name="DriverCard" DockPanel.Dock="Bottom" HorizontalAlignment="Center" Width="460" Margin="0,0,8,14" Visibility="Collapsed">
+                        <Grid x:Name="DriverCard" DockPanel.Dock="Bottom" HorizontalAlignment="Center" Width="460" Margin="0,12,8,58" Visibility="Collapsed">
                             <Rectangle RadiusX="14" RadiusY="14" Fill="#FF34363B" Stroke="{DynamicResource Accent}" StrokeThickness="2" StrokeDashArray="3 2" />
                             <StackPanel Margin="20,16">
                                 <TextBlock Text="&#x26A0;" FontFamily="Segoe UI Symbol" FontSize="26" HorizontalAlignment="Center" Foreground="{DynamicResource Accent}" />
@@ -253,13 +253,7 @@
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource Row}">
                                         <TextBlock x:Name="FrameLabel" Style="{StaticResource RowLabel}" />
-                                        <Border Style="{StaticResource SegmentBox}">
-                                            <StackPanel Orientation="Horizontal">
-                                                <RadioButton x:Name="FrameLine" Style="{StaticResource Segment}" GroupName="Frame" />
-                                                <RadioButton x:Name="FrameGlass" Style="{StaticResource Segment}" GroupName="Frame" />
-                                                <RadioButton x:Name="FrameOff" Style="{StaticResource Segment}" GroupName="Frame" />
-                                            </StackPanel>
-                                        </Border>
+                                        <CheckBox x:Name="FrameSwitch" Style="{StaticResource Switch}" />
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource Row}">
                                         <TextBlock x:Name="ExplorerLabel" Style="{StaticResource RowLabel}" />

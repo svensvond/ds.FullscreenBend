@@ -117,9 +117,7 @@ internal partial class MainWindow : Wpf.Window
         DragOff.Checked += (_, _) => OnEdited();
         DragWithCtrl.Checked += (_, _) => OnEdited();
         DragAutomatic.Checked += (_, _) => OnEdited();
-        FrameLine.Checked += (_, _) => OnEdited();
-        FrameGlass.Checked += (_, _) => OnEdited();
-        FrameOff.Checked += (_, _) => OnEdited();
+        FrameSwitch.Click += (_, _) => OnEdited();
 
         RestartDriverButton.Click += async (_, _) => await _controller.RestartDriverAsync();
         UninstallButton.Click += async (_, _) => await UninstallAsync();
@@ -226,9 +224,7 @@ internal partial class MainWindow : Wpf.Window
         CloseSwitch.ToolTip = Texts.Get("CloseMinimizesTip");
         FrameLabel.Text = Texts.Get("Frame");
         FrameLabel.ToolTip = Texts.Get("FrameTip");
-        FrameLine.Content = Texts.Get("FrameLine");
-        FrameGlass.Content = Texts.Get("FrameGlass");
-        FrameOff.Content = Texts.Get("FrameOff");
+        FrameSwitch.ToolTip = Texts.Get("FrameTip");
         ExplorerLabel.Text = Texts.Get("RestartExplorer");
         ExplorerLabel.ToolTip = Texts.Get("RestartExplorerTip");
         ExplorerSwitch.ToolTip = Texts.Get("RestartExplorerTip");
@@ -364,9 +360,7 @@ internal partial class MainWindow : Wpf.Window
         DragOff.IsChecked = _settings.DragIntoArea == DragMode.Off;
         DragWithCtrl.IsChecked = _settings.DragIntoArea == DragMode.WithCtrl;
         DragAutomatic.IsChecked = _settings.DragIntoArea == DragMode.Automatic;
-        FrameLine.IsChecked = _settings.Frame == FrameStyle.Line;
-        FrameGlass.IsChecked = _settings.Frame == FrameStyle.Glass;
-        FrameOff.IsChecked = _settings.Frame == FrameStyle.Off;
+        FrameSwitch.IsChecked = _settings.Frame == FrameStyle.Line;
         ShowColours(_settings.Accent, _settings.Base);
 
         _showingConfig = false;
@@ -384,7 +378,7 @@ internal partial class MainWindow : Wpf.Window
 
     private FrameStyle ReadFrame()
     {
-        return FrameGlass.IsChecked == true ? FrameStyle.Glass : FrameOff.IsChecked == true ? FrameStyle.Off : FrameStyle.Line;
+        return FrameSwitch.IsChecked == true ? FrameStyle.Line : FrameStyle.Off;
     }
 
     private DragMode ReadDragMode()

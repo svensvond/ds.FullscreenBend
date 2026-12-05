@@ -216,15 +216,18 @@
 - z) CHANGE No "Bereit" message (Concept 2.1) [built – test]
 - aa) FIX Target choice: pattern "notepad*" finds nothing (Concept 2.1) [waiting for decision]
 - ab) CHANGE Footer: only Exit on "Start", floating OK/Verwerfen in the settings (Concept 2.1) [built – test]
-- ae) CHANGE Frame: only on / off (Concept 2.1) [ready to build]
-- af) CHANGE Missing driver: only the card instead of the ring (Concept 2.1) [ready to build]
+- ae) CHANGE Frame: only on / off (Concept 2.1) [built – test]
+- af) CHANGE Missing driver: only the card instead of the ring (Concept 2.1) [built – test]
+- ag) CHANGE Settings: "Rahmen" in the card "Aussehen" (Concept 2.1) [ready to build]
+- ah) FIX Settings: empty band at the bottom (Concept 2.1) [ready to build]
+- ai) FIX Movable window: "Herauslösen" makes the picture nest and the mouse jump (Concept 2.1) [ready to build]
 - ac) FIX Ship the driver license text (Concept 1) [built – test]
-- ad) NEW Own license: nobody may earn money with the program (Concept 1) [ready to build]
+- ad) NEW Own license: nobody may earn money with the program (Concept 1) [built – test]
 
 
 ## 0.5.0 (proposal)
 
-- ai) NEW Releases on GitHub: ZIP per version with checksum and changes (Concept 2.2) [waiting for decision]
+- ai) NEW Releases on GitHub: ZIP per version with checksum and changes (Concept 2.2) [in progress]
 - aj) NEW Update from inside the program: notice of a new version, install with one click (Concept 2.2) [waiting for decision]
 
 

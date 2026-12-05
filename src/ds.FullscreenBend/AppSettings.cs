@@ -75,11 +75,11 @@ internal sealed class AppSettings
             RecentApps.RemoveRange(MaxRecentApps, RecentApps.Count - MaxRecentApps);
     }
 
-    // Up to 0.4.8 the frame styles were "Thin" and "Glow"; they became "Line" and "Glass".
+    // Up to 0.4.8 the frame styles were "Thin" and "Glow", up to 0.4.11 also "Glass"; all of them are now "Line".
     private static string MigrateFrame(string json)
     {
-        return System.Text.RegularExpressions.Regex.Replace(json, "(\"Frame\"\\s*:\\s*)\"(Thin|Glow)\"",
-            match => match.Groups[1].Value + (match.Groups[2].Value == "Thin" ? "\"Line\"" : "\"Glass\""));
+        return System.Text.RegularExpressions.Regex.Replace(json, "(\"Frame\"\\s*:\\s*)\"(Thin|Glow|Glass)\"",
+            match => match.Groups[1].Value + "\"Line\"");
     }
 
     public static AppSettings Load()

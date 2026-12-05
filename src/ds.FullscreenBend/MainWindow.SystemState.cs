@@ -2,8 +2,8 @@
 // bold below and the values under it. Stopped: grey ring, only "Gestoppt"; mouse-over turns the ring orange. Setting up
 // ("Initiiert …"): an orange line runs round the ring. Running: green ring and symbol with a softly pulsing green
 // glow, "Aktiv" and the values. Pressing shrinks the ring a little; letting go outside does nothing. A click starts or
-// stops. Messages appear as toasts. Without driver the bar does not start: red ring, "Treiber fehlt" and "zuerst
-// installieren", and a large dashed card above it whose button opens the driver card in the settings.
+// stops. Messages appear as toasts. Without driver the ring is hidden; in its place a large dashed card "Treiber
+// erforderlich" whose button opens the driver card in the settings.
 // Depends on: BendController, AppTheme, Texts, Theme.xaml, MainWindow.Toast.cs.
 
 using Wpf = System.Windows;
@@ -71,6 +71,7 @@ internal partial class MainWindow
         SystemDetailText.Text = values;
         SystemDetailText.Visibility = values.Length > 0 ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
         DriverCard.Visibility = StartBlocked ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
+        SystemArea.Visibility = StartBlocked ? Wpf.Visibility.Collapsed : Wpf.Visibility.Visible;
         var tip = Texts.Get(StartBlocked ? "StatusDriverMissing" : active ? "StopTip" : "StartTip");
         SystemCard.ToolTip = StatusText.Text.Length > 0 ? $"{tip}{Environment.NewLine}{StatusText.Text}" : tip;
         SystemCard.Opacity = StartBlocked ? 0.6 : 1;

@@ -20,6 +20,8 @@ internal static class InfoWindows
 
     private const string Copyright = "© 2026 Deep Subsystem";
 
+    private const string LicenseName = "PolyForm Noncommercial 1.0.0";
+
 
     // --- Info
 
@@ -51,6 +53,7 @@ internal static class InfoWindows
 
         content.Children.Add(head);
         content.Children.Add(LinkLine(owner, Texts.Get("InfoDriver"), DriverName, DriverUrl, $" ({DriverSource})"));
+        content.Children.Add(LinkLine(owner, Texts.Get("InfoLicense"), LicenseName, Path.Combine(AppContext.BaseDirectory, "LICENSE.txt"), ""));
         content.Children.Add(Line(owner, Texts.Get("InfoSettings"), Path.Combine(folder, "settings.json")));
         content.Children.Add(Line(owner, Texts.Get("InfoLog"), Log.FilePath));
 

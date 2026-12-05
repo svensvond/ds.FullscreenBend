@@ -1,6 +1,5 @@
-// Border with a handle at the inner edge of the mirror area, drawn with per-pixel alpha in the accent colour: "Akzentlinie"
-// (and "Aus") = a thin accent line with an accent capsule carrying three dots, "Glas-Griff" = no line, a dark glass capsule
-// with two accent strokes. The whole bar stays grabbable (nearly invisible pixels). Dragging it moves the border; on
+// Border with a handle at the inner edge of the mirror area, drawn with per-pixel alpha in the accent colour: a thin
+// accent line with an accent capsule carrying three dots (also with the frame switched off). The whole bar stays grabbable (nearly invisible pixels). Dragging it moves the border; on
 // release the new share (percent of the main display width) is reported. The mouse router is suspended while dragging; a semi-transparent
 // preview shows the new area and size meanwhile. Locked while a new size is applied.
 // Depends on: Native, DisplayLayout, BendConfig (limits), SplitterPreview, FrameWindow (style, layered painting), AppTheme.
@@ -103,10 +102,7 @@ internal sealed class SplitterWindow : Form
             using (var grab = new SolidBrush(Color.FromArgb(1, 0, 0, 0)))
                 graphics.FillRectangle(grab, inner, 0, BarWidth, Height);
 
-            if (_style == FrameStyle.Glass)
-                DrawGlass(graphics, accent);
-            else
-                DrawLine(graphics, accent, edge);
+            DrawLine(graphics, accent, edge);
         }
 
         FrameWindow.PaintLayered(this, bitmap);
@@ -126,25 +122,6 @@ internal sealed class SplitterWindow : Form
 
         for (var i = -1; i <= 1; i++)
             graphics.FillEllipse(dot, capsule.Left + capsule.Width / 2 - 1.6f, capsule.Top + capsule.Height / 2 + i * 7 - 1.6f, 3.2f, 3.2f);
-    }
-
-    private void DrawGlass(Graphics graphics, Color accent)
-    {
-        var capsule = new RectangleF(1, (Height - 76) / 2f, TabWidth - 2, 76);
-
-        using (var path = Capsule(capsule))
-        {
-            using (var fill = new SolidBrush(Color.FromArgb(200, 30, 32, 36)))
-                graphics.FillPath(fill, path);
-
-            using var rim = new Pen(Color.FromArgb(60, 255, 255, 255), 1);
-            graphics.DrawPath(rim, path);
-        }
-
-        using var stroke = new SolidBrush(accent);
-        var middle = capsule.Left + capsule.Width / 2;
-        graphics.FillRectangle(stroke, middle - 3, capsule.Top + 24, 2, capsule.Height - 48);
-        graphics.FillRectangle(stroke, middle + 1, capsule.Top + 24, 2, capsule.Height - 48);
     }
 
     private static GraphicsPath Capsule(RectangleF bounds)

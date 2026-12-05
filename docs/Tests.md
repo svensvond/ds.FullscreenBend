@@ -86,11 +86,11 @@ l) Flat icon in the accent colour (0.3.0, 0.3.3, 0.3.4)
    - Checked by me: .exe icon rendered and looked at in all sizes (16–256 px); program icons not looked at.
    Result:
 
-m) Edge and frame of the area (0.3.0, 0.3.1, 0.4.9)
-   - Where: tab "Einstellungen" → "Rahmen"; 4K monitor, area at the edge (not the movable window).
-   - Do: ▶; "Akzentlinie", "Glas-Griff", "Aus" one after the other, each with Apply; drag the edge by the capsule; click into the area near the frame.
-   - Expected: Akzentlinie: fine accent line at the edge, a narrow accent capsule with three white dots, thin accent frame round the area. Glas-Griff: no line, a dark glass capsule with a light rim and two accent strokes, a soft accent glow inside the area. Aus: no frame, line and capsule as with "Akzentlinie". No grey bar, no blue tab. The edge can be dragged over its whole height; clicks go through the frame. An old setting "Dünn"/"Leuchtend" shows as "Akzentlinie"/"Glas-Griff".
-   - Checked by me: builds without errors; not looked at, not live.
+m) Edge and frame of the area (0.3.0, 0.3.1, 0.4.9, 0.4.12)
+   - Where: tab "Einstellungen" → "Verhalten" → "Rahmen"; 4K monitor, area at the edge (not the movable window).
+   - Do: ▶; switch "Rahmen" on and off, each with OK; drag the edge by the capsule; click into the area near the frame.
+   - Expected: "Rahmen" is a switch. On: thin accent frame round the area. Off: no frame. In both cases a fine accent line at the edge with a narrow accent capsule carrying three white dots; no grey bar, no blue tab, no glass handle. The edge can be dragged over its whole height; clicks go through the frame. A setting saved as "Glas-Griff" shows as on.
+   - Checked by me: builds without errors; not started, not looked at, not live.
    Result:
 
 n) Tab "Log" (0.3.1, 0.3.2, 0.3.3, 0.3.5, 0.3.6, 0.3.9.7)
@@ -213,11 +213,11 @@ dd) App window that jumps out by itself is pulled back (0.4.7)
    - Checked by me: builds without errors; not live; whether the game accepts the place on the virtual display in windowed mode is not known.
    Result:
 
-ee) Hint when the driver is missing (0.4.7, 0.4.8)
+ee) Hint when the driver is missing (0.4.7, 0.4.8, 0.4.12)
    - Where: tab "Start", without the driver (uninstall it in the settings).
    - Do: Look at the page; click "Treiber installieren" on the card.
-   - Expected: Above the system bar a large dashed orange card "Treiber erforderlich" with a short text and the button "Treiber installieren"; the pill is faded and says "Treiber fehlt". The button switches to the tab "Einstellungen" – the tab header marks "Einstellungen" – and shows the card "Treiber". After installing, the card is gone and the pill says "Gestoppt".
-   - Checked by me: builds without errors; not looked at, not live.
+   - Expected: No ring; in its place at the bottom a large dashed orange card "Treiber erforderlich" with a short text and the button "Treiber installieren"; it does not cover the card "Ziel". The button switches to the tab "Einstellungen" – the tab header marks "Einstellungen" – and shows the card "Treiber". After installing, the card is gone and the ring with "Gestoppt" is back.
+   - Checked by me: builds without errors; not started, not looked at, not live.
    Result:
 
 ff) Target instead of app, bin button (0.4.8)
@@ -253,4 +253,11 @@ jj) Floating "Verwerfen" / "OK" (0.4.11)
    - Do: Change a setting (e.g. "Rahmen"), look at the bottom of the window; press "Verwerfen"; change it again and press "OK". On "Start" drag the share in the monitor picture.
    - Expected: As soon as something has changed, a dark capsule fades in at the bottom centre above the footer bar: orange dot, "Änderungen nicht übernommen", "Verwerfen" and "OK" (orange). "Verwerfen" sets everything back, "OK" applies (like Apply before); then the capsule is gone. Without changes it is not there. It covers no content (the settings can be scrolled past it, the ring on "Start" sits above it).
    - Checked by me: builds without errors; not started, not looked at, not live.
+   Result:
+
+kk) Own license (0.4.12)
+   - Where: program folder (publish); info dialog; README.
+   - Do: Open `LICENSE.txt` next to the program; open the info and click "PolyForm Noncommercial 1.0.0"; look at the README on the Git server.
+   - Expected: `LICENSE.txt` starts with "Required Notice: Copyright 2026 Deep Subsystem", followed by the unchanged PolyForm Noncommercial License 1.0.0. The info has a line "Lizenz" with the link, which opens the file. The README has a section "License" with a short explanation and links to both license files.
+   - Checked by me: builds without errors, both license files are in publish; info and README not looked at.
    Result:

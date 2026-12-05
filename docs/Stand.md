@@ -2,14 +2,14 @@
 
 ## Current state
 
-0.4.11.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
+0.4.12.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
 
-- 0.4.10 committed locally (not pushed); 0.4.11.0 built (no errors or warnings), in publish (05.12.); not started, not tested live.
-- 0.4.11: large ring button (K7) on "Start"; "Beenden" in the footer bar; floating "Verwerfen"/"OK" while something has changed; no "Bereit" message; "© 2026 Deep Subsystem" in the info.
+- 0.4.11 committed locally (not pushed); 0.4.12.0 built (no errors or warnings), in publish (05.12.); not started, not tested live.
+- 0.4.12: frame only on/off; without driver only the card "Treiber erforderlich"; own license PolyForm Noncommercial 1.0.0 (LICENSE.txt, info, README).
 
 Next:
-- Sven tests u, gg, hh, jj (and the open older ones).
-- Open: target pattern "notepad*", own license, program file icon, title bar text, configurable hotkeys, Explorer restart on resizing, automatic moving.
+- Sven tests m, ee, kk and the 0.4.11 tests u, gg, hh, jj (and the open older ones).
+- Open: target pattern "notepad*", driver entry in the info, program file icon, title bar text, configurable hotkeys, Explorer restart on resizing, automatic moving; later releases and update.
 
 ## Inbox
 
@@ -91,27 +91,28 @@ af) FIX Target choice: pattern "notepad*" finds nothing (Concept 2.1, Plan 0.4.7
    - What: in the dialog "Fenster oder Programm wählen" "notepad*" shows no hit, although "notepad.exe" can be chosen.
    - Cause: a text with * is only compared with the whole window title (from its start); Notepad's title is e.g. "Unbenannt – Editor", the program name is not looked at. Without * name, title and program are searched anywhere.
 
+an) FIX Settings: empty band at the bottom (Concept 2.1, Plan 0.4.7 ah)
+   - Status: ready to build
+   - What: since the action bar is gone, the settings end about 60 px above the footer bar and leave an empty band; the room kept free for the floating "Verwerfen"/"OK" lies outside the scroll area.
+   - Fix: the free room goes to the end of the scrolled content, so the cards reach down to the footer bar.
+
+ao) FIX Movable window: "Herauslösen" makes the picture nest and the mouse jump (Concept 2.1, Plan 0.4.7 ai)
+   - Status: ready to build
+   - What: movable window with target pattern "*notepad*" (Notepad++), "Automatisch verschieben" on; after a click on "Herauslösen" the mouse jumps and the movable window shows itself again and again inside (screen in screen in screen).
+   - Assumption: our own mirror window ends up on the virtual display (it then mirrors itself, and the mouse switching sends the pointer back and forth); cause not yet found – the log of this moment is needed.
+   - Decided: the program must never mirror itself. Its own windows are left out of the captured picture, and if the movable window lands on the virtual display anyway, it is put back at once onto its last place on a real monitor (mouse switching rests meanwhile, a line goes into the log).
+
 ### CHANGE
 
-ak) CHANGE Frame: only on / off (Concept 2.1, Plan 0.4.7 ae)
+am) CHANGE Settings: "Rahmen" in the card "Aussehen" (Concept 2.1, Plan 0.4.7 ag)
    - Status: ready to build
-   - What: the setting "Rahmen" offers only on and off; on = "Akzentlinie" (line, capsule, thin frame). "Glas-Griff" falls away.
-   - Decided: a switch like "Explorer neu starten"; a saved "Glas-Griff" becomes on.
-
-al) CHANGE Missing driver: only the card instead of the ring (Concept 2.1, Plan 0.4.7 af)
-   - Status: ready to build
-   - What: without driver the ring with "Treiber fehlt / zuerst installieren" is shown below the card "Treiber erforderlich"; the card also overlaps the card "Ziel" above it.
-   - Decided: without driver only the card "Treiber erforderlich" in the place of the ring; ring and its texts are hidden until the driver is installed. The card no longer overlaps "Ziel".
+   - What: the switch "Rahmen" moves from the card "Verhalten" to the card "Aussehen".
 
 ### NEW
 
-ah) NEW Own license for FullscreenBend (Concept 1, Plan 0.4.7 ad)
-   - Status: ready to build
-   - What: a license file of our own (LICENSE.txt in the repository and next to the program), named in README and the info dialog.
-   - Decided: nobody may earn money with the program – no selling, no paid passing on, no paid service built on it. Open source licenses (MIT, Apache, GPL) drop out, since they all allow that. Only private and non-profit use is free; companies need permission from Deep Subsystem. The source code is public; license text "PolyForm Noncommercial 1.0.0" unchanged, so others may pass program and source on for free and non-commercially, with the license file and "Copyright 2026 Deep Subsystem".
-
 ai) NEW Releases on GitHub (Concept 2.2, Plan 0.5.0 ai)
-   - What: every version as a release on GitHub: ZIP with program, driver and license files, checksum, changes from the changelog; tag `v<version>`.
+   - Status: in progress – release workflow and pack script in branch dev; first real run only with a tag on main.
+   - What: every version as a release on GitHub: ZIP with program, driver and license files, checksum, changes from the changelog; tag `v<version>` (e.g. `v0.4.12.0-alpha`).
    - Decided: GitHub builds the release itself (GitHub Actions) when Sven pushes a version tag, only for tags on main (a tag on another branch is refused, no release); pushing tags and publishing stay with Sven.
 
 aj) NEW Update from inside the program (Concept 2.2, Plan 0.5.0 aj)

@@ -1,5 +1,5 @@
 // Click-through frame around the mirror area in the accent colour, drawn with per-pixel alpha (layered window):
-// "Akzentlinie" = a 1-px half-transparent line, "Glas-Griff" = a soft glow inwards from the edge; "Aus" = none.
+// a 1-px half-transparent line; switched off = none.
 // Owned by the mirror window, so it always stays directly above it.
 // Depends on: Native, AppTheme.
 
@@ -11,14 +11,11 @@ namespace ds.FullscreenBend;
 internal enum FrameStyle
 {
     Line,
-    Glass,
     Off
 }
 
 internal sealed class FrameWindow : Form
 {
-    private const int GlowWidth = 18;
-
     private FrameStyle _style;
 
     public FrameWindow(Rectangle area, FrameStyle style)
@@ -76,14 +73,6 @@ internal sealed class FrameWindow : Form
 
             if (_style == FrameStyle.Line)
                 DrawEdge(graphics, 0, 1, accent, 140);
-            else if (_style == FrameStyle.Glass)
-            {
-                for (var inset = GlowWidth - 1; inset >= 0; inset--)
-                {
-                    var strength = 1.0 - inset / (double)GlowWidth;
-                    DrawEdge(graphics, inset, 1, accent, (int)(95 * strength * strength));
-                }
-            }
         }
 
         PaintLayered(this, bitmap);

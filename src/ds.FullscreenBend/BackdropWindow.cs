@@ -3,6 +3,7 @@
 // other window there, never takes the focus and refuses to be raised. Desktop icons on the virtual display are hidden.
 // It leaves out the taskbar of the virtual display (work area, followed on changes): a window over the whole display
 // would count as a full-screen program once no other window is left there, and Windows would hide the taskbar.
+// In the movable window the program hides that taskbar itself; then the background covers the whole display.
 // Depends on: Native.
 
 namespace ds.FullscreenBend;
@@ -16,6 +17,7 @@ internal sealed class BackdropWindow : Form
 
     private readonly Rectangle _display;
     private bool _placing;
+    private bool _wholeDisplay;
 
     public BackdropWindow(Rectangle bounds)
     {
@@ -74,8 +76,20 @@ internal sealed class BackdropWindow : Form
         base.WndProc(ref m);
     }
 
+    public void CoverWholeDisplay()
+    {
+        if (_wholeDisplay)
+            return;
+
+        _wholeDisplay = true;
+        FitWorkArea();
+    }
+
     private Rectangle GetWorkArea()
     {
+        if (_wholeDisplay)
+            return _display;
+
         var screen = Screen.AllScreens.FirstOrDefault(screen => screen.Bounds == _display);
         return screen != null && _display.Contains(screen.WorkingArea) && !screen.WorkingArea.IsEmpty ? screen.WorkingArea : _display;
     }

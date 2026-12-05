@@ -163,13 +163,6 @@
 - c) FIX "Automatisch verschieben" switched on, app stays outside (Concept 2.1) [waiting for decision]
 - d) CHANGE System bar: place of the last message (Concept 2.1) [waiting for decision]
 - e) CHANGE Exit from the tray menu without a question (Concept 2.1) [built – test]
-- f) FIX Movable window: strip of wallpaper at the bottom (Concept 2.1) [ready to build]
-- g) CHANGE System bar: play button while stopped (Concept 2.1) [ready to build]
-- h) FIX System bar: no size while stopped (Concept 2.1) [ready to build]
-- i) CHANGE System bar: hover and press feedback (Concept 2.1) [ready to build]
-- j) FIX Monitor picture: dragged window jumps at the edge (Concept 2.1) [ready to build]
-- k) NEW Movable window onto monitor 2 (Concept 2.1) [ready to build]
-- l) NEW Strip onto monitor 2 (Concept 2.1) [ready to build]
 
 
 ## 0.4.4
@@ -180,6 +173,29 @@
 ## 0.4.5
 
 - a) CHANGE Movable window: hover and press feedback on its title-bar buttons (Concept 2.1) [built – test]
+
+
+## 0.4.6
+
+- a) FIX Movable window: strip of wallpaper at the bottom (Concept 2.1) [built – test]
+- b) FIX System bar: no size while stopped (Concept 2.1) [built – test]
+- c) FIX Monitor picture: dragged window jumps at the edge (Concept 2.1) [built – test]
+- d) CHANGE System bar: play/stop button without glow (Concept 2.1) [built – test]
+- e) CHANGE System bar: hover and press feedback (Concept 2.1) [built – test]
+- f) NEW Movable window onto other monitors (Concept 2.1) [built – test]
+- g) NEW Strip onto other monitors (Concept 2.1) [built – test]
+
+
+## 0.4.7
+
+- a) CHANGE System bar: "Initiiert …" instead of "Wird aufgebaut …" (Concept 2.1) [ready to build]
+- b) FIX Movable window: title bar "FullscreenBend: <resolution> (<app>)" (Concept 2.1) [waiting for decision]
+- c) CHANGE Monitor picture: dragging the window moves the real window (Concept 2.1) [waiting for decision]
+- d) FIX Movable window on monitor 2 still does not work (Concept 2.1) [ready to build]
+- e) CHANGE System bar: no word "Fenster" in window mode (Concept 2.1) [ready to build]
+- f) FIX Game in windowed mode leaves the movable window (Concept 2.1) [ready to build]
+- g) FIX No hint when the driver is missing (Concept 2.1) [ready to build]
+- h) NEW Configurable hotkeys (Concept 2.1) [waiting for decision]
 
 
 ## Later

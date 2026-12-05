@@ -94,26 +94,28 @@
                 <TabItem x:Name="UseTab">
                     <DockPanel>
                         <Grid DockPanel.Dock="Bottom" HorizontalAlignment="Center" Margin="0,6,8,12">
-                            <Border x:Name="SystemHalo" CornerRadius="26" Background="{DynamicResource Accent}" Opacity="0" Margin="-4" RenderTransformOrigin="0.5,0.5">
-                                <Border.Effect>
-                                    <BlurEffect Radius="22" />
-                                </Border.Effect>
+                            <Border x:Name="SystemCard" Cursor="Hand" CornerRadius="26" Background="#FF2B2D31" BorderThickness="1" Padding="8,8,20,8" RenderTransformOrigin="0.5,0.5">
                                 <Border.RenderTransform>
                                     <ScaleTransform />
                                 </Border.RenderTransform>
-                            </Border>
-                            <Border x:Name="SystemCard" Cursor="Hand" CornerRadius="26" Background="#FF2B2D31" BorderThickness="1" Padding="8,8,20,8">
                                 <StackPanel Orientation="Horizontal">
-                                    <Border x:Name="PowerRing" Width="36" Height="36" CornerRadius="18" BorderThickness="2" Margin="0,0,12,0">
-                                        <Grid>
-                                            <Path x:Name="PowerIcon" Data="{StaticResource IconPower}" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="18" Height="18" Stretch="Uniform" />
-                                            <Ellipse x:Name="BusyArc" Width="36" Height="36" Margin="-2" Stroke="#FFFFD2B0" StrokeThickness="2.5" StrokeDashArray="10 60" StrokeDashCap="Round" Visibility="Collapsed" RenderTransformOrigin="0.5,0.5">
-                                                <Ellipse.RenderTransform>
-                                                    <RotateTransform />
-                                                </Ellipse.RenderTransform>
-                                            </Ellipse>
-                                        </Grid>
-                                    </Border>
+                                    <Grid Width="36" Height="36" Margin="0,0,12,0">
+                                        <Border x:Name="PowerRing" CornerRadius="18" BorderThickness="2">
+                                            <Path x:Name="PowerIcon" Data="{StaticResource IconPlay}" Width="15" Height="15" Stretch="Uniform" RenderTransformOrigin="0.5,0.5">
+                                                <Path.RenderTransform>
+                                                    <TransformGroup>
+                                                        <ScaleTransform />
+                                                        <TranslateTransform />
+                                                    </TransformGroup>
+                                                </Path.RenderTransform>
+                                            </Path>
+                                        </Border>
+                                        <Ellipse x:Name="BusyArc" Stroke="{DynamicResource Accent}" StrokeThickness="2.5" StrokeDashArray="42.2 42.2" Visibility="Collapsed" RenderTransformOrigin="0.5,0.5">
+                                            <Ellipse.RenderTransform>
+                                                <RotateTransform Angle="-90" />
+                                            </Ellipse.RenderTransform>
+                                        </Ellipse>
+                                    </Grid>
                                     <TextBlock x:Name="SystemStateText" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,12,0" />
                                     <TextBlock x:Name="SystemDetailText" Style="{StaticResource MutedText}" FontSize="12.5" VerticalAlignment="Center" />
                                     <TextBlock x:Name="StatusText" Visibility="Collapsed" />

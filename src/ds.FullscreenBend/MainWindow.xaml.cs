@@ -459,8 +459,7 @@ internal partial class MainWindow : Wpf.Window
 
         if (config.Floating && (config.WindowX != running.WindowX || config.WindowY != running.WindowY))
         {
-            var area = DisplayLayout.GetWindowArea(DisplayLayout.GetBand(DisplayLayout.GetPhysicalBounds()), config);
-            _controller.MoveFloatingTo(area.X, area.Y);
+            _controller.MoveFloatingTo(DisplayLayout.GetWindowArea(config));
         }
 
         _controller.SetTarget(config);

@@ -45,6 +45,8 @@ internal static class Texts
         ["SystemStopped"] = ("Gestoppt", "Stopped"),
         ["SystemStrip"] = ("{0} % {1} · virtuelle Anzeige {2} × {3}", "{0} % {1} · virtual display {2} × {3}"),
         ["SystemWindow"] = ("Fenster · virtuelle Anzeige {0} × {1}", "Window · virtual display {0} × {1}"),
+        ["SystemStripMode"] = ("Streifen {1} {0} %", "Strip {1} {0} %"),
+        ["SystemWindowMode"] = ("Fenster", "Window"),
         ["PillActiveWindow"] = ("Aktiv · Fenster · {0} × {1}", "Active · window · {0} × {1}"),
         ["StatusActiveWindow"] = ("Aktiv: verschiebbares Fenster, virtuelle Anzeige {0} × {1}.", "Active: movable window, virtual display {0} × {1}."),
         ["StatusFallbackWindow"] = ("Neue Größe ging nicht – zurück auf {0} × {1}.", "New size failed – back to {0} × {1}."),

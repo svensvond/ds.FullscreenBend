@@ -1,6 +1,6 @@
 # ds.FullscreenBend
 
-Version 0.4.5.0-alpha – determ sense
+Version 0.4.6.0-alpha – determ sense
 
 Any app (e.g. a Citrix session in full screen) runs on a virtual display; ds.FullscreenBend shows its picture on an adjustable part of the main monitor. Next to it there is room for local programs, the mouse moves seamlessly between both.
 
@@ -8,7 +8,7 @@ Any app (e.g. a Citrix session in full screen) runs on a virtual display; ds.Ful
 
 - Glass design (translucent on Windows 11) with selectable accent and base colour; flat program icon in the accent colour; questions as dialogs in the same design. Tabs "Main", "Settings" and "Log" (coloured, filterable by level and text, clearable); monitor picture with real monitors, share and side set by dragging; window size and position remembered; changes take effect with Apply, Reset discards them; info with version and changelog on a click on logo or name; notification area icon with menu.
 - Own virtual display: install, restart and uninstall the driver from the program; the display sits outside on the chosen side, connected on Start, disconnected on Stop/Exit; Start stays disabled until the driver is installed.
-- Start/Stop with the system bar (floating pill with the values, a halo of light while running); footer with Exit, Reset, Apply; with command line or .fb file the area starts at once.
+- Start/Stop with the system bar (floating pill with play/stop button and the values); footer with Exit, Reset, Apply; with command line or .fb file the area starts at once.
 - The mouse only switches when the app on the virtual display has the focus; a click into the area gives it the focus. Windows are moved into the area by letting them go there and dragged out over its edge onto the monitor (Off / with Ctrl / automatic; the window turns half see-through when it changes over).
 - Side (left/right) and share of width (10–95 %); the border can also be dragged on the screen at a grip. Or as a movable window ("Immer oben" switchable) of free size or a fixed 16:9 / 4:3 size. While a new size is set up the area is greyed out with a busy animation until the area and Explorer are ready; the app is fetched afterwards.
 - The area ends above the taskbar. It is a normal window and comes to the front when the app gets the focus. Around the app it shows a plain dark background instead of the wallpaper.

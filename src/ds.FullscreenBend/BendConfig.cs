@@ -1,5 +1,6 @@
 // One bend setup: side, width share, the app to move (program or title pattern) and whether it is moved automatically,
-// and the mode "movable window" (position, size choice, always on top). Saved as .fb file (JSON); old files with
+// the monitor of the strip (device name, empty = primary display) and the mode "movable window" (position, size choice,
+// always on top). Saved as .fb file (JSON); old files with
 // "windowTitle" are read as a title pattern.
 // Depends on: nothing.
 
@@ -31,6 +32,8 @@ internal sealed class BendConfig
     public string Side { get; set; } = "left";
 
     public int Percent { get; set; } = 70;
+
+    public string Monitor { get; set; } = "";
 
     public string Target { get; set; } = "";
 
@@ -98,6 +101,7 @@ internal sealed class BendConfig
         Side = MirrorOnLeft ? "left" : "right";
         Target = (Target ?? "").Trim();
         TargetName ??= "";
+        Monitor ??= "";
         WindowSize = string.IsNullOrWhiteSpace(WindowSize) ? FreeSize : WindowSize;
 
         if (FixedSize is { } size)
@@ -125,7 +129,7 @@ internal sealed class BendConfig
     {
         return Floating == other.Floating && (Floating
             ? WindowWidth == other.WindowWidth && WindowHeight == other.WindowHeight && MirrorOnLeft == other.MirrorOnLeft
-            : Percent == other.Percent && MirrorOnLeft == other.MirrorOnLeft);
+            : Percent == other.Percent && MirrorOnLeft == other.MirrorOnLeft && string.Equals(Monitor, other.Monitor, StringComparison.OrdinalIgnoreCase));
     }
 
     public static BendConfig Load(string path)

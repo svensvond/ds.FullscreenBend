@@ -135,17 +135,17 @@ s) Feedback when pressing a button (0.3.9.16)
    - Checked by me: compiles and starts without errors; not live.
    Result:
 
-t) Monitor picture by dragging (0.4.0)
+t) Monitor picture by dragging (0.4.0, 0.4.6)
    - Where: tab "Start" → card "Virtueller Monitor".
-   - Do: Look at the picture. Drag the white handle; click it and press ← →; turn the mouse wheel over the picture. Drag the orange area to the other half of monitor 1 and let go. Set a small share (10 %) and a large one (95 %). Reset; then Apply with the area running.
-   - Expected: Monitors with black frame and stand on a desk edge, each in its real aspect ratio at the same scale; the number big in the middle (1 = 4K monitor), hidden when a monitor is too small for it; the virtual monitor orange with dashed edge, a cable runs from it to the area. No legend, no rows "Seite" and "Anteil der Breite". The handle changes the share (shown in the area), ← → and the wheel by 1 %; the real monitors stay put. Dropped on the other half, area and virtual monitor change side. The system state shows the values; everything only takes effect with Apply.
+   - Do: Look at the picture. Drag the white handle; click it and press ← →; turn the mouse wheel over the picture. Drag the orange area to the other half of monitor 1 and let go; then onto a half of monitor 2, Apply. Set a small share (10 %) and a large one (95 %). Reset; then Apply with the area running.
+   - Expected: Monitors with black frame and stand on a desk edge, each in its real aspect ratio at the same scale; the number big in the middle (1 = 4K monitor), hidden when a monitor is too small for it; the virtual monitor orange with dashed edge, a cable runs from it to the area. No legend, no rows "Seite" and "Anteil der Breite". The handle changes the share (shown in the area), ← → and the wheel by 1 %; the real monitors stay put. Dropped on the other half, area and virtual monitor change side; while dragging a dashed frame shows where it lands. Dropped on monitor 2, the area lies there (share of monitor 2's width) and after Apply the strip appears on monitor 2. The system state shows the values; everything only takes effect with Apply.
    - Checked by me: builds without errors; not looked at, not live.
    Result:
 
-u) System bar (0.4.0, 0.4.1, 0.4.2, 0.4.4)
+u) System bar (0.4.0, 0.4.1, 0.4.2, 0.4.4, 0.4.6)
    - Where: tab "Start", bottom above the footer.
-   - Do: Click the pill (start), watch it during the setup, then click again (stop); hover over it. Uninstall the driver (or on a machine without it) and click.
-   - Expected: A pill centred above the footer with a round on/off button, "Aktiv" (orange) / "Wird aufgebaut …" / "Gestoppt" and the values (share and side or "Fenster", pixel size) in one line – also when stopped. While "Wird aufgebaut …" a bright arc runs round the on/off ring and the halo pulses faster and softer; while running a halo of light clearly swells and fades around the pill. No message line; the tooltip shows start/stop and the last message. Without driver the pill is faded and does not start.
+   - Do: Hover over the pill, press and hold, let go outside; then click it (start), watch it during the setup, then click again (stop). Uninstall the driver (or on a machine without it) and click.
+   - Expected: A pill centred above the footer, no glow or halo at any time. Stopped: ▶ in a grey ring, "Gestoppt" and only the mode ("Fenster" / "Streifen rechts 27 %"), no size. Mouse-over: the round button gets a light orange background, orange border and ▶; pressed the pill shrinks a little and ▶ sinks in; letting go outside does nothing. "Wird aufgebaut …": ■, an orange ring fills round the button again and again. Running: "Aktiv" orange, the values with pixel size, ■ in an orange ring breathing slowly. The tooltip shows start/stop and the last message. Without driver the pill is faded and does not start.
    - Checked by me: builds without errors; not looked at, not live.
    Result:
 
@@ -189,4 +189,18 @@ aa) Movable window: title-bar buttons (0.4.3, 0.4.5)
    - Do: Look at the taskbar. Click "–" in the title bar of the window; move the mouse over the place where it was; click its taskbar button. Click "×".
    - Expected: Mouse-over lights a surface behind "Immer oben", "–" and "×" ("×" red), pressing makes it darker and the symbol sinks in; letting go outside does nothing. The window has its own taskbar button with the program icon. "–" hides window and frame, the mouse does not jump into the hidden area; the taskbar button brings both back at the same place. "×" stops the area (system bar "Gestoppt"), the program keeps running.
    - Checked by me: builds without errors; not live.
+   Result:
+
+bb) Movable window: dark background to the bottom (0.4.6)
+   - Where: movable window running, no app in it.
+   - Do: Look at the bottom of the window.
+   - Expected: Dark down to the bottom edge, no strip of wallpaper where the taskbar was (may take up to a second after the start).
+   - Checked by me: builds without errors; not live.
+   Result:
+
+cc) Movable window on other monitors (0.4.6)
+   - Where: tab "Start" → monitor picture with "Verschiebbares Fenster" on; and the running window itself.
+   - Do: Drag the window rectangle in the picture against each edge of monitor 1 and back; then onto monitor 2, Apply. Drag the real window at its title bar from monitor 2 back to monitor 1 and again onto monitor 2.
+   - Expected: At an edge the rectangle stops and follows back as soon as the mouse turns, no jump. Over monitor 2 it moves there; if 1920 × 1080 does not fit, it is drawn (and later shown) smaller. Let go on monitor 2 the real window shrinks to fit with the picture scaled down, the virtual display keeps its size; back on monitor 1 it gets its full size again. Mouse into the app works in both sizes.
+   - Checked by me: builds without errors; not live; monitors with different scaling (DPI) not tried.
    Result:

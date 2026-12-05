@@ -96,21 +96,22 @@ internal sealed partial class BendController : IDisposable
 
     public Size GetVirtualSize(BendConfig config)
     {
-        var physical = DisplayLayout.GetPhysicalBounds();
+        var physical = DisplayLayout.GetPhysicalBounds(config);
         return DisplayLayout.GetVirtualSize(physical, DisplayLayout.GetBand(physical), config);
     }
 
     public Rectangle? CurrentArea => _layout?.MirrorArea;
 
-    public void MoveFloatingTo(int x, int y)
+    public void MoveFloatingTo(Rectangle area)
     {
         if (_layout is not { Floating: true } || _floatingFrame == null || _mirrorWindow == null)
             return;
 
-        var area = new Rectangle(x, y, _layout.MirrorArea.Width, _layout.MirrorArea.Height);
         _floatingFrame.Bounds = FloatingFrameWindow.FromArea(area);
-        OnFloatingMoving(area);
-        OnFloatingMoved(area);
+        OnFloatingSizing(area);
+        _config.WindowX = area.X;
+        _config.WindowY = area.Y;
+        WindowChanged?.Invoke(_config.Clone());
     }
 
     public DriverState GetDriverState()
@@ -250,12 +251,12 @@ internal sealed partial class BendController : IDisposable
             var wasRunning = _mirrorWindow != null;
             HoldWindows();
 
-            var physical = DisplayLayout.GetPhysicalBounds();
+            var physical = DisplayLayout.GetPhysicalBounds(config);
             var band = DisplayLayout.GetBand(physical);
             var size = DisplayLayout.GetVirtualSize(physical, band, config);
             Log.Verbose(config.Floating ? $"Apply: window {size.Width} × {size.Height}, band {band}." : $"Apply: {config.Percent} % {config.Side}, band {band}.");
 
-            var area = config.Floating ? DisplayLayout.GetWindowArea(band, config) : DisplayLayout.GetMirrorArea(physical, band, size.Width, config.MirrorOnLeft);
+            var area = config.Floating ? DisplayLayout.GetWindowArea(config) : DisplayLayout.GetMirrorArea(physical, band, size.Width, config.MirrorOnLeft);
 
             if (_layout != null && (config.Floating || _layout.Floating || area.Width < _layout.MirrorArea.Width))
                 HideWindows();
@@ -652,11 +653,19 @@ internal sealed partial class BendController : IDisposable
         Native.SetWindowPos(_mirrorWindow.Handle, IntPtr.Zero, area.X, area.Y, area.Width, area.Height, Native.SWP_NOZORDER | Native.SWP_NOACTIVATE);
     }
 
+    // Let go on another monitor: the window takes the size that fits there (smaller monitor = smaller picture), and back
+    // on a larger one its full size again.
     private void OnFloatingMoved(Rectangle area)
     {
-        _config.WindowX = area.X;
-        _config.WindowY = area.Y;
-        WindowChanged?.Invoke(_config.Clone());
+        var config = _config.Clone();
+        config.WindowX = area.X;
+        config.WindowY = area.Y;
+        var fitted = DisplayLayout.GetWindowArea(config);
+
+        if (fitted.Size != area.Size)
+            Log.Write($"Movable window let go on a monitor where {fitted.Width} Ã— {fitted.Height} fits (was {area.Width} Ã— {area.Height}).");
+
+        MoveFloatingTo(fitted.Size != area.Size ? fitted : area);
     }
 
     private async void OnFloatingResized(Rectangle area)

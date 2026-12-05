@@ -115,11 +115,12 @@ internal sealed class DesktopMirror : IDisposable
             [FeatureLevel.Level_11_0], out _device, out _context).CheckError();
         adapter.Dispose();
 
-        _bufferSize = _layout.MirrorArea.Size;
+        // Full size of the virtual display: a smaller window (smaller monitor, resizing) only scales the picture down.
+        _bufferSize = _layout.VirtualBounds.Size;
         _swapChain = _factory!.CreateSwapChainForHwnd(_device, _windowHandle, new SwapChainDescription1
         {
-            Width = (uint)_layout.MirrorArea.Width,
-            Height = (uint)_layout.MirrorArea.Height,
+            Width = (uint)_bufferSize.Width,
+            Height = (uint)_bufferSize.Height,
             Format = Format.B8G8R8A8_UNorm,
             BufferCount = 3,
             BufferUsage = Usage.RenderTargetOutput,

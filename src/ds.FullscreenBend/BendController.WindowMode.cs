@@ -43,6 +43,7 @@ internal sealed partial class BendController
     {
         HideTaskbars(layout.VirtualBounds);
         ClaimWorkArea(layout.VirtualBounds);
+        _backdropWindow?.CoverWholeDisplay();
         RefreshWindowsInArea(layout.VirtualBounds);
 
         if (_minimizeHook == IntPtr.Zero)

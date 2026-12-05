@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.4.6.0-alpha
+
+### FIX
+
+1. FIX Movable window: no more strip of wallpaper at the bottom – the dark background now covers the whole virtual display, also where the hidden taskbar was.
+2. FIX System bar: while stopped it no longer shows a size, only "Gestoppt" and the mode ("Fenster" / "Streifen rechts 27 %"); the size only while running.
+3. FIX Monitor picture: the dragged window no longer jumps at the edge – it stays inside the monitor and follows the mouse back at once.
+
+### CHANGE
+
+1. CHANGE System bar: play button while stopped, stop symbol while running that breathes slowly; while setting up, the ring around the button fills; no more glow or halo.
+2. CHANGE System bar: mouse-over gives the round button a light orange background, an orange border and symbol; pressing shrinks the pill a little and sinks the symbol in; letting go outside does nothing.
+
+### NEW
+
+1. NEW Movable window on other monitors: drag it in the monitor picture (or at its title bar) onto monitor 2 or any other real monitor; if it does not fit there, it is made smaller and the picture scaled down, back on a larger monitor it gets its full size again.
+2. NEW Strip on other monitors: drag the area in the monitor picture onto a half of monitor 2 (or any other real monitor) – the strip then lies on that monitor and side.
+
 ## 0.4.5.0-alpha
 
 ### CHANGE

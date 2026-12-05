@@ -1,9 +1,11 @@
 // Monitor picture on the "Operation" tab: the real monitors and the virtual one (outside on the chosen side) as monitors
 // with frame and stand on a desk edge, each in its real aspect ratio at one common scale, the number big in the middle
-// (hidden when it does not fit); the virtual monitor orange and dashed, a cable runs from it to the area on monitor 1.
+// (hidden when it does not fit); the virtual monitor orange and dashed, a cable runs from it to the area.
 // Strip: drag the white handle = share of the width (arrow keys after a click on it, or the mouse wheel: 1 %); drag the
-// area to the other half of monitor 1 = other side. Movable window: the window is drawn where it lies; dragging it sets
-// a new position. All of it only edits; "Apply" takes it over. The real monitors stay put while the share changes.
+// area onto a half of any real monitor = that monitor and side. Movable window: the window is drawn where it lies, on
+// any real monitor; dragging it sets a new position (it stays inside the monitor and follows the mouse back at once;
+// over another monitor it moves there, made smaller if it does not fit). All of it only edits; "Apply" takes it over.
+// The real monitors stay put while the share changes.
 // Depends on: DisplayLayout, VirtualDisplay, BendController, AppTheme, Theme.xaml.
 
 using Wpf = System.Windows;
@@ -28,7 +30,14 @@ internal partial class MainWindow
         Window
     }
 
+    private sealed record PicScreen(string Name, Rectangle Real, Wpf.Rect Inner);
+
+    private readonly List<PicScreen> _picScreens = [];
     private Wpf.Rect _picInner;
+    private double _picScale;
+    private Wpf.Point _picLast;
+    private Wpf.Vector _picGrab;
+    private PicScreen? _picHost;
     private Wpf.Rect _picArea;
     private Wpf.Rect _picEdge;
     private double _picScaleX;
@@ -92,6 +101,9 @@ internal partial class MainWindow
             _picDrag = _edit.Floating ? PictureDrag.Window : PictureDrag.Area;
             _handleFocus = false;
             _picWindowStart = CurrentWindowArea();
+            _picLast = point;
+            _picGrab = (point - _picArea.TopLeft) / Math.Max(_picScale, 1e-6);
+            _picHost = ScreenOf(_picWindowStart);
         }
         else
         {
@@ -122,7 +134,6 @@ internal partial class MainWindow
 
         var point = e.GetPosition(Diagram);
         var dx = point.X - _picStart.X;
-        var dy = point.Y - _picStart.Y;
 
         switch (_picDrag)
         {
@@ -137,22 +148,23 @@ internal partial class MainWindow
                 break;
 
             case PictureDrag.Window:
-                _edit.WindowX = _picWindowStart.X + (int)Math.Round(dx / _picScaleX);
-                _edit.WindowY = _picWindowStart.Y + (int)Math.Round(dy / _picScaleY);
-                OnEdited();
+                DragWindow(point);
                 break;
         }
     }
 
     private void OnPictureUp(object sender, WpfInput.MouseButtonEventArgs e)
     {
-        if (_picDrag == PictureDrag.Area)
+        if (_picDrag == PictureDrag.Area && ColumnAt(e.GetPosition(Diagram).X) is { } target)
         {
-            var point = e.GetPosition(Diagram);
-            var otherHalf = (point.X > _picInner.Left + _picInner.Width / 2) == _edit.MirrorOnLeft;
+            var onLeft = e.GetPosition(Diagram).X < target.Inner.Left + target.Inner.Width / 2;
+            var monitor = IsPrimary(target) ? "" : target.Name;
 
-            if (otherHalf)
-                _edit.MirrorOnLeft = !_edit.MirrorOnLeft;
+            if (onLeft != _edit.MirrorOnLeft || !string.Equals(monitor, _edit.Monitor, StringComparison.OrdinalIgnoreCase))
+            {
+                _edit.MirrorOnLeft = onLeft;
+                _edit.Monitor = monitor;
+            }
         }
 
         _picDrag = PictureDrag.None;
@@ -174,8 +186,64 @@ internal partial class MainWindow
 
     private Rectangle CurrentWindowArea()
     {
-        var physical = DisplayLayout.GetPhysicalBounds();
-        return DisplayLayout.GetWindowArea(DisplayLayout.GetBand(physical), _edit);
+        return DisplayLayout.GetWindowArea(_edit);
+    }
+
+    // Within one monitor the window moves by the mouse's steps and stops at the edges, so it follows back at once; over
+    // another monitor it is put under the mouse there (smaller if it does not fit).
+    private void DragWindow(Wpf.Point point)
+    {
+        if (_picScale <= 0 || ColumnAt(point.X) is not { } host)
+            return;
+
+        var current = CurrentWindowArea();
+        var band = DisplayLayout.GetBand(host.Real);
+        var size = DisplayLayout.FitInto(band, _edit.WindowWidth, _edit.WindowHeight);
+        double x, y;
+
+        if (_picHost != null && host.Name == _picHost.Name)
+        {
+            x = current.X + (point.X - _picLast.X) / _picScale;
+            y = current.Y + (point.Y - _picLast.Y) / _picScale;
+        }
+        else
+        {
+            x = host.Real.Left + (point.X - host.Inner.Left) / _picScale - Math.Min(_picGrab.X, size.Width);
+            y = host.Real.Top + (point.Y - host.Inner.Top) / _picScale - Math.Min(_picGrab.Y, size.Height) + FloatingFrameWindow.TitleHeight;
+        }
+
+        var left = (int)Math.Round(Math.Clamp(x, band.Left, Math.Max(band.Left, band.Right - size.Width)));
+        var top = (int)Math.Round(Math.Clamp(y, band.Top + FloatingFrameWindow.TitleHeight, Math.Max(band.Top + FloatingFrameWindow.TitleHeight, band.Bottom - size.Height)));
+
+        _picLast = point;
+        _picHost = host;
+
+        if (left == _edit.WindowX && top == _edit.WindowY)
+            return;
+
+        _edit.WindowX = left;
+        _edit.WindowY = top;
+        OnEdited();
+    }
+
+    private PicScreen? ColumnAt(double x)
+    {
+        if (_picScreens.Count == 0)
+            return null;
+
+        return _picScreens.FirstOrDefault(screen => x >= screen.Inner.Left - Gap / 2 - FrameSide && x <= screen.Inner.Right + Gap / 2 + FrameSide)
+            ?? _picScreens.MinBy(screen => Math.Min(Math.Abs(x - screen.Inner.Left), Math.Abs(x - screen.Inner.Right)));
+    }
+
+    private PicScreen? ScreenOf(Rectangle area)
+    {
+        var host = DisplayLayout.GetHostScreen(area);
+        return _picScreens.FirstOrDefault(screen => screen.Real == host) ?? _picScreens.FirstOrDefault(IsPrimary);
+    }
+
+    private static bool IsPrimary(PicScreen screen)
+    {
+        return screen.Real == DisplayLayout.GetPhysicalBounds();
     }
 
 
@@ -191,10 +259,11 @@ internal partial class MainWindow
 
         AddDesk(width, height, deskTop);
 
-        var physical = DisplayLayout.GetPhysicalBounds();
+        var primary = DisplayLayout.GetPhysicalBounds();
+        var physical = DisplayLayout.GetPhysicalBounds(_edit);
         var band = DisplayLayout.GetBand(physical);
-        var deviceName = VirtualDisplay.FindDeviceName();
-        var screens = DisplayLayout.GetRealScreens(physical, deviceName).OrderBy(r => r.Left).ToList();
+        var hostScreens = DisplayLayout.GetHostScreens().OrderBy(screen => screen.Bounds.Left).ToList();
+        var screens = hostScreens.Select(screen => screen.Bounds).ToList();
         var virtualSize = _controller.GetVirtualSize(_edit);
         var maxVirtual = _edit.Floating ? virtualSize.Width : (int)(physical.Width * BendConfig.MaxPercent / 100.0);
 
@@ -213,17 +282,16 @@ internal partial class MainWindow
 
         var x = realsLeft;
         var number = 2;
-        var mainOuter = Wpf.Rect.Empty;
+        _picScreens.Clear();
 
-        foreach (var screen in screens)
+        foreach (var (name, screen) in hostScreens)
         {
             var outer = new Wpf.Rect(x, bottom - (screen.Height * scale + FrameSide + FrameBottom), Outer(screen.Size), screen.Height * scale + FrameSide + FrameBottom);
-            var label = screen == physical ? "1" : (number++).ToString();
-            AddMonitor(outer, label, false, screen == physical && physical.Width >= 3840 ? "4K" : null);
+            var label = screen == primary ? "1" : (number++).ToString();
+            AddMonitor(outer, label, false, screen.Width >= 3840 ? "4K" : null);
 
-            if (screen == physical)
-                mainOuter = outer;
-
+            var inner = new Wpf.Rect(outer.Left + FrameSide, outer.Top + FrameSide, outer.Width - 2 * FrameSide, outer.Height - FrameSide - FrameBottom);
+            _picScreens.Add(new PicScreen(name, screen, inner));
             x += outer.Width + Gap;
         }
 
@@ -233,14 +301,20 @@ internal partial class MainWindow
         var virtualOuter = new Wpf.Rect(virtualLeft, bottom - virtualHeight, virtualOuterWidth, virtualHeight);
         AddMonitor(virtualOuter, number.ToString(), true, null);
 
-        _picInner = new Wpf.Rect(mainOuter.Left + FrameSide, mainOuter.Top + FrameSide, mainOuter.Width - 2 * FrameSide, mainOuter.Height - FrameSide - FrameBottom);
-        _picScaleX = _picInner.Width / physical.Width;
-        _picScaleY = _picInner.Height / physical.Height;
+        _picScale = scale;
 
         if (_edit.Floating)
-            DrawWindowArea(physical);
+        {
+            DrawWindowArea();
+        }
         else
+        {
+            var host = _picScreens.FirstOrDefault(screen => screen.Real == physical) ?? _picScreens[0];
+            _picInner = host.Inner;
+            _picScaleX = _picInner.Width / physical.Width;
+            _picScaleY = _picInner.Height / physical.Height;
             DrawStripArea(physical, band);
+        }
 
         AddCable(new Wpf.Point(virtualOuter.Left + virtualOuter.Width / 2, virtualOuter.Bottom), new Wpf.Point(_picArea.Left + _picArea.Width / 2, _picInner.Bottom), deskTop);
     }
@@ -254,12 +328,26 @@ internal partial class MainWindow
 
         if (_picDrag == PictureDrag.Area)
         {
-            left = Math.Clamp(left + _picAreaShift, _picInner.Left, _picInner.Right - areaWidth);
-            var drop = _edit.MirrorOnLeft ? new Wpf.Rect(_picInner.Right - areaWidth, top, areaWidth, areaHeight) : new Wpf.Rect(_picInner.Left, top, areaWidth, areaHeight);
-            var otherHalf = (_picStart.X + _picAreaShift > _picInner.Left + _picInner.Width / 2) == _edit.MirrorOnLeft;
+            var first = _picScreens.Min(screen => screen.Inner.Left);
+            var last = _picScreens.Max(screen => screen.Inner.Right);
+            left = Math.Clamp(left + _picAreaShift, first, Math.Max(first, last - areaWidth));
+            var mouseX = _picStart.X + _picAreaShift;
 
-            if (otherHalf)
-                AddShape(new WpfShapes.Rectangle { Width = drop.Width, Height = drop.Height, Stroke = Accent(), StrokeThickness = 2, StrokeDashArray = [3, 2] }, drop.Left, drop.Top);
+            if (ColumnAt(mouseX) is { } target)
+            {
+                var onLeft = mouseX < target.Inner.Left + target.Inner.Width / 2;
+                var sameMonitor = target.Inner == _picInner;
+
+                if (!sameMonitor || onLeft != _edit.MirrorOnLeft)
+                {
+                    var targetBand = DisplayLayout.GetBand(target.Real);
+                    var dropWidth = Math.Round(target.Inner.Width * _edit.Percent / 100.0);
+                    var dropTop = target.Inner.Top + (targetBand.Top - target.Real.Top) * _picScale;
+                    var dropHeight = targetBand.Height * _picScale;
+                    var dropLeft = onLeft ? target.Inner.Left : target.Inner.Right - dropWidth;
+                    AddShape(new WpfShapes.Rectangle { Width = dropWidth, Height = dropHeight, Stroke = Accent(), StrokeThickness = 2, StrokeDashArray = [3, 2] }, dropLeft, dropTop);
+                }
+            }
         }
 
         _picArea = new Wpf.Rect(left, top, areaWidth, areaHeight);
@@ -287,11 +375,17 @@ internal partial class MainWindow
         AddShape(handle, edgeX - 5, top + (areaHeight - 22) / 2);
     }
 
-    private void DrawWindowArea(Rectangle physical)
+    private void DrawWindowArea()
     {
         var area = _controller.IsRunning && _controller.CurrentArea is { } live && _picDrag == PictureDrag.None && _edit.WindowX == _settings.Bend.WindowX && _edit.WindowY == _settings.Bend.WindowY
             ? live
             : CurrentWindowArea();
+
+        var host = (_picDrag == PictureDrag.Window ? _picHost : null) ?? ScreenOf(area) ?? _picScreens[0];
+        var physical = host.Real;
+        _picInner = host.Inner;
+        _picScaleX = _picScale;
+        _picScaleY = _picScale;
 
         var left = _picInner.Left + (area.Left - physical.Left) * _picScaleX;
         var top = _picInner.Top + (area.Top - FloatingFrameWindow.TitleHeight - physical.Top) * _picScaleY;

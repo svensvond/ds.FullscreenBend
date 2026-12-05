@@ -211,13 +211,21 @@
 - u) CHANGE Footer bar: only the version on the far left (Concept 2.1) [built – test]
 - v) CHANGE "Bereich" instead of "Streifen" (Concept 2.1) [built – test]
 - w) CHANGE System bar: new button, messages as toasts (Concept 2.1) [built – test]
-- x) CHANGE System bar: ring button K7, larger (Concept 2.1) [in progress]
-- y) NEW Info: copyright line "© 2026 Deep Subsystem" (Concept 2.1) [in progress]
-- z) CHANGE No "Bereit" message (Concept 2.1) [in progress]
+- x) CHANGE System bar: ring button K7, larger (Concept 2.1) [built – test]
+- y) NEW Info: copyright line "© 2026 Deep Subsystem" (Concept 2.1) [built – test]
+- z) CHANGE No "Bereit" message (Concept 2.1) [built – test]
 - aa) FIX Target choice: pattern "notepad*" finds nothing (Concept 2.1) [waiting for decision]
-- ab) CHANGE Footer: only Exit on "Start", floating OK/Verwerfen in the settings (Concept 2.1) [in progress]
+- ab) CHANGE Footer: only Exit on "Start", floating OK/Verwerfen in the settings (Concept 2.1) [built – test]
+- ae) CHANGE Frame: only on / off (Concept 2.1) [ready to build]
+- af) CHANGE Missing driver: only the card instead of the ring (Concept 2.1) [ready to build]
 - ac) FIX Ship the driver license text (Concept 1) [built – test]
-- ad) NEW Own license: nobody may earn money with the program (Concept 1) [waiting for decision]
+- ad) NEW Own license: nobody may earn money with the program (Concept 1) [ready to build]
+
+
+## 0.5.0 (proposal)
+
+- ai) NEW Releases on GitHub: ZIP per version with checksum and changes (Concept 2.2) [waiting for decision]
+- aj) NEW Update from inside the program: notice of a new version, install with one click (Concept 2.2) [waiting for decision]
 
 
 ## Later

@@ -491,6 +491,27 @@
 
     <!-- Plain button (app picker): no frame, light surface on mouse-over -->
 
+    <!-- "Beenden" at the left of the footer bar: red text with icon, light red background under the mouse -->
+    <Style x:Key="FooterExitButton" TargetType="Button">
+        <Setter Property="Foreground" Value="#FFF87171" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Box" Background="Transparent" CornerRadius="6" Padding="6,2">
+                        <ContentPresenter VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Box" Property="Background" Value="#33EF4444" />
+                            <Setter Property="Foreground" Value="#FFFCA5A5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="PlainButton" TargetType="Button">
         <Setter Property="Foreground" Value="{StaticResource Text}" />
         <Setter Property="Cursor" Value="Hand" />

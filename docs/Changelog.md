@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.11.0-alpha
+
+### CHANGE
+
+1. CHANGE System bar: the start/stop button is now a large ring with the power symbol (88 px), the state in bold below it and the values under that. Stopped: grey ring, under the mouse orange; setting up: an orange line runs round the ring; running: green ring and symbol with a softly pulsing green glow; without driver red. The setting "Startknopf" (Taste / Leuchtscheibe) is gone.
+2. CHANGE Footer: the bar with Exit, Reset and Apply is gone. "Beenden" is at the far left of the footer bar before the version. While something has changed, a capsule floats at the bottom centre with "Änderungen nicht übernommen", "Verwerfen" and "OK" – in the settings and on "Start".
+3. CHANGE No "Bereit" message at program start any more; only "Treiber fehlt" still appears when the driver is missing.
+
+### NEW
+
+1. NEW Info: "© 2026 Deep Subsystem" at the bottom left of the info dialog.
+
 ## 0.4.10.0-alpha
 
 ### FIX

@@ -2,14 +2,14 @@
 
 ## Current state
 
-0.4.10.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
+0.4.11.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
 
-- 0.4.9 committed locally (not pushed); 0.4.10.0 built (no errors or warnings), in publish (05.12.), starts; not tested live.
-- 0.4.10: new start/stop button ("Taste" or "Leuchtscheibe", in the settings) with a running line while setting up and a green glow while running; only "Gestoppt" when stopped; footer bar only with version and company; messages as toasts; "Bereich" instead of "Streifen".
+- 0.4.10 committed locally (not pushed); 0.4.11.0 built (no errors or warnings), in publish (05.12.); not started, not tested live.
+- 0.4.11: large ring button (K7) on "Start"; "Beenden" in the footer bar; floating "Verwerfen"/"OK" while something has changed; no "Bereit" message; "© 2026 Deep Subsystem" in the info.
 
 Next:
-- Sven tests u, m, gg, hh (and the open older ones).
-- Open: program file icon, title bar text, configurable hotkeys, Explorer restart on resizing, automatic moving.
+- Sven tests u, gg, hh, jj (and the open older ones).
+- Open: target pattern "notepad*", own license, program file icon, title bar text, configurable hotkeys, Explorer restart on resizing, automatic moving.
 
 ## Inbox
 
@@ -43,20 +43,24 @@ Next:
    - Should a pattern with * also match the program name (e.g. "notepad*" → notepad.exe), both in the dialog and when moving automatically, as well as the window title?
    Answer:
 
-8. NEW Own license for FullscreenBend (point ah)
-   - May a company use it at work for free (e.g. a trader on his work PC)? A yes – only selling, paid passing on and paid services are forbidden; B no – only private and non-profit use, companies need your permission.
-   Answer:
-
-9. NEW Own license for FullscreenBend (point ah)
-   - Should the source code be readable by others? A yes, public repository, no selling (ready-made text: "PolyForm Noncommercial 1.0.0", fits B in the question above); B no, only the program, as freeware with our own short terms.
-   Answer:
-
-10. NEW Own license for FullscreenBend (point ah)
-   - May others pass the program on for free (unchanged, with license file), e.g. upload it to a download site, or only you distribute it?
-   Answer:
-
-11. NEW License for FullscreenBend (Concept 1 Approach)
+8. NEW License for FullscreenBend (Concept 1 Approach)
    - Correct the info window entry for the driver from "MikeTheTech, MIT" to "Copyright (c) 2024 Virtual Display, MIT"? (The license file itself is shipped since 0.4.10.)
+   Answer:
+
+10. NEW Releases on GitHub (point ai)
+   - What goes into the ZIP? A like today (about 5 MB, the PC needs the ".NET 8 Desktop Runtime", the program names it with a link if it is missing; recommended); B everything included (about 70 MB, nothing to install).
+   Answer:
+
+11. NEW Update from inside the program (point aj)
+   - How is it installed? A ZIP as today, the program unpacks itself next to its exe: small updater of our own, no installer, no new dependency (recommended); B installer with the library "Velopack": setup file, program in the user's folder, start menu entry, small delta updates – but a new dependency and a different way of installing.
+   Answer:
+
+12. NEW Update from inside the program (point aj)
+   - When does it look and what does it do? Proposal: at start and then once a day; if there is a newer version a hint "Update 0.5.1" in the footer bar next to the version plus a toast; click → dialog with the changes and "Jetzt aktualisieren" / "Später"; a switch "Nach Updates suchen" in the settings (default on). Like that, or install by itself at exit?
+   Answer:
+
+13. NEW Update from inside the program (point aj)
+   - All versions are "-alpha" today. Should the program offer pre-releases as updates (A always, recommended while everything is alpha; B only with a switch "Vorabversionen" in the settings)?
    Answer:
 
 ## Details (0.4.3)
@@ -89,32 +93,30 @@ af) FIX Target choice: pattern "notepad*" finds nothing (Concept 2.1, Plan 0.4.7
 
 ### CHANGE
 
-ae) CHANGE No "Bereit" message (Concept 2.1, Plan 0.4.7 z)
-   - Status: in progress
-   - What: at program start the message "Bereit – „Start“ baut den virtuellen Bereich auf." appears; it is not needed, neither at start nor elsewhere.
-   - Decided: the message is dropped; at start no toast appears (only "Treiber fehlt" when the driver is missing).
+ak) CHANGE Frame: only on / off (Concept 2.1, Plan 0.4.7 ae)
+   - Status: ready to build
+   - What: the setting "Rahmen" offers only on and off; on = "Akzentlinie" (line, capsule, thin frame). "Glas-Griff" falls away.
+   - Decided: a switch like "Explorer neu starten"; a saved "Glas-Griff" becomes on.
 
-ac) CHANGE System bar: ring button K7, larger (Concept 2.1, Plan 0.4.7 x)
-   - Status: in progress
-   - Mockup: http://127.0.0.1:8779/start-k7.html (earlier: system-button.html, K7)
-   - What: instead of "Taste"/"Leuchtscheibe" (0.4.10) the ring button K7 – a large ring with the power symbol, the state and values below; the 0.4.10 button is much too small.
-   - Decided: K7 instead of K4/K10; ring 88 px as in the mockup; the setting "Startknopf" goes away (assumed at "los", the question was still open).
-
-ag) CHANGE Footer: only Exit on "Start", floating OK/Verwerfen in the settings (Concept 2.1, Plan 0.4.7 ab)
-   - Status: in progress
-   - Mockup: http://127.0.0.1:8779/floating-actions.html
-   - What: the footer with Exit, Reset and Apply is not needed on the main screen; there only an Exit button. In the settings floating buttons "OK" and "Verwerfen" instead.
-   - Decided: E3 – "Beenden" at the far left of the footer bar before the version; S2 – floating capsule at the bottom centre with "n Änderung(en) nicht übernommen", "Verwerfen" and "OK", only while something has changed; it also appears on "Start" for changes there (assumed at "los", the question was still open).
+al) CHANGE Missing driver: only the card instead of the ring (Concept 2.1, Plan 0.4.7 af)
+   - Status: ready to build
+   - What: without driver the ring with "Treiber fehlt / zuerst installieren" is shown below the card "Treiber erforderlich"; the card also overlaps the card "Ziel" above it.
+   - Decided: without driver only the card "Treiber erforderlich" in the place of the ring; ring and its texts are hidden until the driver is installed. The card no longer overlaps "Ziel".
 
 ### NEW
 
-ad) NEW Info: copyright line (Concept 2.1, Plan 0.4.7 y)
-   - Status: in progress
-   - What: the info dialog shows "© 2026 Deep Subsystem" (small, muted, at the bottom).
-
 ah) NEW Own license for FullscreenBend (Concept 1, Plan 0.4.7 ad)
+   - Status: ready to build
    - What: a license file of our own (LICENSE.txt in the repository and next to the program), named in README and the info dialog.
-   - Decided: nobody may earn money with the program – no selling, no paid passing on, no paid service built on it. Open source licenses (MIT, Apache, GPL) drop out, since they all allow that.
+   - Decided: nobody may earn money with the program – no selling, no paid passing on, no paid service built on it. Open source licenses (MIT, Apache, GPL) drop out, since they all allow that. Only private and non-profit use is free; companies need permission from Deep Subsystem. The source code is public; license text "PolyForm Noncommercial 1.0.0" unchanged, so others may pass program and source on for free and non-commercially, with the license file and "Copyright 2026 Deep Subsystem".
+
+ai) NEW Releases on GitHub (Concept 2.2, Plan 0.5.0 ai)
+   - What: every version as a release on GitHub: ZIP with program, driver and license files, checksum, changes from the changelog; tag `v<version>`.
+   - Decided: GitHub builds the release itself (GitHub Actions) when Sven pushes a version tag, only for tags on main (a tag on another branch is refused, no release); pushing tags and publishing stay with Sven.
+
+aj) NEW Update from inside the program (Concept 2.2, Plan 0.5.0 aj)
+   - What: the program finds a newer release on GitHub, shows it with its changes and updates itself after a click (download, checksum, stop area, replace, restart); settings, log and driver stay untouched.
+   - Mockup: after the questions on releases and update are answered (hint in the footer bar, update dialog).
 
 m) NEW Configurable hotkeys (Concept 2.1, Plan 0.4.7 h)
    - What: the hotkeys (today fixed: Ctrl+Alt+F11 "Fenster holen", Ctrl+Alt+F12 "Beenden") can be changed in the settings.

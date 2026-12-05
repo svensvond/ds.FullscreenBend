@@ -72,7 +72,7 @@
                 </StackPanel>
             </Grid>
 
-            <!-- Footer bar: version, company -->
+            <!-- Footer bar: exit, version, company -->
             <Border DockPanel.Dock="Bottom" Background="#33000000" BorderBrush="{StaticResource Edge}" BorderThickness="0,1,0,0">
                 <DockPanel Height="30" Margin="14,0">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
@@ -89,6 +89,13 @@
                         </Canvas>
                         <TextBlock Text="Deep Subsystem" Foreground="{StaticResource Muted}" FontSize="11.5" VerticalAlignment="Center" />
                     </StackPanel>
+                    <Button x:Name="QuitButton" Style="{StaticResource FooterExitButton}" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource Glyph}" Data="{StaticResource IconQuit}" Width="13" Height="13" Stretch="Uniform" StrokeThickness="1.7" VerticalAlignment="Center" />
+                            <TextBlock x:Name="QuitText" FontSize="11.5" Margin="6,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Border Width="1" Height="14" Background="{StaticResource Edge2}" Margin="10,0,12,0" VerticalAlignment="Center" />
                     <Border x:Name="VersionBadge" Cursor="Hand" Background="Transparent" VerticalAlignment="Center" HorizontalAlignment="Left">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock x:Name="VersionNumberText" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Text}" />
@@ -98,57 +105,34 @@
                 </DockPanel>
             </Border>
 
-            <!-- Footer -->
-            <Border DockPanel.Dock="Bottom" Margin="16,4,16,14" Padding="8" CornerRadius="27" Background="{StaticResource Glass2}" BorderBrush="{StaticResource Edge}" BorderThickness="1">
-                <DockPanel LastChildFill="False">
-                    <Button DockPanel.Dock="Left" x:Name="QuitButton" Style="{StaticResource ExitIconButton}">
-                        <Path Style="{StaticResource Glyph}" Data="{StaticResource IconQuit}" />
-                    </Button>
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                        <Button x:Name="ResetButton" Style="{StaticResource IconButton}" Margin="0,0,8,0">
-                            <Path Style="{StaticResource Glyph}" Data="{StaticResource IconReset}" />
-                        </Button>
-                        <Button x:Name="ApplyButton" Style="{StaticResource IconButton}">
-                            <Path Style="{StaticResource Glyph}" Data="{StaticResource IconApply}" />
-                        </Button>
-                    </StackPanel>
-                </DockPanel>
-            </Border>
-
             <TabControl x:Name="Tabs" Margin="16,0,8,4" SelectedIndex="0">
 
                 <!-- Operation -->
                 <TabItem x:Name="UseTab">
                     <DockPanel>
-                        <Grid DockPanel.Dock="Bottom" HorizontalAlignment="Center" Margin="0,6,8,12">
+                        <Grid DockPanel.Dock="Bottom" HorizontalAlignment="Center" Margin="0,6,8,58">
                             <Border x:Name="SystemCard" Cursor="Hand" Background="Transparent" Padding="4">
-                                <StackPanel Orientation="Horizontal">
-                                    <Grid x:Name="PowerHost" Width="60" Height="60" Margin="0,0,12,0" RenderTransformOrigin="0.5,0.5">
+                                <StackPanel>
+                                    <Grid x:Name="PowerHost" Width="104" Height="104" HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5">
                                         <Grid.RenderTransform>
                                             <ScaleTransform />
                                         </Grid.RenderTransform>
-                                        <Border x:Name="PowerHalo" Width="46" Height="46" Background="#FF22C55E" Opacity="0" IsHitTestVisible="False">
-                                            <Border.Effect>
-                                                <BlurEffect Radius="18" />
-                                            </Border.Effect>
-                                        </Border>
-                                        <Border x:Name="PowerBase" Width="46" Height="46" Background="#FF17181A">
-                                            <Border.RenderTransform>
-                                                <TranslateTransform Y="3" />
-                                            </Border.RenderTransform>
-                                        </Border>
-                                        <Border x:Name="PowerKey" Width="46" Height="46">
-                                            <Border.RenderTransform>
-                                                <TranslateTransform />
-                                            </Border.RenderTransform>
-                                            <Path x:Name="PowerIcon" Data="{StaticResource IconPlay}" Width="17" Height="17" Stretch="Uniform" />
-                                        </Border>
-                                        <Rectangle x:Name="BusyLine" Width="56" Height="56" Stroke="{DynamicResource Accent}" StrokeThickness="2.5" StrokeDashCap="Round" Visibility="Collapsed" IsHitTestVisible="False" />
+                                        <Ellipse x:Name="PowerHalo" Width="88" Height="88" Fill="#FF22C55E" Opacity="0" IsHitTestVisible="False">
+                                            <Ellipse.Effect>
+                                                <BlurEffect Radius="26" />
+                                            </Ellipse.Effect>
+                                        </Ellipse>
+                                        <Ellipse x:Name="PowerFace" Width="82" Height="82" />
+                                        <Ellipse x:Name="PowerRing" Width="88" Height="88" StrokeThickness="4" />
+                                        <Ellipse x:Name="BusyLine" Width="88" Height="88" StrokeThickness="4" Stroke="{DynamicResource Accent}" StrokeDashCap="Round" StrokeDashArray="15 54" Visibility="Collapsed" IsHitTestVisible="False" RenderTransformOrigin="0.5,0.5">
+                                            <Ellipse.RenderTransform>
+                                                <RotateTransform />
+                                            </Ellipse.RenderTransform>
+                                        </Ellipse>
+                                        <Path x:Name="PowerIcon" Data="M9,2.5 L9,8.5 M5.2,4.8 A6,6 0 1 0 12.8,4.8" Width="30" Height="30" Stretch="Uniform" StrokeThickness="2.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
                                     </Grid>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock x:Name="SystemStateText" FontSize="16" FontWeight="Bold" />
-                                        <TextBlock x:Name="SystemDetailText" Style="{StaticResource MutedText}" FontSize="11.5" Margin="0,1,0,0" />
-                                    </StackPanel>
+                                    <TextBlock x:Name="SystemStateText" FontSize="17" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                    <TextBlock x:Name="SystemDetailText" Style="{StaticResource MutedText}" FontSize="12" HorizontalAlignment="Center" Margin="0,2,0,0" />
                                     <TextBlock x:Name="StatusText" Visibility="Collapsed" />
                                 </StackPanel>
                             </Border>
@@ -232,7 +216,7 @@
 
                 <!-- Settings -->
                 <TabItem x:Name="SettingsTab">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,8,64">
                         <StackPanel>
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
@@ -246,15 +230,6 @@
                                         <TextBlock x:Name="BaseLabel" Style="{StaticResource RowLabel}" />
                                         <StackPanel x:Name="BaseTiles" Orientation="Horizontal" VerticalAlignment="Center" />
                                         <TextBlock x:Name="BaseName" Style="{StaticResource MutedText}" FontSize="12.5" Margin="4,0,0,0" />
-                                    </StackPanel>
-                                    <StackPanel Style="{StaticResource Row}">
-                                        <TextBlock x:Name="StartButtonLabel" Style="{StaticResource RowLabel}" />
-                                        <Border Style="{StaticResource SegmentBox}">
-                                            <StackPanel Orientation="Horizontal">
-                                                <RadioButton x:Name="StartButtonKey" Style="{StaticResource Segment}" GroupName="StartButton" />
-                                                <RadioButton x:Name="StartButtonDisc" Style="{StaticResource Segment}" GroupName="StartButton" />
-                                            </StackPanel>
-                                        </Border>
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource Row}">
                                         <TextBlock x:Name="LanguageLabel" Style="{StaticResource RowLabel}" />
@@ -421,6 +396,20 @@
                 <DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.45" />
             </Border.Effect>
             <TextBlock x:Name="ToastText" FontSize="12.5" TextWrapping="Wrap" TextAlignment="Center" />
+        </Border>
+
+        <!-- Floating OK / Verwerfen while something has changed -->
+        <Border x:Name="ChangesBar" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,44" Padding="18,7,7,7" CornerRadius="24"
+                Background="#FF33353B" BorderBrush="{StaticResource Edge2}" BorderThickness="1" Visibility="Collapsed">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="24" ShadowDepth="6" Opacity="0.5" />
+            </Border.Effect>
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#x25CF;" Foreground="{DynamicResource Accent}" FontSize="10" VerticalAlignment="Center" Margin="0,0,7,0" />
+                <TextBlock x:Name="ChangesText" Style="{StaticResource MutedText}" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,14,0" />
+                <Button x:Name="ResetButton" />
+                <Button x:Name="ApplyButton" Style="{StaticResource FillButton}" Margin="0" Padding="20,0" />
+            </StackPanel>
         </Border>
         </Grid>
     </Border>

@@ -142,11 +142,11 @@ t) Monitor picture by dragging (0.4.0, 0.4.6)
    - Checked by me: builds without errors; not looked at, not live.
    Result:
 
-u) System bar (0.4.0, 0.4.1, 0.4.2, 0.4.4, 0.4.6, 0.4.7, 0.4.9, 0.4.10)
-   - Where: tab "Start", bottom above the footer; tab "Einstellungen" → "Aussehen" → "Startknopf".
-   - Do: With "Taste" and then "Leuchtscheibe" (each takes effect at once, kept with Apply): hover over the button, press and hold, let go outside; click (start), watch the setup, click again (stop). Uninstall the driver (or on a machine without it) and look.
-   - Expected: Taste = rounded key on a dark base; Leuchtscheibe = round domed disc. Beside it the state in bold, the values below. Stopped: ▶, only "Gestoppt" (no mode, no share). Mouse-over: orange border and ▶; pressed the button shrinks a little; letting go outside does nothing. "Initiiert …" (orange): ■ and an orange line running round the button. Running: button green (Taste pressed in), ■ white, "Aktiv" green, values with pixel size below ("39 % links · virtuelle Anzeige 1496 × 2112", window mode only "virtuelle Anzeige …"); a soft green glow pulses slowly round the button. Without driver: faded, red "Treiber fehlt", "zuerst installieren" below, does not start (see ee).
-   - Checked by me: builds without errors, the program starts; not looked at, not live.
+u) System bar (0.4.0, 0.4.1, 0.4.2, 0.4.4, 0.4.6, 0.4.7, 0.4.9, 0.4.10, 0.4.11)
+   - Where: tab "Start", bottom centre.
+   - Do: Hover over the ring, press and hold, let go outside; click it (start), watch the setup, click again (stop). Uninstall the driver (or on a machine without it) and look.
+   - Expected: A large ring (about 88 px) with the power symbol, the state in bold below it, the values under that. Stopped: grey ring, only "Gestoppt"; mouse-over: ring and symbol orange; pressed the ring shrinks a little; letting go outside does nothing. "Initiiert …" (orange): an orange line runs round the ring. Running: ring and symbol green, "Aktiv" green, below e.g. "39 % rechts · virtuelle Anzeige 1496 × 2112" (window mode only "virtuelle Anzeige …"); a soft green glow pulses slowly round the ring. Without driver: faded, red ring, red "Treiber fehlt", "zuerst installieren" below, does not start (see ee). No setting "Startknopf" in the settings any more.
+   - Checked by me: builds without errors; not started, not looked at, not live.
    Result:
 
 v) Movable window (0.4.0, 0.4.1)
@@ -227,18 +227,18 @@ ff) Target instead of app, bin button (0.4.8)
    - Checked by me: builds without errors; not looked at, not live.
    Result:
 
-gg) New icon, header, footer bar and info dialog (0.4.8, 0.4.9, 0.4.10)
+gg) New icon, header, footer bar and info dialog (0.4.8, 0.4.9, 0.4.10, 0.4.11)
    - Where: title bar, taskbar, notification area, program file in Explorer; bottom edge of the main window; click on the version or the program icon.
-   - Do: Look at the icon everywhere, also after changing the accent colour; look at the footer bar; click the version; in the info click the driver name.
-   - Expected: Icon = monitor outline with a lighter strip on the right, in the accent colour (the program file in orange). Header: only icon, name and the window buttons. Footer bar under Exit / Reset / Apply: left only "v0.4.10.0 alpha" (click → info), right the company mark and "Deep Subsystem"; no program name, no message. Info: dark band with the Deep Subsystem logo, then icon, name, version badge, the driver as a link (opens the GitHub page of the Virtual Display Driver), settings, log, "Changelog".
-   - Checked by me: builds without errors; the program file icon looked at as picture; the rest not looked at, not live.
+   - Do: Look at the icon everywhere, also after changing the accent colour; look at the footer bar, hover over and click "Beenden" (with the area running, the question comes); click the version; in the info click the driver name.
+   - Expected: Icon = monitor outline with a lighter strip on the right, in the accent colour. Header: only icon, name and the window buttons. No bar with Exit / Reset / Apply any more. Footer bar: left "Beenden" in red with the door icon (light red under the mouse), a divider, "v0.4.11.0 alpha" (click → info); right the company mark and "Deep Subsystem". Info: dark band with the Deep Subsystem logo, icon, name, version badge, the driver as a link, settings, log; at the bottom left "© 2026 Deep Subsystem", at the right "Changelog".
+   - Checked by me: builds without errors; not started, not looked at, not live.
    Result:
 
-hh) Messages as toasts, "Bereich" instead of "Streifen" (0.4.10)
+hh) Messages as toasts, "Bereich" instead of "Streifen", no "Bereit" (0.4.10, 0.4.11)
    - Where: main window, all tabs; tooltip of "Verschiebbares Fenster".
-   - Do: Press Apply, start and stop the area, change something that gives a message; read the tooltip of "Verschiebbares Fenster".
-   - Expected: Each message fades in at the top centre below the title bar (dark box, slides down a little), stays a few seconds (longer texts longer) and fades out; a new message replaces the old one at once; clicks go through it. The tooltip says "… statt am Rand des Monitors zu liegen"; "Streifen" appears nowhere.
-   - Checked by me: builds without errors, the program starts; not looked at, not live.
+   - Do: Start the program; press OK after a change, start and stop the area; read the tooltip of "Verschiebbares Fenster".
+   - Expected: At program start no message (only "Treiber fehlt" without driver). Each message fades in at the top centre below the title bar (dark box, slides down a little), stays a few seconds (longer texts longer) and fades out; a new message replaces the old one at once; clicks go through it. The tooltip says "… statt am Rand des Monitors zu liegen"; "Streifen" appears nowhere.
+   - Checked by me: builds without errors; not started, not looked at, not live.
    Result:
 
 ii) Driver license shipped (0.4.10)
@@ -246,4 +246,11 @@ ii) Driver license shipped (0.4.10)
    - Do: Open `LICENSE.txt`.
    - Expected: The MIT license of the Virtual Display Driver with "Copyright (c) 2024 Virtual Display" and the link to its GitHub page; the driver installs as before.
    - Checked by me: the build copies the file into `publish\driver\`; text taken word for word from the driver's GitHub repository.
+   Result:
+
+jj) Floating "Verwerfen" / "OK" (0.4.11)
+   - Where: tabs "Einstellungen" and "Start".
+   - Do: Change a setting (e.g. "Rahmen"), look at the bottom of the window; press "Verwerfen"; change it again and press "OK". On "Start" drag the share in the monitor picture.
+   - Expected: As soon as something has changed, a dark capsule fades in at the bottom centre above the footer bar: orange dot, "Änderungen nicht übernommen", "Verwerfen" and "OK" (orange). "Verwerfen" sets everything back, "OK" applies (like Apply before); then the capsule is gone. Without changes it is not there. It covers no content (the settings can be scrolled past it, the ring on "Start" sits above it).
+   - Checked by me: builds without errors; not started, not looked at, not live.
    Result:

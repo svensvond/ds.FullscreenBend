@@ -18,6 +18,8 @@ internal static class InfoWindows
     private const string DriverSource = "MikeTheTech, MIT";
     private const string DriverUrl = "https://github.com/VirtualDrivers/Virtual-Display-Driver";
 
+    private const string Copyright = "© 2026 Deep Subsystem";
+
 
     // --- Info
 
@@ -57,9 +59,15 @@ internal static class InfoWindows
             Style = (Wpf.Style)owner.FindResource("FillButton"),
             Content = Texts.Get("ChangelogTip"),
             HorizontalAlignment = Wpf.HorizontalAlignment.Right,
-            Margin = new Wpf.Thickness(0, 16, 0, 0)
+            VerticalAlignment = Wpf.VerticalAlignment.Center,
+            Margin = new Wpf.Thickness(0)
         };
-        content.Children.Add(changelog);
+
+        var bottom = new WpfControls.DockPanel { Margin = new Wpf.Thickness(0, 16, 0, 0) };
+        WpfControls.DockPanel.SetDock(changelog, WpfControls.Dock.Right);
+        bottom.Children.Add(changelog);
+        bottom.Children.Add(new WpfControls.TextBlock { Text = Copyright, FontSize = 11.5, Foreground = Brush(owner, "Muted"), VerticalAlignment = Wpf.VerticalAlignment.Center });
+        content.Children.Add(bottom);
 
         var window = DialogWindow.Create(owner, Texts.Get("InfoTip"), content, 540);
         changelog.Click += (_, _) => ShowChangelog(window);

@@ -5,7 +5,7 @@
 // area onto a half of any real monitor = that monitor and side. Movable window: the window is drawn where it lies, on
 // any real monitor; dragging it sets a new position (it stays inside the monitor and follows the mouse back at once;
 // over another monitor it moves there, made smaller if it does not fit); while the movable window runs, the real window
-// follows at once. Everything else only edits; "Apply" takes it over.
+// follows at once. Every change is saved and applied when letting go.
 // The real monitors stay put while the share changes.
 // Depends on: DisplayLayout, VirtualDisplay, BendController, AppTheme, Theme.xaml.
 

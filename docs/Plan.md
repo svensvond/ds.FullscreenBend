@@ -189,7 +189,7 @@
 ## 0.4.7
 
 - a) CHANGE System bar: "Initiiert …" instead of "Wird aufgebaut …" (Concept 2.1) [built – test]
-- b) FIX Movable window: title bar "FullscreenBend: <resolution> (<app>)" (Concept 2.1) [ready to build]
+- b) FIX Movable window: title bar "FullscreenBend: <resolution> (<app>)" (Concept 2.1) [built – test]
 - c) CHANGE Monitor picture: dragging the window moves the real window (Concept 2.1) [built – test]
 - d) FIX Movable window on monitor 2 still does not work (Concept 2.1) [built – test]
 - e) CHANGE System bar: no word "Fenster" in window mode (Concept 2.1) [built – test]
@@ -214,7 +214,7 @@
 - x) CHANGE System bar: ring button K7, larger (Concept 2.1) [built – test]
 - y) NEW Info: copyright line "© 2026 Deep Subsystem" (Concept 2.1) [built – test]
 - z) CHANGE No "Bereit" message (Concept 2.1) [built – test]
-- aa) FIX Target choice: pattern "notepad*" finds nothing (Concept 2.1) [ready to build]
+- aa) FIX Target choice: pattern "notepad*" finds nothing (Concept 2.1) [built – test]
 - ab) CHANGE Footer: only Exit on "Start", floating OK/Verwerfen in the settings (Concept 2.1) [built – test]
 - ae) CHANGE Frame: only on / off (Concept 2.1) [built – test]
 - af) CHANGE Missing driver: only the card instead of the ring (Concept 2.1) [built – test]
@@ -222,8 +222,8 @@
 - ah) FIX Settings: empty band at the bottom (Concept 2.1) [built – test]
 - ai) FIX Movable window: "Herauslösen" makes the picture nest and the mouse jump (Concept 2.1) [built – test]
 - aj) FIX Own windows out of the captured picture (Concept 2.1) [waiting for decision]
-- ak) FIX Moving the window in the monitor picture no longer brings up OK/Verwerfen (Concept 2.1) [built – test] (running area; stopped: [ready to build])
-- al) CHANGE Everything on "Start" acts at once, "Verwerfen"/"OK" only in the settings (Concept 2.1) [ready to build]
+- ak) FIX Moving the window in the monitor picture no longer brings up OK/Verwerfen (Concept 2.1) [built – test]
+- al) CHANGE Everything on "Start" acts at once, "Verwerfen"/"OK" only in the settings (Concept 2.1) [built – test]
 - ac) FIX Ship the driver license text (Concept 1) [built – test]
 - ad) NEW Own license: nobody may earn money with the program (Concept 1) [built – test]
 

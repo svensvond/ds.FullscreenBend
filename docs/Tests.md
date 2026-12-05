@@ -282,3 +282,24 @@ nn) Monitor picture: dragging the running movable window (0.4.13.1)
    - Expected: the real window follows; the bar "Änderungen nicht übernommen" with "Verwerfen"/"OK" never shows up; after a restart of the program the window is at the new place.
    - Checked by me: builds without errors; not started, not live.
    Result:
+
+oo) Everything on "Start" acts at once (0.4.14)
+   - Where: tab "Start", once with the area stopped, once running; tab "Einstellungen".
+   - Do: drag the area edge, swap the side, drag the movable window in the picture, switch "Verschiebbares Fenster", change the window size, choose a target, switch "Automatisch verschieben"; then restart the program. In "Einstellungen" change the language.
+   - Expected: on "Start" the bar "Verwerfen"/"OK" never appears; every change is kept after the restart; while running the area takes it over at once (new side, share or size: some seconds with busy animation; new target with "Automatisch verschieben": the app is pulled in). In "Einstellungen" the bar appears as before.
+   - Checked by me: builds without errors; not started, not live.
+   Result:
+
+pp) Target pattern matches the program name (0.4.14)
+   - Where: dialog "Fenster oder Programm wählen"; card "Ziel".
+   - Do: type "notepad*" in the dialog with Notepad and Notepad++ open; take the pattern as target with "Automatisch verschieben" on, start the area.
+   - Expected: the dialog lists both; at start the first matching window is pulled in; "Ziel" shows "Muster – passt auf „…“".
+   - Checked by me: builds without errors; not started, not live.
+   Result:
+
+qq) Movable window: title bar names the app running in it (0.4.14)
+   - Where: movable window, title bar; taskbar entry.
+   - Do: start the area without an app inside, then move an app in, then take it out with "Herauslösen".
+   - Expected: "FullscreenBend: 1920 × 1080" without brackets, after about a second "FullscreenBend: 1920 × 1080 (<App>)", after taking it out again without brackets.
+   - Checked by me: builds without errors; not started, not live.
+   Result:

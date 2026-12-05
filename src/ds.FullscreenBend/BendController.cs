@@ -639,7 +639,7 @@ internal sealed partial class BendController : IDisposable
         _mirrorWindow!.TopMost = config.Topmost;
 
         _floatingFrame = new FloatingFrameWindow(_layout!.MirrorArea, config.IsFixedSize, config.Topmost);
-        _floatingFrame.Caption = FloatingCaption();
+        _floatingFrame.Caption = FloatingCaption(config);
         _floatingFrame.DragStarted += () => SetFrameDragging(true);
         _floatingFrame.DragEnded += () => SetFrameDragging(false);
         _floatingFrame.Moving += OnFloatingMoving;
@@ -653,10 +653,35 @@ internal sealed partial class BendController : IDisposable
         _floatingFrame.Show(_mirrorWindow);
     }
 
-    private string FloatingCaption()
+    // "FullscreenBend: 1920 × 1080 (Notepad++)" – in brackets the app whose window really runs on the virtual display.
+    private string FloatingCaption(BendConfig config)
     {
-        var name = _config.TargetName.Length > 0 ? _config.TargetName : _config.HasTarget ? _config.Target : "ds.FullscreenBend";
-        return _layout == null ? name : $"{name} · {_layout.VirtualBounds.Width} × {_layout.VirtualBounds.Height}";
+        if (_layout is not { } layout)
+            return "FullscreenBend";
+
+        var caption = $"FullscreenBend: {layout.VirtualBounds.Width} × {layout.VirtualBounds.Height}";
+
+        if (FindInArea(config, layout) is not { Count: > 0 } windows)
+            return caption;
+
+        var (name, _) = WindowFinder.DescribeProgram(windows[0].Handle);
+        var app = name.Length > 0 ? name : windows[0].Process;
+
+        return app.Length > 0 ? $"{caption} ({app})" : caption;
+    }
+
+    private void UpdateFloatingCaption()
+    {
+        if (_floatingFrame == null || _mirrorWindow == null)
+            return;
+
+        var caption = FloatingCaption(_config);
+
+        if (caption == _floatingFrame.Caption)
+            return;
+
+        _floatingFrame.Caption = caption;
+        _mirrorWindow.Text = caption;
     }
 
     private void OnFloatingMoving(Rectangle area)

@@ -49,7 +49,7 @@ internal static class WindowFinder
 
         foreach (var window in List())
         {
-            if (regex.IsMatch(window.Title))
+            if (MatchesPattern(regex, window.Title, window.Process))
                 return window;
         }
 
@@ -72,7 +72,7 @@ internal static class WindowFinder
         if (kind == TargetKind.Pattern)
         {
             var regex = ToRegex(target);
-            return List().Where(window => regex.IsMatch(window.Title)).ToList();
+            return List().Where(window => MatchesPattern(regex, window.Title, window.Process)).ToList();
         }
 
         return List().Where(window => string.Equals(window.Process, target, StringComparison.OrdinalIgnoreCase)).ToList();
@@ -155,6 +155,12 @@ internal static class WindowFinder
         var style = Native.GetWindowLongPtr(handle, Native.GWL_STYLE).ToInt64();
 
         return (style & Native.WS_CAPTION) != Native.WS_CAPTION;
+    }
+
+    // A pattern matches the whole window title or the program name (with or without ".exe").
+    public static bool MatchesPattern(Regex regex, string title, string process)
+    {
+        return regex.IsMatch(title) || process.Length > 0 && (regex.IsMatch(process) || regex.IsMatch(process + ".exe"));
     }
 
     public static Regex ToRegex(string pattern)

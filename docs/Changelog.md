@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.14.0-alpha
+
+### FIX
+
+1. FIX Target pattern also matches the program name: "notepad*" now finds Notepad (notepad.exe) and Notepad++ (notepad++.exe), in the dialog "Fenster oder Programm wählen" and when moving automatically, as well as the window title.
+2. FIX Movable window: the title bar reads "FullscreenBend: 1920 × 1080 (Notepad++)" – in brackets the app that really runs on the virtual display, not the target or pattern; nothing in brackets when none runs.
+3. FIX Moving the window in the monitor picture while the area is stopped takes effect at once, no "Verwerfen"/"OK".
+
+### CHANGE
+
+1. CHANGE Everything on "Start" acts at once: monitor picture (side, monitor, share, window place and size), "Verschiebbares Fenster", window size, target and "Automatisch verschieben" are saved at once and, while the area runs, applied to it (a new side, share or size restarts the area as "OK" did). The bar with "Verwerfen"/"OK" is only for "Einstellungen".
+
 ## 0.4.13.1-alpha
 
 ### FIX

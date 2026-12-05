@@ -83,7 +83,10 @@ internal sealed partial class BendController
     private async Task WatchAsync()
     {
         if (IsRunning && _layout is { Floating: true } floating)
+        {
             KeepWindowMode(floating);
+            UpdateFloatingCaption();
+        }
 
         if (_moving || !IsRunning || !_config.AutoMove || !_config.HasTarget || _layout is not { } layout)
             return;

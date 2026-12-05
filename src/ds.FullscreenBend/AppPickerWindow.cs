@@ -94,7 +94,7 @@ internal static class AppPickerWindow
                 return true;
 
             if (filter.Contains('*'))
-                return WindowFinder.ToRegex(filter).IsMatch(choice.Title);
+                return WindowFinder.MatchesPattern(WindowFinder.ToRegex(filter), choice.Title, choice.Kind == TargetKind.App ? choice.Target : "");
 
             return choice.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)
                 || choice.Title.Contains(filter, StringComparison.OrdinalIgnoreCase)

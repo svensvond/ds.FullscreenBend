@@ -197,7 +197,6 @@ internal static class Texts
         ["StatusExplorer"] =("Explorer wird neu gestartet …", "Restarting Explorer …"),
         ["StatusInstalled"] =("Treiber eingerichtet.", "Driver set up."),
         ["StatusStopped"] = ("Gestoppt – virtuelle Anzeige getrennt.", "Stopped – virtual display disconnected."),
-        ["StatusSaved"] = ("Angewendet; Seite, Anteil und Ziel wirken beim nächsten „Start“.", "Applied; side, share and target take effect on the next \"Start\"."),
         ["StatusUninstallFailed"] = ("Deinstallation abgebrochen oder fehlgeschlagen (Details in log.txt).", "Uninstall cancelled or failed (details in log.txt)."),
         ["StatusConfigLoaded"] = ("Konfiguration geladen: {0}", "Configuration loaded: {0}"),
         ["StatusConfigSaved"] = ("Konfiguration gespeichert: {0}", "Configuration saved: {0}"),

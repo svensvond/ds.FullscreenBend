@@ -1,6 +1,7 @@
-// Click-through frame around the mirror area: thin line or glowing edge, drawn with per-pixel alpha (layered window).
+// Click-through frame around the mirror area in the accent colour, drawn with per-pixel alpha (layered window):
+// a 1-px half-transparent line; switched off = none.
 // Owned by the mirror window, so it always stays directly above it.
-// Depends on: Native.
+// Depends on: Native, AppTheme.
 
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
@@ -9,17 +10,12 @@ namespace ds.FullscreenBend;
 
 internal enum FrameStyle
 {
-    Thin,
-    Glow,
+    Line,
     Off
 }
 
 internal sealed class FrameWindow : Form
 {
-    private static readonly Color ThinColor = Color.FromArgb(47, 143, 221);
-    private static readonly Color GlowColor = Color.FromArgb(63, 224, 200);
-    private const int GlowWidth = 10;
-
     private FrameStyle _style;
 
     public FrameWindow(Rectangle area, FrameStyle style)
@@ -72,21 +68,14 @@ internal sealed class FrameWindow : Form
             graphics.Clear(Color.Transparent);
             graphics.SmoothingMode = SmoothingMode.None;
 
-            if (_style == FrameStyle.Thin)
-                DrawEdge(graphics, 0, 2, ThinColor, 255);
-            else if (_style == FrameStyle.Glow)
-            {
-                for (var inset = GlowWidth - 1; inset >= 0; inset--)
-                {
-                    var strength = 1.0 - inset / (double)GlowWidth;
-                    DrawEdge(graphics, inset, 1, GlowColor, (int)(230 * strength * strength));
-                }
+            var wpfAccent = AppTheme.Accent;
+            var accent = Color.FromArgb(wpfAccent.R, wpfAccent.G, wpfAccent.B);
 
-                DrawEdge(graphics, 0, 2, GlowColor, 255);
-            }
+            if (_style == FrameStyle.Line)
+                DrawEdge(graphics, 0, 1, accent, 140);
         }
 
-        UpdateLayer(bitmap);
+        PaintLayered(this, bitmap);
     }
 
     private void DrawEdge(Graphics graphics, int inset, int thickness, Color color, int alpha)
@@ -104,7 +93,7 @@ internal sealed class FrameWindow : Form
         graphics.FillRectangle(brush, Width - inset - thickness, inset + thickness, thickness, height - 2 * thickness);
     }
 
-    private void UpdateLayer(Bitmap bitmap)
+    public static void PaintLayered(Form form, Bitmap bitmap)
     {
         var screenDc = Native.GetDC(IntPtr.Zero);
         var memoryDc = Native.CreateCompatibleDC(screenDc);
@@ -115,10 +104,10 @@ internal sealed class FrameWindow : Form
         {
             var size = new Native.SIZE { Cx = bitmap.Width, Cy = bitmap.Height };
             var source = new Native.POINT { X = 0, Y = 0 };
-            var position = new Native.POINT { X = Left, Y = Top };
+            var position = new Native.POINT { X = form.Left, Y = form.Top };
             var blend = new Native.BLENDFUNCTION { BlendOp = Native.AC_SRC_OVER, SourceConstantAlpha = 255, AlphaFormat = Native.AC_SRC_ALPHA };
 
-            Native.UpdateLayeredWindow(Handle, screenDc, ref position, ref size, memoryDc, ref source, 0, ref blend, Native.ULW_ALPHA);
+            Native.UpdateLayeredWindow(form.Handle, screenDc, ref position, ref size, memoryDc, ref source, 0, ref blend, Native.ULW_ALPHA);
         }
         finally
         {

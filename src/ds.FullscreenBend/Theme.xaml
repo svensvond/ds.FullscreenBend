@@ -19,6 +19,7 @@
     <SolidColorBrush x:Key="Warn" Color="#F2B53A" />
     <SolidColorBrush x:Key="Red" Color="#F87171" />
     <SolidColorBrush x:Key="RedSoft" Color="#1FF87171" />
+    <SolidColorBrush x:Key="RedStrong" Color="#DC2626" />
     <SolidColorBrush x:Key="Value" Color="#9CC7FF" />
 
     <!-- Line icons (24 px grid) -->
@@ -27,16 +28,20 @@
     <Geometry x:Key="IconApply">M5 12.5l4.5 4.5L19 7</Geometry>
     <Geometry x:Key="IconPlay">M8 5.5v13a1 1 0 0 0 1.5 0.9l10-6.5a1 1 0 0 0 0-1.8l-10-6.5A1 1 0 0 0 8 5.5z</Geometry>
     <Geometry x:Key="IconStop">M8.5 7h7a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 15.5v-7A1.5 1.5 0 0 1 8.5 7z</Geometry>
-    <Geometry x:Key="IconClear">M4 6h11 M4 12h7 M4 18h7 M15 14l5 5 M20 14l-5 5</Geometry>
+    <Geometry x:Key="IconClear">M7 20l-3.6-3.6a2 2 0 0 1 0-2.8l9.6-9.6a2 2 0 0 1 2.8 0l4.6 4.6a2 2 0 0 1 0 2.8L13 20 M20 20H7 M6.5 11l8 8</Geometry>
     <Geometry x:Key="IconCopy">M9 9h10v11H9z M5 15V4h10</Geometry>
     <Geometry x:Key="IconFolder">M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z</Geometry>
     <Geometry x:Key="IconSave">M5 4h11l3 3v13H5z M8 4v5h7V4 M8 20v-6h8v6</Geometry>
     <Geometry x:Key="IconMonitor">M5 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M8 20h8 M12 16v4</Geometry>
     <Geometry x:Key="IconSliders">M4 7h10 M18 7h2 M4 17h4 M12 17h8 M14 5v4 M8 15v4</Geometry>
     <Geometry x:Key="IconList">M5 6h14 M5 12h14 M5 18h9</Geometry>
+    <Geometry x:Key="IconWrap">M4 6h16 M4 12h12a3 3 0 0 1 0 6h-4 M14 15.5l-2.5 2.5 2.5 2.5 M4 18h4</Geometry>
     <Geometry x:Key="IconRefresh">M20 11a8 8 0 1 0-2.3 5.7 M20 5v6h-6</Geometry>
     <Geometry x:Key="IconTrash">M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13</Geometry>
     <Geometry x:Key="IconSearch">M11 5a6 6 0 1 1 0 12a6 6 0 1 1 0-12z M20 20l-4.5-4.5</Geometry>
+    <Geometry x:Key="IconSend">M20.5 3.5L3.5 10.5l7 3 3 7z M20.5 3.5l-10 10</Geometry>
+    <Geometry x:Key="IconPower">M12 3v9 M6.3 6.8a8 8 0 1 0 11.4 0</Geometry>
+    <Geometry x:Key="IconDetach">M14 4h6v6 M20 4l-9 9 M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4</Geometry>
     <Geometry x:Key="IconX">M7 7l10 10 M17 7L7 17</Geometry>
     <Geometry x:Key="IconMinimize">M6 12h12</Geometry>
     <Geometry x:Key="IconHeartbeat">M0 7h6l2-5 3 9 2-4h13 M26 7h6l2-5 3 9 2-4h13</Geometry>
@@ -272,6 +277,29 @@
         </Setter>
     </Style>
 
+    <Style x:Key="ExitIconButton" TargetType="Button" BasedOn="{StaticResource QuietIconButton}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="19">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Box" Property="Background" Value="{StaticResource RedStrong}" />
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource RedStrong}" />
+                            <Setter Property="Foreground" Value="White" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Box" Property="Opacity" Value="0.85" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="GhostIconButton" TargetType="Button" BasedOn="{StaticResource QuietIconButton}">
         <Setter Property="Template">
             <Setter.Value>
@@ -436,25 +464,136 @@
     <!-- Tab pills (the filled indicator slides behind them, see MainWindow) -->
 
     <Style x:Key="TabPill" TargetType="RadioButton">
-        <Setter Property="Foreground" Value="{StaticResource Soft}" />
+        <Setter Property="Foreground" Value="{StaticResource Muted}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Margin" Value="0,0,6,0" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="Box" Height="34" CornerRadius="17" Padding="16,0" Background="{StaticResource Glass}" BorderBrush="{StaticResource Edge}" BorderThickness="1">
+                    <Border x:Name="Box" Height="36" CornerRadius="10" Padding="16,0" Background="Transparent" BorderBrush="Transparent" BorderThickness="1">
                         <ContentPresenter VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Box" Property="Background" Value="{StaticResource Glass2}" />
-                            <Setter Property="Foreground" Value="{StaticResource Text}" />
+                            <Setter TargetName="Box" Property="Background" Value="{StaticResource Glass}" />
+                            <Setter Property="Foreground" Value="{StaticResource Soft}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Box" Property="Background" Value="Transparent" />
-                            <Setter TargetName="Box" Property="BorderBrush" Value="Transparent" />
-                            <Setter Property="Foreground" Value="White" />
+                            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
                             <Setter Property="FontWeight" Value="SemiBold" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Plain button (app picker): no frame, light surface on mouse-over -->
+
+    <!-- "Beenden" at the left of the footer bar: red text with icon, light red background under the mouse -->
+    <Style x:Key="FooterExitButton" TargetType="Button">
+        <Setter Property="Foreground" Value="#FFF87171" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Box" Background="Transparent" CornerRadius="6" Padding="6,2">
+                        <ContentPresenter VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Box" Property="Background" Value="#33EF4444" />
+                            <Setter Property="Foreground" Value="#FFFCA5A5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PlainButton" TargetType="Button">
+        <Setter Property="Foreground" Value="{StaticResource Text}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Box" Background="Transparent" CornerRadius="12" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Box" Property="Background" Value="{StaticResource Glass2}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Combo box (window size) -->
+
+    <Style x:Key="ComboToggle" TargetType="ToggleButton">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="Box" Background="#38000000" BorderBrush="{StaticResource Edge2}" BorderThickness="1" CornerRadius="10">
+                        <Path Data="M0 0 L4 4 L8 0" Stroke="{StaticResource Soft}" StrokeThickness="1.5" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentEdge}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="ComboBox">
+        <Setter Property="Foreground" Value="{StaticResource Text}" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBox">
+                    <Grid>
+                        <ToggleButton Style="{StaticResource ComboToggle}" Focusable="False"
+                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
+                        <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" Margin="14,0,32,0" VerticalAlignment="Center" IsHitTestVisible="False" />
+                        <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade"
+                               MinWidth="{TemplateBinding ActualWidth}">
+                            <Border Background="{DynamicResource BgSolid}" BorderBrush="{StaticResource Edge2}" BorderThickness="1" CornerRadius="10" Padding="4" Margin="0,4,0,0">
+                                <ScrollViewer MaxHeight="360" VerticalScrollBarVisibility="Auto">
+                                    <ItemsPresenter />
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="ComboBoxItem">
+        <Setter Property="Foreground" Value="{StaticResource Text}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                    <Border x:Name="Box" Background="Transparent" CornerRadius="7" Padding="12,6">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Box" Property="Background" Value="{StaticResource Glass2}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource AccentSoft}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{StaticResource Muted}" />
+                            <Setter TargetName="Box" Property="Padding" Value="8,8,8,2" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

@@ -1,11 +1,16 @@
 // Runs the bend: prepares the driver (settings file + reload via control pipe; elevated only for install or a crashed
 // driver), connects and sizes the virtual display outside all real displays on the chosen side (top-aligned), shows mirror, frame and splitter windows, moves the
 // configured window onto the virtual display afterwards in the background; reapplies on changes (queued while busy);
-// disconnects on exit. Stop abandons a running setup at once (it ends at its next step).
-// While applying, the running windows stay (mouse switching suspended, splitter locked) under a greyed busy overlay of the
-// new area; they are replaced only when the new size is ready. If a new size fails, the previous one is applied again.
+// covers the virtual display with a dark backdrop window; disconnects on exit (an old dark wallpaper of 0.3.9.12 is restored first). Stop abandons a running setup at once (it ends at its next step).
+// As a movable window the area gets a frame with title bar (FloatingFrameWindow) instead of splitter and frame; moving it
+// moves the area at once, a new size is applied like a new share; "always on top" applies at once.
+// While applying, the running windows stay (mouse switching suspended, splitter locked and hidden) under a greyed busy overlay of the
+// new area; they are replaced only when the new size is ready. A smaller area hides the old windows at once (their
+// picture would stay beside the new area). If a new size fails, the previous one is applied again.
 // Depends on: BendConfig, DisplayLayout, VirtualDisplay, DriverConfig, DriverSetup, MirrorWindow, SplitterWindow,
-// FrameWindow, BusyOverlay, WindowFinder, Texts. Runs on the UI thread.
+// FrameWindow, FloatingFrameWindow, BackdropWindow, BusyOverlay, WindowFinder, VirtualWallpaper, Texts. Runs on the UI thread.
+// Windows of the chosen app (automatic moving, "Herauslösen"): BendController.Apps.cs; taskbar and minimizing in the
+// movable window: BendController.WindowMode.cs.
 
 using System.Drawing;
 
@@ -18,12 +23,14 @@ internal enum DriverState
     Error
 }
 
-internal sealed class BendController : IDisposable
+internal sealed partial class BendController : IDisposable
 {
     private MirrorWindow? _mirrorWindow;
+    private BackdropWindow? _backdropWindow;
     private SplitterWindow? _splitterWindow;
     private FrameWindow? _frameWindow;
-    private FrameStyle _frameStyle = FrameStyle.Thin;
+    private FloatingFrameWindow? _floatingFrame;
+    private FrameStyle _frameStyle = FrameStyle.Line;
     private DisplayLayout? _layout;
     private BendConfig _config = new();
     private BendConfig? _pending;
@@ -42,7 +49,6 @@ internal sealed class BendController : IDisposable
 
     public bool IsRunning => _mirrorWindow != null && !_busy;
 
-    public Func<bool>? ConfirmInstall { get; set; }
 
     public bool RestartExplorer { get; set; } = true;
 
@@ -54,6 +60,9 @@ internal sealed class BendController : IDisposable
         set
         {
             _frameStyle = value;
+
+            if (_splitterWindow != null)
+                _splitterWindow.Style = value;
 
             if (_frameWindow != null)
             {
@@ -69,19 +78,54 @@ internal sealed class BendController : IDisposable
 
     public event Action<int>? PercentChanged;
 
+    public event Action<BendConfig>? WindowChanged;
+
+    public event Action<IntPtr>? AppMoved;
+
     public event Action? DriverStateChanged;
 
     public BendConfig Config => _config.Clone();
 
-    public void SetWindowTitle(string title)
+    public void SetTarget(BendConfig config)
     {
-        _config.WindowTitle = title;
+        if (!_config.SameTarget(config))
+            _handled.Clear();
+
+        _config.Target = config.Target;
+        _config.TargetKind = config.TargetKind;
+        _config.TargetName = config.TargetName;
+        _config.AutoMove = config.AutoMove;
     }
 
     public Size GetVirtualSize(BendConfig config)
     {
-        var physical = DisplayLayout.GetPhysicalBounds();
-        return DisplayLayout.GetVirtualSize(physical, DisplayLayout.GetBand(physical, config.TaskbarOverlap), config.Percent);
+        var physical = DisplayLayout.GetPhysicalBounds(config);
+        return DisplayLayout.GetVirtualSize(physical, DisplayLayout.GetBand(physical), config);
+    }
+
+    public Rectangle? CurrentArea => _layout?.MirrorArea;
+
+    public void MoveFloatingTo(Rectangle area)
+    {
+        if (_layout is not { Floating: true } || _floatingFrame == null || _mirrorWindow == null)
+            return;
+
+        _floatingFrame.Bounds = FloatingFrameWindow.FromArea(area);
+        OnFloatingSizing(area);
+        _config.WindowX = area.X;
+        _config.WindowY = area.Y;
+        WindowChanged?.Invoke(_config.Clone());
+    }
+
+    // While the window is dragged in the monitor picture: only the frame and the mirror follow; the place is reported once
+    // at the end (MoveFloatingTo).
+    public void MoveFloatingLive(Rectangle area)
+    {
+        if (_layout is not { Floating: true } || _floatingFrame == null || _mirrorWindow == null)
+            return;
+
+        _floatingFrame.Bounds = FloatingFrameWindow.FromArea(area);
+        OnFloatingSizing(area);
     }
 
     public DriverState GetDriverState()
@@ -97,9 +141,9 @@ internal sealed class BendController : IDisposable
 
     public async Task ApplyAsync(BendConfig config, bool moveWindow)
     {
-        if (!_busy && GetDriverState() == DriverState.Missing && ConfirmInstall != null && !ConfirmInstall())
+        if (!_busy && GetDriverState() == DriverState.Missing)
         {
-            Report("StatusInstallDeclined");
+            Report("StatusDriverMissing");
             return;
         }
 
@@ -173,6 +217,7 @@ internal sealed class BendController : IDisposable
         HideBusy();
         StopWindows();
         DisconnectVirtual();
+        ForgetWindows();
 
         Report("StatusStopped");
         ActiveChanged?.Invoke();
@@ -186,14 +231,22 @@ internal sealed class BendController : IDisposable
         if (await TryApplyAsync(config, moveWindow) || generation != _generation)
             return;
 
-        if (previous != null && !DriverStuck && previous.Percent != config.Percent)
+        if (previous != null && !DriverStuck && !previous.SameGeometry(config))
         {
-            Log.Warning($"Falling back to {previous.Percent} %.");
-            Report("StatusFallback", previous.Percent);
+            Log.Warning(previous.Floating ? $"Falling back to {previous.WindowWidth} × {previous.WindowHeight}." : $"Falling back to {previous.Percent} %.");
+
+            if (previous.Floating)
+                Report("StatusFallbackWindow", previous.WindowWidth, previous.WindowHeight);
+            else
+                Report("StatusFallback", previous.Percent);
 
             if (await TryApplyAsync(previous, false))
             {
-                PercentChanged?.Invoke(previous.Percent);
+                if (previous.Floating)
+                    WindowChanged?.Invoke(previous.Clone());
+                else
+                    PercentChanged?.Invoke(previous.Percent);
+
                 return;
             }
         }
@@ -212,12 +265,17 @@ internal sealed class BendController : IDisposable
             var wasRunning = _mirrorWindow != null;
             HoldWindows();
 
-            var physical = DisplayLayout.GetPhysicalBounds();
-            var band = DisplayLayout.GetBand(physical, config.TaskbarOverlap);
-            var size = DisplayLayout.GetVirtualSize(physical, band, config.Percent);
-            Log.Verbose($"Apply: {config.Percent} % {config.Side}, full height {(config.TaskbarOverlap ? "on" : "off")}, band {band}.");
+            var physical = DisplayLayout.GetPhysicalBounds(config);
+            var band = DisplayLayout.GetBand(physical);
+            var size = DisplayLayout.GetVirtualSize(physical, band, config);
+            Log.Verbose(config.Floating ? $"Apply: window {size.Width} × {size.Height}, band {band}." : $"Apply: {config.Percent} % {config.Side}, band {band}.");
 
-            ShowBusy(DisplayLayout.GetMirrorArea(physical, band, size.Width, config.MirrorOnLeft), $"{config.Percent} %  ·  {size.Width} × {size.Height}");
+            var area = config.Floating ? DisplayLayout.GetWindowArea(config) : DisplayLayout.GetMirrorArea(physical, band, size.Width, config.MirrorOnLeft);
+
+            if (_layout != null && (config.Floating || _layout.Floating || area.Width < _layout.MirrorArea.Width))
+                HideWindows();
+
+            ShowBusy(area, config.Floating ? $"{size.Width} × {size.Height}" : $"{config.Percent} %  ·  {size.Width} × {size.Height}");
 
             var deviceName = await EnsureDriverAsync(size);
 
@@ -252,25 +310,35 @@ internal sealed class BendController : IDisposable
             _lastSize = size;
             StopWindows();
 
-            _layout = DisplayLayout.Create(physical, band, deviceName, bounds, config.MirrorOnLeft);
+            _layout = DisplayLayout.Create(physical, band, deviceName, bounds, config);
 
-            _mirrorWindow = new MirrorWindow(_layout, config.TaskbarOverlap);
+            _backdropWindow = new BackdropWindow(bounds);
+            _backdropWindow.Show();
+
+            _mirrorWindow = new MirrorWindow(_layout);
+            _mirrorWindow.WindowDraggedOut += OnWindowDraggedOut;
             _mirrorWindow.Show();
 
-            _frameWindow = new FrameWindow(_layout.MirrorArea, _frameStyle);
+            if (config.Floating)
+                ShowFloatingFrame(config);
+            else
+            {
+                _frameWindow = new FrameWindow(_layout.MirrorArea, _frameStyle);
 
-            if (_frameStyle != FrameStyle.Off)
-                _frameWindow.Show(_mirrorWindow);
+                if (_frameStyle != FrameStyle.Off)
+                    _frameWindow.Show(_mirrorWindow);
 
-            _splitterWindow = new SplitterWindow(_layout);
-            _splitterWindow.DragStarted += OnSplitterDragStarted;
-            _splitterWindow.DragCompleted += OnSplitterDragCompleted;
-            _splitterWindow.Show(_mirrorWindow);
+                _splitterWindow = new SplitterWindow(_layout, _frameStyle);
+                _splitterWindow.DragStarted += OnSplitterDragStarted;
+                _splitterWindow.DragCompleted += OnSplitterDragCompleted;
+                _splitterWindow.Show(_mirrorWindow);
+            }
 
             HideBusy();
+            StartWatching();
 
-            if (config.WindowTitle.Length > 0)
-                _ = FetchWindowAsync(config.WindowTitle, moveWindow ? 60 : 3);
+            if (config.HasTarget && config.AutoMove)
+                _ = FetchWindowAsync(config, moveWindow ? 60 : 3);
             else
                 ReportActive();
 
@@ -294,7 +362,21 @@ internal sealed class BendController : IDisposable
             _mirrorWindow.Router.Suspended = true;
 
         if (_splitterWindow != null)
+        {
             _splitterWindow.Locked = true;
+            _splitterWindow.Hide();
+        }
+
+        if (_floatingFrame != null)
+            _floatingFrame.Locked = true;
+    }
+
+    private void HideWindows()
+    {
+        _floatingFrame?.Hide();
+        _splitterWindow?.Hide();
+        _frameWindow?.Hide();
+        _mirrorWindow?.Hide();
     }
 
     private void ShowBusy(Rectangle area, string label)
@@ -313,11 +395,12 @@ internal sealed class BendController : IDisposable
         _busyOverlay = null;
     }
 
-    public async Task MoveWindowAsync(string pattern, int waitSeconds)
+    public async Task MoveWindowAsync(BendConfig target, int waitSeconds)
     {
         var layout = _layout;
+        var pattern = target.TargetKind == TargetKind.App && target.TargetName.Length > 0 ? target.TargetName : target.Target;
 
-        if (layout == null || pattern.Trim().Length == 0)
+        if (layout == null || !target.HasTarget)
             return;
 
         var deadline = DateTime.UtcNow.AddSeconds(waitSeconds);
@@ -328,12 +411,13 @@ internal sealed class BendController : IDisposable
             if (_layout != layout)
                 return;
 
-            var window = WindowFinder.FindFirst(pattern);
+            var window = WindowFinder.FindTarget(target.Target, target.TargetKind);
 
             if (window is { } found)
             {
                 await PlaceWindowAsync(found.Handle, layout);
                 Report("StatusWindowMoved", found.Title);
+                AppMoved?.Invoke(found.Handle);
                 return;
             }
 
@@ -354,11 +438,11 @@ internal sealed class BendController : IDisposable
     }
 
 
-    private async Task FetchWindowAsync(string pattern, int waitSeconds)
+    private async Task FetchWindowAsync(BendConfig target, int waitSeconds)
     {
         try
         {
-            await MoveWindowAsync(pattern, waitSeconds);
+            await MoveWindowAsync(target, waitSeconds);
         }
         catch (Exception ex)
         {
@@ -367,19 +451,35 @@ internal sealed class BendController : IDisposable
         }
     }
 
-    private async Task PlaceWindowAsync(IntPtr handle, DisplayLayout layout)
+    private async Task PlaceWindowAsync(IntPtr handle, DisplayLayout layout, bool keepHome = false)
     {
+        Log.Verbose($"Placing window 0x{handle.ToInt64():X} at {DescribeWindow(handle)} on the virtual display {layout.VirtualBounds}.");
+        RememberHome(handle, layout, keepHome);
+        _leftOut.Remove(handle);
         WindowFinder.MoveTo(handle, layout.VirtualBounds);
+        _moving = true;
 
-        for (var check = 0; check < 3; check++)
+        try
         {
-            await Task.Delay(1500);
+            for (var check = 0; check < 3; check++)
+            {
+                await Task.Delay(1500);
 
-            if (_layout != layout || WindowFinder.Fills(handle, layout.VirtualBounds))
-                return;
+                if (_layout != layout || WindowFinder.Fills(handle, layout.VirtualBounds))
+                {
+                    Log.Verbose($"Window 0x{handle.ToInt64():X} now at {DescribeWindow(handle)}.");
+                    return;
+                }
 
-            Log.Warning("Window does not fill the virtual display yet; placing it again.");
-            WindowFinder.MoveTo(handle, layout.VirtualBounds);
+                Log.Warning($"Window does not fill the virtual display yet (at {DescribeWindow(handle)}); placing it again.");
+                WindowFinder.MoveTo(handle, layout.VirtualBounds);
+            }
+
+            Log.Verbose($"Window 0x{handle.ToInt64():X} finally at {DescribeWindow(handle)}.");
+        }
+        finally
+        {
+            _moving = false;
         }
     }
 
@@ -525,7 +625,93 @@ internal sealed class BendController : IDisposable
         if (_layout == null)
             return;
 
-        Report("StatusActive", _config.Percent, Texts.Get(_config.MirrorOnLeft ? "Left" : "Right"), _layout.VirtualBounds.Width, _layout.VirtualBounds.Height);
+        if (_layout.Floating)
+            Report("StatusActiveWindow", _layout.VirtualBounds.Width, _layout.VirtualBounds.Height);
+        else
+            Report("StatusActive", _config.Percent, Texts.Get(_config.MirrorOnLeft ? "Left" : "Right"), _layout.VirtualBounds.Width, _layout.VirtualBounds.Height);
+    }
+
+
+    // --- Movable window
+
+    private void ShowFloatingFrame(BendConfig config)
+    {
+        _mirrorWindow!.TopMost = config.Topmost;
+
+        _floatingFrame = new FloatingFrameWindow(_layout!.MirrorArea, config.IsFixedSize, config.Topmost);
+        _floatingFrame.Caption = FloatingCaption();
+        _floatingFrame.Moving += OnFloatingMoving;
+        _floatingFrame.Moved += OnFloatingMoved;
+        _floatingFrame.Sizing += OnFloatingSizing;
+        _floatingFrame.Resized += OnFloatingResized;
+        _floatingFrame.TopmostChanged += SetTopmost;
+        _floatingFrame.MinimizeRequested += () => _mirrorWindow!.WindowState = FormWindowState.Minimized;
+        _floatingFrame.CloseRequested += () => _floatingFrame?.BeginInvoke(Stop);
+        _mirrorWindow!.Text = _floatingFrame.Caption;
+        _floatingFrame.Show(_mirrorWindow);
+    }
+
+    private string FloatingCaption()
+    {
+        var name = _config.TargetName.Length > 0 ? _config.TargetName : _config.HasTarget ? _config.Target : "ds.FullscreenBend";
+        return _layout == null ? name : $"{name} · {_layout.VirtualBounds.Width} × {_layout.VirtualBounds.Height}";
+    }
+
+    private void OnFloatingMoving(Rectangle area)
+    {
+        if (_layout == null || _mirrorWindow == null)
+            return;
+
+        _layout.MirrorArea = area;
+        Native.SetWindowPos(_mirrorWindow.Handle, IntPtr.Zero, area.X, area.Y, 0, 0, Native.SWP_NOSIZE | Native.SWP_NOZORDER | Native.SWP_NOACTIVATE);
+    }
+
+    private void OnFloatingSizing(Rectangle area)
+    {
+        if (_layout == null || _mirrorWindow == null)
+            return;
+
+        _layout.MirrorArea = area;
+        Native.SetWindowPos(_mirrorWindow.Handle, IntPtr.Zero, area.X, area.Y, area.Width, area.Height, Native.SWP_NOZORDER | Native.SWP_NOACTIVATE);
+    }
+
+    // Let go on another monitor: the window takes the size that fits there (smaller monitor = smaller picture), and back
+    // on a larger one its full size again.
+    private void OnFloatingMoved(Rectangle area)
+    {
+        var config = _config.Clone();
+        config.WindowX = area.X;
+        config.WindowY = area.Y;
+        var fitted = DisplayLayout.GetWindowArea(config);
+
+        if (fitted.Size != area.Size)
+            Log.Write($"Movable window let go on a monitor where {fitted.Width} × {fitted.Height} fits (was {area.Width} × {area.Height}).");
+
+        MoveFloatingTo(fitted.Size != area.Size ? fitted : area);
+    }
+
+    private async void OnFloatingResized(Rectangle area)
+    {
+        var config = _config.Clone();
+        config.WindowX = area.X;
+        config.WindowY = area.Y;
+        config.WindowWidth = area.Width;
+        config.WindowHeight = area.Height;
+        config.Normalize();
+
+        WindowChanged?.Invoke(config.Clone());
+        await ApplyAsync(config, false);
+    }
+
+    public void SetTopmost(bool topmost)
+    {
+        _config.Topmost = topmost;
+
+        if (_mirrorWindow != null && _layout is { Floating: true })
+            _mirrorWindow.TopMost = topmost;
+
+        _floatingFrame?.SetTopmost(topmost);
+        WindowChanged?.Invoke(_config.Clone());
     }
 
 
@@ -557,6 +743,15 @@ internal sealed class BendController : IDisposable
 
     private void StopWindows()
     {
+        StopWatching();
+
+        if (_floatingFrame != null)
+        {
+            _floatingFrame.Close();
+            _floatingFrame.Dispose();
+            _floatingFrame = null;
+        }
+
         if (_splitterWindow != null)
         {
             _splitterWindow.Close();
@@ -578,11 +773,20 @@ internal sealed class BendController : IDisposable
             _mirrorWindow = null;
         }
 
+        if (_backdropWindow != null)
+        {
+            _backdropWindow.Close();
+            _backdropWindow.Dispose();
+            _backdropWindow = null;
+        }
+
         _layout = null;
     }
 
     private static void DisconnectVirtual()
     {
+        VirtualWallpaper.Restore();
+
         var deviceName = VirtualDisplay.FindDeviceName();
 
         if (deviceName != null && VirtualDisplay.GetBounds(deviceName) != null)

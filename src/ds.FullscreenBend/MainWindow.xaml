@@ -1,10 +1,10 @@
-<!-- Main window (glass design): own title bar (icon and name -> info, state pill "ACTIVE" with heartbeat, minimize, close),
-     tab pills with sliding indicator, tabs "Operation", "Settings" and "Log", floating footer with exit, status text, reset,
-     apply and start/stop. Resizable (minimum = default size). -->
+<!-- Main window (glass design): own title bar (icon and name -> info, minimize, close), tabs with a sliding see-through
+     surface, tabs "Operation" (monitor picture with option "movable window", app, system state with rocker switch),
+     "Settings" and "Log", floating footer with exit, reset and apply. Resizable (minimum = default size). -->
 <Window x:Class="ds.FullscreenBend.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:ClassModifier="internal"
-        Title="ds.FullscreenBend" Width="740" Height="760" MinWidth="740" MinHeight="760" ResizeMode="CanResize" WindowStyle="None"
+        Title="ds.FullscreenBend" Width="740" Height="860" MinWidth="740" MinHeight="860" ResizeMode="CanResize" WindowStyle="None"
         WindowStartupLocation="CenterScreen" Background="{DynamicResource BaseTile}" Foreground="{DynamicResource Text}" FontFamily="Segoe UI" FontSize="13.5"
         UseLayoutRounding="True" SnapsToDevicePixels="True">
 
@@ -17,6 +17,7 @@
     </WindowChrome.WindowChrome>
 
     <Border Background="{DynamicResource Bg}" BorderBrush="{StaticResource Edge2}" BorderThickness="1">
+        <Grid>
         <DockPanel>
 
             <!-- Title bar -->
@@ -30,26 +31,11 @@
 
                 <Image x:Name="LogoImage" Width="30" Height="30" VerticalAlignment="Center" Cursor="Hand" WindowChrome.IsHitTestVisibleInChrome="True" />
 
-                <TextBlock Grid.Column="1" x:Name="NameText" VerticalAlignment="Center" Margin="10,0,10,2" FontSize="19" FontWeight="Bold"
-                           Cursor="Hand" WindowChrome.IsHitTestVisibleInChrome="True">
+                <TextBlock Grid.Column="1" x:Name="NameText" VerticalAlignment="Center" Margin="10,0,10,2" FontSize="19" FontWeight="Bold">
                     <Run Text="ds." Foreground="{StaticResource Soft}" FontWeight="SemiBold" /><Run Text="FullscreenBend" Foreground="{DynamicResource Accent}" />
                 </TextBlock>
 
                 <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border x:Name="StatusPill" Height="26" CornerRadius="13" Padding="12,0" Margin="0,0,10,0" BorderThickness="1" VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal">
-                            <Canvas x:Name="HeartbeatBox" Width="26" Height="12" ClipToBounds="True" Margin="0,0,8,0" VerticalAlignment="Center">
-                                <Path x:Name="Heartbeat" Data="{StaticResource IconHeartbeat}" Stroke="{StaticResource Accent2}" StrokeThickness="1.6"
-                                      StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round">
-                                    <Path.RenderTransform>
-                                        <TranslateTransform x:Name="HeartbeatShift" />
-                                    </Path.RenderTransform>
-                                </Path>
-                            </Canvas>
-                            <Ellipse x:Name="StatusDot" Width="7" Height="7" Margin="0,0,7,0" VerticalAlignment="Center" Fill="{StaticResource Muted}" />
-                            <TextBlock x:Name="StatusPillText" FontSize="11.5" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Border>
                     <Button x:Name="MinimizeButton" Style="{StaticResource ChromeButton}" WindowChrome.IsHitTestVisibleInChrome="True">
                         <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconMinimize}" />
                     </Button>
@@ -62,11 +48,7 @@
             <!-- Tab pills with sliding indicator -->
             <Grid DockPanel.Dock="Top" Margin="16,2,16,12">
                 <Canvas>
-                    <Border x:Name="TabIndicator" Height="34" CornerRadius="17" Background="{DynamicResource Accent}">
-                        <Border.Effect>
-                            <DropShadowEffect x:Name="TabIndicatorGlow" BlurRadius="14" ShadowDepth="3" Direction="270" Opacity="0.45" Color="{DynamicResource AccentColor}" />
-                        </Border.Effect>
-                    </Border>
+                    <Border x:Name="TabIndicator" Height="36" CornerRadius="10" Background="{DynamicResource AccentFaint}" BorderBrush="{DynamicResource AccentEdge}" BorderThickness="1" />
                 </Canvas>
                 <StackPanel x:Name="TabBar" Orientation="Horizontal">
                     <RadioButton x:Name="UseTabButton" Style="{StaticResource TabPill}" GroupName="Tabs" IsChecked="True">
@@ -90,96 +72,155 @@
                 </StackPanel>
             </Grid>
 
-            <!-- Footer -->
-            <Border DockPanel.Dock="Bottom" Margin="16,4,16,14" Padding="8" CornerRadius="27" Background="{StaticResource Glass2}" BorderBrush="{StaticResource Edge}" BorderThickness="1">
-                <DockPanel>
-                    <Button DockPanel.Dock="Left" x:Name="QuitButton" Style="{StaticResource QuietIconButton}">
-                        <Path Style="{StaticResource Glyph}" Data="{StaticResource IconQuit}" />
-                    </Button>
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                        <Button x:Name="ResetButton" Style="{StaticResource IconButton}" Margin="0,0,8,0">
-                            <Path Style="{StaticResource Glyph}" Data="{StaticResource IconReset}" />
-                        </Button>
-                        <Button x:Name="ApplyButton" Style="{StaticResource IconButton}">
-                            <Path Style="{StaticResource Glyph}" Data="{StaticResource IconApply}" />
-                        </Button>
-                        <Rectangle Width="1" Height="22" Fill="{StaticResource Edge2}" Margin="10,0" VerticalAlignment="Center" />
-                        <Button x:Name="StartStopButton" Style="{StaticResource MainIconButton}">
-                            <Grid>
-                                <Path x:Name="StartSymbol" Style="{StaticResource Glyph}" Data="{StaticResource IconPlay}" />
-                                <Path x:Name="StopSymbol" Style="{StaticResource Glyph}" Data="{StaticResource IconStop}" Visibility="Collapsed" />
-                            </Grid>
-                        </Button>
+            <!-- Footer bar: exit, version, company -->
+            <Border DockPanel.Dock="Bottom" Background="#33000000" BorderBrush="{StaticResource Edge}" BorderThickness="0,1,0,0">
+                <DockPanel Height="30" Margin="14,0">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Canvas Width="20" Height="12" Margin="0,0,7,0">
+                            <Rectangle Canvas.Left="0" Canvas.Top="0" Width="5" Height="5" RadiusX="1.3" RadiusY="1.3" Fill="#FFE8E8EA" />
+                            <Rectangle Canvas.Left="6.5" Canvas.Top="0" Width="5" Height="5" RadiusX="1.3" RadiusY="1.3" Fill="#FFE8E8EA" />
+                            <Rectangle Canvas.Left="0" Canvas.Top="6.5" Width="5" Height="5" RadiusX="1.3" RadiusY="1.3" Fill="#FFE8E8EA" />
+                            <Rectangle Canvas.Left="6.5" Canvas.Top="6.5" Width="5" Height="5" RadiusX="1.3" RadiusY="1.3" Fill="#FFE8E8EA" />
+                            <Rectangle Canvas.Left="13.5" Canvas.Top="1" Width="4" Height="4" RadiusX="1" RadiusY="1" Fill="#FFF97316" RenderTransformOrigin="0.5,0.5">
+                                <Rectangle.RenderTransform>
+                                    <RotateTransform Angle="-14" />
+                                </Rectangle.RenderTransform>
+                            </Rectangle>
+                        </Canvas>
+                        <TextBlock Text="Deep Subsystem" Foreground="{StaticResource Muted}" FontSize="11.5" VerticalAlignment="Center" />
                     </StackPanel>
-                    <TextBlock x:Name="StatusText" Foreground="{StaticResource Soft}" FontSize="12.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="12,0,10,0" />
+                    <Button x:Name="QuitButton" Style="{StaticResource FooterExitButton}" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource Glyph}" Data="{StaticResource IconQuit}" Width="13" Height="13" Stretch="Uniform" StrokeThickness="1.7" VerticalAlignment="Center" />
+                            <TextBlock x:Name="QuitText" FontSize="11.5" Margin="6,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Border Width="1" Height="14" Background="{StaticResource Edge2}" Margin="10,0,12,0" VerticalAlignment="Center" />
+                    <Border x:Name="VersionBadge" Cursor="Hand" Background="Transparent" VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="VersionNumberText" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Text}" />
+                            <TextBlock x:Name="VersionTagText" FontSize="11.5" Foreground="{StaticResource Muted}" Margin="4,0,0,0" />
+                        </StackPanel>
+                    </Border>
                 </DockPanel>
             </Border>
 
-            <TabControl x:Name="Tabs" Margin="16,0,8,4">
+            <TabControl x:Name="Tabs" Margin="16,0,8,4" SelectedIndex="0">
 
                 <!-- Operation -->
                 <TabItem x:Name="UseTab">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
-                        <StackPanel>
-                            <Border Style="{StaticResource Card}">
+                    <DockPanel>
+                        <Grid x:Name="SystemArea" DockPanel.Dock="Bottom" HorizontalAlignment="Center" Margin="0,6,8,58">
+                            <Border x:Name="SystemCard" Cursor="Hand" Background="Transparent" Padding="4">
                                 <StackPanel>
-                                    <TextBlock x:Name="MonitorTitle" Style="{StaticResource CardTitle}" />
-                                    <Border Background="#48000000" BorderBrush="{StaticResource Edge}" BorderThickness="1" CornerRadius="14" Height="150" Padding="10">
-                                        <Canvas x:Name="Diagram" ClipToBounds="True" />
-                                    </Border>
-                                    <StackPanel Orientation="Horizontal" Margin="2,8,0,6">
-                                        <Ellipse Width="9" Height="9" Fill="{DynamicResource Accent}" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                        <TextBlock x:Name="LegendArea" Style="{StaticResource MutedText}" FontSize="12" Margin="0,0,16,0" />
-                                        <Ellipse Width="9" Height="9" Stroke="{DynamicResource Accent}" StrokeDashArray="2,1" StrokeThickness="1.2" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                        <TextBlock x:Name="LegendVirtual" Style="{StaticResource MutedText}" FontSize="12" Margin="0,0,16,0" />
-                                        <Ellipse Width="9" Height="9" Fill="#33FFFFFF" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                        <TextBlock x:Name="LegendTaskbar" Style="{StaticResource MutedText}" FontSize="12" />
-                                    </StackPanel>
-                                    <StackPanel Style="{StaticResource Row}">
-                                        <TextBlock x:Name="SideLabel" Style="{StaticResource RowLabel}" Width="170" />
-                                        <Border Style="{StaticResource SegmentBox}">
-                                            <StackPanel Orientation="Horizontal">
-                                                <RadioButton x:Name="LeftOption" Style="{StaticResource Segment}" GroupName="Side" />
-                                                <RadioButton x:Name="RightOption" Style="{StaticResource Segment}" GroupName="Side" />
-                                            </StackPanel>
+                                    <Grid x:Name="PowerHost" Width="104" Height="104" HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                                        <Grid.RenderTransform>
+                                            <ScaleTransform />
+                                        </Grid.RenderTransform>
+                                        <Ellipse x:Name="PowerHalo" Width="88" Height="88" Fill="#FF22C55E" Opacity="0" IsHitTestVisible="False">
+                                            <Ellipse.Effect>
+                                                <BlurEffect Radius="26" />
+                                            </Ellipse.Effect>
+                                        </Ellipse>
+                                        <Ellipse x:Name="PowerFace" Width="82" Height="82" />
+                                        <Ellipse x:Name="PowerRing" Width="88" Height="88" StrokeThickness="4" />
+                                        <Ellipse x:Name="BusyLine" Width="88" Height="88" StrokeThickness="4" Stroke="{DynamicResource Accent}" StrokeDashCap="Round" StrokeDashArray="15 54" Visibility="Collapsed" IsHitTestVisible="False" RenderTransformOrigin="0.5,0.5">
+                                            <Ellipse.RenderTransform>
+                                                <RotateTransform />
+                                            </Ellipse.RenderTransform>
+                                        </Ellipse>
+                                        <Path x:Name="PowerIcon" Data="M9,2.5 L9,8.5 M5.2,4.8 A6,6 0 1 0 12.8,4.8" Width="30" Height="30" Stretch="Uniform" StrokeThickness="2.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                    </Grid>
+                                    <TextBlock x:Name="SystemStateText" FontSize="17" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                    <TextBlock x:Name="SystemDetailText" Style="{StaticResource MutedText}" FontSize="12" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                    <TextBlock x:Name="StatusText" Visibility="Collapsed" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <Grid x:Name="DriverCard" DockPanel.Dock="Bottom" HorizontalAlignment="Center" Width="460" Margin="0,12,8,58" Visibility="Collapsed">
+                            <Rectangle RadiusX="14" RadiusY="14" Fill="#FF34363B" Stroke="{DynamicResource Accent}" StrokeThickness="2" StrokeDashArray="3 2" />
+                            <StackPanel Margin="20,16">
+                                <TextBlock Text="&#x26A0;" FontFamily="Segoe UI Symbol" FontSize="26" HorizontalAlignment="Center" Foreground="{DynamicResource Accent}" />
+                                <TextBlock x:Name="DriverCardTitle" FontSize="15" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,6,0,2" />
+                                <TextBlock x:Name="DriverCardText" Style="{StaticResource MutedText}" FontSize="12.5" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,10" />
+                                <Button x:Name="DriverCardButton" Style="{StaticResource FillButton}" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+                            <StackPanel>
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <TextBlock x:Name="MonitorTitle" Style="{StaticResource CardTitle}" />
+                                        <Border Background="#48000000" BorderBrush="{StaticResource Edge}" BorderThickness="1" CornerRadius="14" Height="190" Padding="10">
+                                            <Canvas x:Name="Diagram" ClipToBounds="True" Focusable="True" FocusVisualStyle="{x:Null}" Background="Transparent" />
+                                        </Border>
+                                        <Border Margin="0,10,0,0" Padding="12,6" CornerRadius="12" Background="{StaticResource Glass}" BorderBrush="{StaticResource Edge}" BorderThickness="1">
+                                            <DockPanel MinHeight="34">
+                                                <CheckBox x:Name="FloatingSwitch" Style="{StaticResource Switch}" Margin="0,0,10,0" />
+                                                <ComboBox DockPanel.Dock="Right" x:Name="WindowSizeBox" Width="160" />
+                                                <TextBlock x:Name="FloatingLabel" VerticalAlignment="Center" Cursor="Hand" />
+                                            </DockPanel>
                                         </Border>
                                     </StackPanel>
-                                    <DockPanel Margin="0,3" MinHeight="36">
-                                        <TextBlock x:Name="ShareLabel" Style="{StaticResource RowLabel}" Width="170" />
-                                        <TextBlock DockPanel.Dock="Right" x:Name="SizeText" FontFamily="Cascadia Mono, Consolas" FontSize="12.5" VerticalAlignment="Center" Width="180" TextAlignment="Right" />
-                                        <Slider x:Name="PercentSlider" IsSnapToTickEnabled="True" TickFrequency="1" SmallChange="1" LargeChange="5" Margin="0,0,8,0" />
-                                    </DockPanel>
-                                    <StackPanel Style="{StaticResource Row}">
-                                        <TextBlock x:Name="FullHeightLabel" Style="{StaticResource RowLabel}" Width="170" />
-                                        <CheckBox x:Name="FullHeightSwitch" Style="{StaticResource Switch}" />
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
+                                </Border>
 
-                            <Border Style="{StaticResource Card}">
-                                <StackPanel>
-                                    <TextBlock x:Name="AppTitle" Style="{StaticResource CardTitle}" />
-                                    <DockPanel Margin="0,3" MinHeight="36">
-                                        <TextBlock x:Name="WindowLabel" Style="{StaticResource RowLabel}" Width="170" />
-                                        <Button DockPanel.Dock="Right" x:Name="ClearTitleButton" Style="{StaticResource QuietIconButton}" Width="36" Height="36" Margin="8,0,0,0">
-                                            <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconX}" />
-                                        </Button>
-                                        <TextBox x:Name="WindowTitleBox" IsReadOnly="True" Cursor="Hand" />
-                                    </DockPanel>
-                                    <TextBlock x:Name="WindowWarning" Foreground="{StaticResource Warn}" FontSize="12.5" Margin="170,4,0,0" Visibility="Collapsed" TextTrimming="CharacterEllipsis" />
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
-                    </ScrollViewer>
+                                <Border Style="{StaticResource Card}" Padding="18,14,18,0">
+                                    <StackPanel>
+                                        <TextBlock x:Name="AppTitle" Style="{StaticResource CardTitle}" />
+                                        <DockPanel x:Name="AppRow" Margin="0,0,0,12">
+                                            <Button DockPanel.Dock="Right" x:Name="SendWindowButton" Style="{StaticResource BaseButton}" Margin="10,0,0,0" ToolTipService.ShowOnDisabled="True">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconSend}" Margin="0,0,8,0" />
+                                                    <TextBlock x:Name="SendWindowText" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button DockPanel.Dock="Right" x:Name="DetachButton" Style="{StaticResource BaseButton}" Margin="10,0,0,0" ToolTipService.ShowOnDisabled="True">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconDetach}" Margin="0,0,8,0" />
+                                                    <TextBlock x:Name="DetachText" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button DockPanel.Dock="Right" x:Name="ClearTargetButton" Style="{StaticResource QuietIconButton}" Width="36" Height="36" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconTrash}" />
+                                            </Button>
+                                            <Button x:Name="AppPickerButton" Style="{StaticResource PlainButton}" Padding="8,6">
+                                                <DockPanel>
+                                                    <Path DockPanel.Dock="Right" Data="M0 0 L4 4 L8 0" Stroke="{StaticResource Muted}" StrokeThickness="1.5" VerticalAlignment="Center" Margin="10,0,6,0" />
+                                                    <Border DockPanel.Dock="Left" Width="34" Height="34" CornerRadius="8" Background="{StaticResource Glass2}" Margin="0,0,12,0">
+                                                        <Grid>
+                                                            <Image x:Name="AppIcon" Width="22" Height="22" />
+                                                            <Path x:Name="AppIconEmpty" Style="{StaticResource SmallGlyph}" Data="{StaticResource IconSearch}" Stroke="{StaticResource Muted}" />
+                                                        </Grid>
+                                                    </Border>
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock x:Name="AppNameText" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock x:Name="AppDetailText" Style="{StaticResource MutedText}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </Button>
+                                        </DockPanel>
+                                        <Border x:Name="AutoBar" Margin="-18,0" Padding="18,11" CornerRadius="0,0,18,18" BorderThickness="0,1,0,0" Cursor="Hand">
+                                            <DockPanel>
+                                                <Ellipse x:Name="AutoDot" Width="11" Height="11" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                                <CheckBox DockPanel.Dock="Right" x:Name="AutoSwitch" Style="{StaticResource Switch}" />
+                                                <TextBlock x:Name="AutoText" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            </DockPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
                 </TabItem>
 
                 <!-- Settings -->
                 <TabItem x:Name="SettingsTab">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,8,64">
                         <StackPanel>
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
-                                    <TextBlock x:Name="GeneralTitle" Style="{StaticResource CardTitle}" />
+                                    <TextBlock x:Name="AppearanceTitle" Style="{StaticResource CardTitle}" />
                                     <StackPanel Style="{StaticResource Row}">
                                         <TextBlock x:Name="AccentLabel" Style="{StaticResource RowLabel}" />
                                         <StackPanel x:Name="AccentSwatches" Orientation="Horizontal" VerticalAlignment="Center" />
@@ -200,23 +241,33 @@
                                             </StackPanel>
                                         </Border>
                                     </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock x:Name="BehaviourTitle" Style="{StaticResource CardTitle}" />
                                     <StackPanel Style="{StaticResource Row}">
                                         <TextBlock x:Name="CloseLabel" Style="{StaticResource RowLabel}" />
                                         <CheckBox x:Name="CloseSwitch" Style="{StaticResource Switch}" />
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource Row}">
                                         <TextBlock x:Name="FrameLabel" Style="{StaticResource RowLabel}" />
-                                        <Border Style="{StaticResource SegmentBox}">
-                                            <StackPanel Orientation="Horizontal">
-                                                <RadioButton x:Name="FrameThin" Style="{StaticResource Segment}" GroupName="Frame" />
-                                                <RadioButton x:Name="FrameGlow" Style="{StaticResource Segment}" GroupName="Frame" />
-                                                <RadioButton x:Name="FrameOff" Style="{StaticResource Segment}" GroupName="Frame" />
-                                            </StackPanel>
-                                        </Border>
+                                        <CheckBox x:Name="FrameSwitch" Style="{StaticResource Switch}" />
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource Row}">
                                         <TextBlock x:Name="ExplorerLabel" Style="{StaticResource RowLabel}" />
                                         <CheckBox x:Name="ExplorerSwitch" Style="{StaticResource Switch}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Row}">
+                                        <TextBlock x:Name="DragLabel" Style="{StaticResource RowLabel}" />
+                                        <Border Style="{StaticResource SegmentBox}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <RadioButton x:Name="DragOff" Style="{StaticResource Segment}" GroupName="Drag" />
+                                                <RadioButton x:Name="DragWithCtrl" Style="{StaticResource Segment}" GroupName="Drag" />
+                                                <RadioButton x:Name="DragAutomatic" Style="{StaticResource Segment}" GroupName="Drag" />
+                                            </StackPanel>
+                                        </Border>
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
@@ -284,52 +335,76 @@
                 <!-- Log -->
                 <TabItem x:Name="LogTab">
                     <DockPanel Margin="0,0,8,0">
-                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                        <StackPanel x:Name="LogToolBar" DockPanel.Dock="Top" Margin="0,0,0,12">
+                            <DockPanel>
+                                <StackPanel x:Name="LogActions" DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button x:Name="WrapLogButton" Style="{StaticResource QuietIconButton}" Width="34" Height="34" Margin="8,0,0,0">
+                                        <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconWrap}" />
+                                    </Button>
+                                    <Button x:Name="CopyLogButton" Style="{StaticResource GhostIconButton}" Width="34" Height="34" Margin="6,0,0,0">
+                                        <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconCopy}" />
+                                    </Button>
+                                    <Button x:Name="ClearLogButton" Style="{StaticResource QuietIconButton}" Width="34" Height="34" Margin="6,0,8,0">
+                                        <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconClear}" />
+                                    </Button>
+                                    <Button x:Name="OpenLogFolderButton" Style="{StaticResource FillButton}" Margin="0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconFolder}" Margin="0,0,7,0" />
+                                            <TextBlock x:Name="OpenLogFolderText" Foreground="White" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                                <Grid x:Name="LogSearchBox">
+                                    <TextBox x:Name="LogSearch" Padding="17,3,34,3" />
+                                    <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconSearch}" Stroke="{StaticResource Muted}" HorizontalAlignment="Left" Margin="12,0,0,0" IsHitTestVisible="False" />
+                                    <TextBlock x:Name="LogSearchHint" Style="{StaticResource MutedText}" Margin="35,0,0,0" IsHitTestVisible="False" TextTrimming="CharacterEllipsis" />
+                                    <Button x:Name="ClearSearchButton" Style="{StaticResource GhostIconButton}" Width="26" Height="26" HorizontalAlignment="Right" Margin="0,0,5,0" Visibility="Collapsed" Focusable="False">
+                                        <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconX}" />
+                                    </Button>
+                                </Grid>
+                            </DockPanel>
+                            <WrapPanel x:Name="LogChips" Orientation="Horizontal" Margin="0,8,0,0">
                                 <CheckBox x:Name="LogVerbose" Style="{StaticResource Chip}" />
                                 <CheckBox x:Name="LogInfo" Style="{StaticResource Chip}" IsChecked="True" />
                                 <CheckBox x:Name="LogWarning" Style="{StaticResource Chip}" IsChecked="True" />
                                 <CheckBox x:Name="LogError" Style="{StaticResource Chip}" IsChecked="True" />
-                            </StackPanel>
-                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                <Button x:Name="CopyLogButton" Style="{StaticResource GhostIconButton}" Width="34" Height="34" Margin="8,0,0,0">
-                                    <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconCopy}" />
-                                </Button>
-                                <Button x:Name="ClearLogButton" Style="{StaticResource QuietIconButton}" Width="34" Height="34" Margin="6,0,8,0">
-                                    <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconClear}" />
-                                </Button>
-                                <Button x:Name="OpenLogFolderButton" Style="{StaticResource FillButton}" Margin="0">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconFolder}" Margin="0,0,7,0" />
-                                        <TextBlock x:Name="OpenLogFolderText" Foreground="White" VerticalAlignment="Center" />
-                                    </StackPanel>
-                                </Button>
-                            </StackPanel>
-                            <Grid Margin="2,0,0,0">
-                                <TextBox x:Name="LogSearch" Padding="34,6,12,6" />
-                                <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconSearch}" Stroke="{StaticResource Muted}" HorizontalAlignment="Left" Margin="12,0,0,0" IsHitTestVisible="False" />
-                                <TextBlock x:Name="LogSearchHint" Style="{StaticResource MutedText}" Margin="35,0,0,0" IsHitTestVisible="False" TextTrimming="CharacterEllipsis" />
-                            </Grid>
-                        </DockPanel>
+                            </WrapPanel>
+                        </StackPanel>
                         <Border Background="#4D000000" BorderBrush="{StaticResource Edge}" BorderThickness="1" CornerRadius="18" Padding="12,8" Margin="0,0,0,4">
-                            <ListBox x:Name="LogList" Background="Transparent" BorderThickness="0" FontFamily="Cascadia Mono, Consolas" FontSize="12"
-                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True">
-                                <ListBox.ItemContainerStyle>
-                                    <Style TargetType="ListBoxItem">
-                                        <Setter Property="Template">
-                                            <Setter.Value>
-                                                <ControlTemplate TargetType="ListBoxItem">
-                                                    <ContentPresenter Margin="2,2" />
-                                                </ControlTemplate>
-                                            </Setter.Value>
-                                        </Setter>
-                                    </Style>
-                                </ListBox.ItemContainerStyle>
-                            </ListBox>
+                            <RichTextBox x:Name="LogText" Background="Transparent" BorderThickness="0" Padding="0" FontFamily="Cascadia Mono, Consolas" FontSize="12"
+                                         IsReadOnly="True" IsUndoEnabled="False" Foreground="{StaticResource Text}" SelectionBrush="{DynamicResource Accent}"
+                                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" />
                         </Border>
                     </DockPanel>
                 </TabItem>
             </TabControl>
         </DockPanel>
+
+        <!-- Toast: status messages fade in and out -->
+        <Border x:Name="Toast" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="40,62,40,0" Padding="16,9" CornerRadius="12" MaxWidth="560"
+                Background="#F2303236" BorderBrush="{StaticResource Edge2}" BorderThickness="1" Opacity="0" Visibility="Collapsed" IsHitTestVisible="False">
+            <Border.RenderTransform>
+                <TranslateTransform />
+            </Border.RenderTransform>
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.45" />
+            </Border.Effect>
+            <TextBlock x:Name="ToastText" FontSize="12.5" TextWrapping="Wrap" TextAlignment="Center" />
+        </Border>
+
+        <!-- Floating OK / Verwerfen while something has changed -->
+        <Border x:Name="ChangesBar" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,44" Padding="18,7,7,7" CornerRadius="24"
+                Background="#FF33353B" BorderBrush="{StaticResource Edge2}" BorderThickness="1" Visibility="Collapsed">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="24" ShadowDepth="6" Opacity="0.5" />
+            </Border.Effect>
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#x25CF;" Foreground="{DynamicResource Accent}" FontSize="10" VerticalAlignment="Center" Margin="0,0,7,0" />
+                <TextBlock x:Name="ChangesText" Style="{StaticResource MutedText}" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,14,0" />
+                <Button x:Name="ResetButton" />
+                <Button x:Name="ApplyButton" Style="{StaticResource FillButton}" Margin="0" Padding="20,0" />
+            </StackPanel>
+        </Border>
+        </Grid>
     </Border>
 </Window>

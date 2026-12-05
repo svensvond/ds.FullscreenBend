@@ -1,5 +1,274 @@
 # Changelog
 
+## 0.4.12.0-alpha
+
+### CHANGE
+
+1. CHANGE Frame: the setting "Rahmen" is a switch on/off; on = thin accent line round the area. "Glas-Griff" is gone; a saved "Glas-Griff" becomes on. The edge with its capsule stays in every case.
+2. CHANGE Missing driver: only the card "Treiber erforderlich" is shown, in the place of the ring; the ring comes back once the driver is installed. The card no longer covers the card "Ziel".
+
+### NEW
+
+1. NEW Own license: ds.FullscreenBend is under the PolyForm Noncommercial License 1.0.0 (Copyright 2026 Deep Subsystem) – free for private and non-profit use, no selling, no paid passing on, no paid services. "LICENSE.txt" lies next to the program, the info dialog names it with a link, the README too.
+
+## 0.4.11.0-alpha
+
+### CHANGE
+
+1. CHANGE System bar: the start/stop button is now a large ring with the power symbol (88 px), the state in bold below it and the values under that. Stopped: grey ring, under the mouse orange; setting up: an orange line runs round the ring; running: green ring and symbol with a softly pulsing green glow; without driver red. The setting "Startknopf" (Taste / Leuchtscheibe) is gone.
+2. CHANGE Footer: the bar with Exit, Reset and Apply is gone. "Beenden" is at the far left of the footer bar before the version. While something has changed, a capsule floats at the bottom centre with "Änderungen nicht übernommen", "Verwerfen" and "OK" – in the settings and on "Start".
+3. CHANGE No "Bereit" message at program start any more; only "Treiber fehlt" still appears when the driver is missing.
+
+### NEW
+
+1. NEW Info: "© 2026 Deep Subsystem" at the bottom left of the info dialog.
+
+## 0.4.10.0-alpha
+
+### FIX
+
+1. FIX Driver license is shipped: the program folder now has "driver\LICENSE.txt" with the MIT license text and copyright notice of the Virtual Display Driver, as its license requires.
+
+### CHANGE
+
+1. CHANGE System bar: new start/stop button in two looks, chosen in the settings (card "Aussehen", "Startknopf"): "Taste" – a rounded key on a dark base, running green and pressed in – or "Leuchtscheibe" – a domed disc, running green. Beside it the state in bold and the values below. While setting up a line runs round the button; while running it glows softly green and pulses slowly.
+2. CHANGE System bar: stopped it shows only "Gestoppt" – no mode and no share beside it, also not at the edge of the monitor.
+3. CHANGE Footer bar: on the left only the version as plain text ("v0.4.10.0 alpha", click → info), on the right the company mark with "Deep Subsystem"; program name and last message are gone from it.
+4. CHANGE "Bereich" instead of "Streifen": the word "Streifen" no longer appears in the program.
+
+### NEW
+
+1. NEW Toasts: every message fades in at the top centre of the window for a few seconds and fades out again.
+
+## 0.4.9.0-alpha
+
+### CHANGE
+
+1. CHANGE Header: only the program icon, the name and the window buttons; the state and the version have left it (the version is now in the footer bar).
+2. CHANGE System bar: while running, the pill is green instead of orange – border, button, ■ and "Aktiv"; the round button glows softly green and pulses slowly (instead of the breathing ■).
+3. CHANGE Strip: new edge in the accent colour instead of the grey bar with the blue tab. The setting "Rahmen" offers "Akzentlinie" (fine line, narrow capsule with three dots, thin frame round the area), "Glas-Griff" (dark glass capsule with two accent strokes, soft glow inside the area) and "Aus" (no frame, line and capsule stay for dragging). A saved "Dünn" becomes "Akzentlinie", "Leuchtend" becomes "Glas-Griff".
+
+### NEW
+
+1. NEW Footer bar at the bottom edge of the window: left "ds.FullscreenBend" with the version badge (click → info), after a divider the last message with its time (full text as tooltip), right the company mark with "Deep Subsystem".
+2. NEW Info: the driver name is a link that opens its GitHub page.
+
+## 0.4.8.0-alpha
+
+### FIX
+
+1. FIX "Treiber installieren" on the driver card now also moves the tab header to "Einstellungen" (before, "Start" stayed marked).
+
+### CHANGE
+
+1. CHANGE Monitor picture: while the movable window runs, dragging it in the picture moves the real window at once – also onto another monitor, where it gets smaller right away if it does not fit; no Apply needed.
+2. CHANGE "Ziel" instead of "App": the card is called "ZIEL", the choice "Ziel auswählen …", the dialog "Fenster oder Programm wählen", with nothing chosen "Noch kein Ziel gewählt".
+3. CHANGE New program icon: a monitor outline with a lighter strip on the right (the area), in the accent colour – title bar, taskbar, notification area and the program file.
+
+### NEW
+
+1. NEW Header with state and version: next to the window buttons a dot with the state (green "Aktiv", orange "Initiiert …", red "Treiber fehlt", grey "Gestoppt") and the version as a small badge ("0.4.8.0" with an orange "ALPHA"); a click on the badge opens the info.
+2. NEW Info dialog with the company logo: on top a dark band with the Deep Subsystem logo, below the program with its version badge and the details; "© determ sense" is gone.
+3. NEW Bin button beside the target: removes the chosen target (takes effect with Apply); after that nothing is moved automatically.
+
+## 0.4.7.0-alpha
+
+### FIX
+
+1. FIX Movable window onto monitor 2: on a monitor left of (or above) the main monitor the window no longer jumps back to the middle of the main monitor – in the monitor picture it can now be dragged over and stays there.
+2. FIX App window that jumps out by itself: when the app moves its own window off the virtual display (e.g. a game in windowed mode changing its resolution), it is pulled back at once while "Automatisch verschieben" is on; only a window dragged out by hand or taken out with "Herauslösen" stays outside. If it keeps jumping out (more than 5 times a minute), it is left outside. The log now shows where the window was before and after placing it.
+3. FIX Missing driver: instead of a hidden hint in the tooltip, a large dashed card "Treiber erforderlich" appears above the system bar with the button "Treiber installieren", which opens the driver card in the settings; the system bar says "Treiber fehlt".
+
+### CHANGE
+
+1. CHANGE System bar: "Initiiert …" instead of "Wird aufgebaut …" while the area is set up.
+2. CHANGE System bar: no word "Fenster" in window mode – stopped it says only "Gestoppt", running "virtuelle Anzeige 1920 × 1080".
+
+## 0.4.6.0-alpha
+
+### FIX
+
+1. FIX Movable window: no more strip of wallpaper at the bottom – the dark background now covers the whole virtual display, also where the hidden taskbar was.
+2. FIX System bar: while stopped it no longer shows a size, only "Gestoppt" and the mode ("Fenster" / "Streifen rechts 27 %"); the size only while running.
+3. FIX Monitor picture: the dragged window no longer jumps at the edge – it stays inside the monitor and follows the mouse back at once.
+
+### CHANGE
+
+1. CHANGE System bar: play button while stopped, stop symbol while running that breathes slowly; while setting up, the ring around the button fills; no more glow or halo.
+2. CHANGE System bar: mouse-over gives the round button a light orange background, an orange border and symbol; pressing shrinks the pill a little and sinks the symbol in; letting go outside does nothing.
+
+### NEW
+
+1. NEW Movable window on other monitors: drag it in the monitor picture (or at its title bar) onto monitor 2 or any other real monitor; if it does not fit there, it is made smaller and the picture scaled down, back on a larger monitor it gets its full size again.
+2. NEW Strip on other monitors: drag the area in the monitor picture onto a half of monitor 2 (or any other real monitor) – the strip then lies on that monitor and side.
+
+## 0.4.5.0-alpha
+
+### CHANGE
+
+1. CHANGE Title-bar buttons of the movable window react to the mouse: "Immer oben", "–" and "×" get a light surface on mouse-over ("×" red) and a darker one while pressed, the symbol sinks in a little; letting go outside the button does nothing.
+
+## 0.4.4.0-alpha
+
+### FIX
+
+1. FIX Movable window hangs: After opening, the app vanished, only the taskbar was left and everything hung. The program now sets the full work area of the virtual display only once and without notifying every window, then maximizes the app there once more.
+
+### CHANGE
+
+1. CHANGE System bar moves while the area is set up: During "Wird aufgebaut …" a bright arc runs round the on/off ring and the halo pulses faster and softer; with "Aktiv" it changes to the slow halo.
+
+## 0.4.3.0-alpha
+
+### FIX
+
+1. FIX Error messages when moving the mouse over the monitor picture: With "Verschiebbares Fenster" on, every mouse move over the picture wrote an error into the log ("leeres Rect-Objekt").
+2. FIX Movable window: strip at the bottom: A maximized app now reaches down to the lower edge of the window; the place of the hidden taskbar is no longer kept free.
+
+### CHANGE
+
+1. CHANGE Exit from the tray menu without a question: "Beenden" in the tray menu ends the program at once; the Exit button in the main window still asks while the area runs.
+
+### NEW
+
+1. NEW Movable window: "Minimieren" and "Schließen": Next to "Immer oben" in its title bar. "Minimieren" puts the window onto its own taskbar button, a click there brings it back; "Schließen" stops the area, the program keeps running.
+
+## 0.4.2.0-alpha
+
+### CHANGE
+
+1. CHANGE System bar as a floating pill: Instead of the card, a pill centred above the footer with a round on/off button, "Aktiv" / "Gestoppt" and the values in one line; while active a clearly visible halo of light swells and fades around it. The line with the last message is gone (for now the message is in the tooltip of the pill).
+
+### NEW
+
+1. NEW Movable window shows only the app: The taskbar of the virtual display is hidden and the app is always maximized and fills the whole window (restoring it maximizes it again); an app there that gets minimized comes back at once. The taskbar is back on Stop, in the strip mode and when the program ends.
+
+## 0.4.1.0-alpha
+
+### FIX
+
+1. FIX Resizing the movable window: The picture follows the edge at once while it is dragged (stretched); the new size of the virtual display is set once on letting go.
+2. FIX Drag feedback: While letting go would move a window into or out of the area, the edge of the area lights up and pulses in the accent colour (in addition to the half see-through window).
+3. FIX Taskbar inside the area: It no longer disappears when the app in the area is minimized; the dark background leaves the taskbar free.
+4. FIX "Automatisch verschieben": While the area runs, a window of the chosen app that opens later is moved into the area within about a second, not only at Start/Apply. A window dragged out by hand or taken out stays outside.
+5. FIX Dotted rectangle on buttons: Instead of Windows' dotted rectangle, a control reached with the keyboard gets a thin accent-coloured edge.
+
+### CHANGE
+
+1. CHANGE System state with a horizontal rocker switch: "I | O" side by side instead of on top of each other; the card sits fixed at the bottom of the tab, directly above the footer.
+2. CHANGE Button "Herauslösen": Next to "Jetzt verschieben" a second button takes the app out of the area back to where it was before (same place and size, maximized again if it was); centred on the 4K monitor if that place is unknown. Also works for an app maximized in the area.
+
+## 0.4.0.0-alpha
+
+### CHANGE
+
+1. CHANGE Monitor picture by dragging: The card "Virtueller Monitor" shows the monitors as real monitors with frame and stand on a desk edge, each in its real aspect ratio at one scale, the number big in the middle; the virtual monitor is orange and dashed, a cable leads to the area. Dragging the white handle sets the share, a click on it and ← → or the mouse wheel change it by 1 %; dragging the area to the other half switches the side. Legend and the rows "Seite" and "Anteil der Breite" are gone.
+2. CHANGE Card "App" with app picker: A click on the app opens "App auswählen" with "Zuletzt verschoben" and "Offene Fenster" (icon, program, window title); a line saves the program, typed text saves a title pattern. "Jetzt verschieben" moves it at once; the bar "Automatisch verschieben" switches the automatic moving on and off (off hides app and button). The text field "Fenstertitel" and its ✕ are gone.
+3. CHANGE System state with rocker switch: Below the card "App" a big display with a rocker switch I/O, "Aktiv" / "Gestoppt" and the values (also when stopped) plus the last message; a click starts or stops. The badge "AKTIV" in the title bar and Start/Stop and the status text in the footer are gone.
+4. CHANGE Dragged window see-through instead of a frame: While letting go would move a window into or out of the area, the window itself is half see-through; the lagging frame is gone.
+5. CHANGE Tabs in a new form: A row with the icon left of the text; the chosen tab has orange text on a see-through orange surface that slides along.
+
+### NEW
+
+1. NEW Glowing rocker switch: While the system runs, the "I" of the rocker switch glows softly on and off.
+2. NEW Movable window: With "Verschiebbares Fenster" below the monitor picture the area becomes a window with a thin title bar (name, size, "Immer oben") instead of the strip at the edge. It moves at its title bar and can be resized at corners and edges – the virtual display takes over the size; or a fixed size (16:9: 1280 × 720 … 2560 × 1440, 4:3: 640 × 480 … 1600 × 1200), then it only moves. Position, size and "Immer oben" are remembered.
+
+## 0.3.9.17-alpha
+
+### FIX
+
+1. FIX Click into the area reaches the app: A click on the area while the app has no focus now lands in the app at the clicked spot and gives it the focus at once, also right after a click on the taskbar; the cursor no longer jumps to the edge of the area.
+2. FIX No Windows snap when dragging into the area: A window dragged over the area is no longer pulled across onto the virtual display; on letting go over the area the program puts it there at the matching spot – no snap bar, no outline.
+3. FIX Focus and taskbar stay calm when minimizing/maximizing: The Windows desktop and taskbar menus no longer count as "the app has the focus", so the area no longer jumps in front or lets the taskbar cover it by mistake.
+4. FIX No Windows snap when dragging out of the area: A window dragged in the area over its edge is put onto the 4K monitor right next to the area and keeps following the mouse until letting go – no snap, no jump of the cursor.
+5. FIX Snap helper no longer opens after letting go on the area: Windows' own drag is cancelled instead of ended before the program moves the window, so the snap helper ("Andockhilfe") does not open.
+6. FIX No snap at the edge of the area: The area no longer reserves its part of the 4K monitor, so for Windows its edge is no screen edge and dragging a window there no longer starts snap. Maximized windows on the 4K monitor now lie under the area.
+7. FIX Dragging out starts no longer at the old place: Dragging a window out of the area no longer puts it and the pointer back onto its old place on the virtual display; the pointer jumps next to the area and Windows' own drag simply carries the window along.
+8. FIX Window no longer slides onto the neighbouring monitor: As soon as a dragged window reaches the edge of the virtual display, it changes over to the 4K monitor at the very spot where it was seen in the area and keeps following the mouse – no part of it shows up on the monitor next to the virtual display any more.
+9. FIX Leaving the area no longer grabs the border tab: When the pointer leaves the virtual display at the inner edge of the area, it lands just beyond the border and its tab on the 4K monitor, so the next press no longer drags the border along by mistake.
+10. FIX No jump when dropping a window on the area: Windows' drag now ends normally, so the window no longer jumps back to where the drag began; it goes straight from where it was let go into the area.
+11. FIX Old area gone at once when making the area smaller: While a smaller share is set up, the old, wider area disappears right away; only the busy animation of the new area shows, beside it the normal desktop.
+12. FIX Border bar gone while a new size is set up: The border bar with its tab disappears as soon as a new size is being set up and comes back with the new area, at the right spot (before, a grey strip could stay beside the greyed area).
+
+### CHANGE
+
+1. CHANGE Info dialog without description: Under name and version only the details (©, driver, paths) and "Changelog" remain.
+2. CHANGE More detail in the log: With "Details" on, the log shows every cursor jump with its reason, every click into the area and every focus change.
+3. CHANGE Info dialog without logo animation: The large logo in the info dialog stays still; the logo in the title bar keeps its animation.
+4. CHANGE Full version with build number: The info dialog shows all four digits, e.g. "0.3.9.1-alpha", so it is clear which build runs.
+5. CHANGE Level chip "Verbose": The first chip in the tab "Log" is called "Verbose" in German too, like the level in the lines.
+6. CHANGE Log bar in two rows: On top the search field over the whole width with copy, clear and "Log-Dateien", below the level chips; the search no longer has to zoom open and nothing gets squeezed in a narrow window.
+7. CHANGE Line break in the log switchable: The button ↵ next to copy switches the line break on and off (remembered, off by default); off, long lines stay in one line and the list scrolls sideways.
+8. CHANGE Log search with clear button: A ✕ inside the search field empties it (only shown while there is text); the typed text starts right after the magnifier, where the hint "Suchen …" stands.
+9. CHANGE Setting "Fenster in den Bereich ziehen" with three options: "Aus" (never), "Mit Strg" (only while Ctrl is held, default), "Automatisch" (always); with "Aus" a window over the area is just a window over a window.
+10. CHANGE Driver question as a warning: "Treiber reagiert nicht" now has a yellow stripe and a yellow "!"; the text says that only the driver of the virtual display is restarted, the buttons are "Später" and "Treiber neu starten".
+11. CHANGE Option "Volle Höhe" removed: The area always ends above the taskbar; the switch in the tab "Start" is gone, and with it everything that put the area over the taskbar.
+12. CHANGE New menu of the notification area icon: A right click opens a menu like in Windows 11 right above the icon, with the program header on top (icon, name, state pill, accent stripe); "Öffnen", Start/Stop, "Konfiguration laden ›" with the recent files as a submenu, "Beenden". It closes on a click elsewhere, Esc or after choosing.
+13. CHANGE Dragging out follows the setting: "Fenster in den Bereich ziehen" now also applies to dragging a window out over the edge of the area – "Automatisch" always, "Mit Strg" only with Ctrl held, "Aus" never; otherwise the window stops at the edge.
+
+### NEW
+
+1. NEW Question to restart a stuck driver: If the driver does not deliver the new resolution, a dialog asks at once whether to restart it (Windows asks for administrator rights); "Abbrechen" leaves the hint in the footer and the button in the settings.
+2. NEW Send button for the window: Next to "Fenstertitel" a button with a send arrow puts the found window onto the virtual display again, e.g. after moving it away yourself; enabled only while the area runs and a window is found.
+3. NEW Dialogs animated: All dialogs (info, changelog, questions, window title) fade and zoom in slightly when opening and fade out when closing.
+4. NEW Mark text in the log: In the tab "Log" text can be marked with the mouse, also across lines, and copied with Ctrl+C.
+5. NEW Dark background on the virtual display: While the area runs, a plain dark surface lies over the virtual display behind all windows, so the area shows no wallpaper around the app – whatever the wallpaper settings are; the other monitors keep theirs. Desktop icons on the virtual display are hidden; on stopping the surface is gone.
+6. NEW Feedback when pressing a button: Every button in the program (and every tray menu entry) sinks in a little when pressed and a short ring in the accent colour lights up; both spring back on letting go.
+7. NEW Frame around a window that changes over: While a dragged window would go into the area when let go, or out of it over its edge ("Automatisch", or "Mit Strg" with Ctrl held), the window gets a frame in the accent colour with a light glow.
+
+## 0.3.8-alpha
+
+### CHANGE
+
+1. CHANGE Logo wiggles on opening and in the info dialog: The logo in the title bar grows and wiggles once when the main window opens (start, from the notification area); the large logo in the info dialog does the same on opening and on mouse-over.
+
+## 0.3.7-alpha
+
+### FIX
+
+1. FIX "Anwenden" only with changes: ✓ in the footer is enabled only when something was changed; after Reset or Apply it is greyed out again, also while the area runs.
+
+## 0.3.6-alpha
+
+### FIX
+
+1. FIX Log search field lets go: A click outside the search field, a tab change or Esc takes the focus away; an empty field shrinks back and the chips return.
+2. FIX Area comes back above the taskbar with "Full height": After a click on the taskbar it may come to the front; a click into the area puts the area above it again.
+
+### CHANGE
+
+1. CHANGE Clear log with eraser icon and question: The button in the tab "Log" shows an eraser and asks before the view and log.txt are emptied.
+2. CHANGE Exit button clearly red: ⏻ bottom left turns filled red with a white icon on mouse-over.
+3. CHANGE Monitor picture without "Taskleiste" legend: The legend under the monitor picture only names the mirrored area and the virtual display.
+4. CHANGE Only the logo opens the info: The logo in the title bar grows and wiggles on mouse-over; the name next to it is no longer clickable.
+
+### NEW
+
+1. NEW Setting "Fenster automatisch in den Bereich ziehen": Settings → "Verhalten". Off (default): a dragged window moves into the area only while Ctrl is held; on: always, as before.
+2. NEW Question before exit while active: If the area is running or being set up, Exit (⏻, tray menu, Ctrl+Alt+F12) asks first; when stopped the program exits at once.
+3. NEW Found window shown: Under "Fenstertitel" the title of the window found is shown and updated every 2 s; if none matches, the warning appears as before.
+
+## 0.3.5-alpha
+
+### FIX
+
+1. FIX Tab "Start" empty after program start: The content of the first tab shows at once, without switching tabs.
+2. FIX Cursor in the log search field: The text cursor sits right after the typed text again.
+
+### CHANGE
+
+1. CHANGE Start disabled without driver: If the driver is not installed, ▶ is greyed out; footer and tooltip ask to install it under "Einstellungen" → "Treiber". The question at Start from 0.3.4 is gone.
+2. CHANGE Dialogs in the program design: The questions before installing and uninstalling the driver appear in the glass design of the program instead of the Windows standard dialog; Enter confirms, Esc cancels. Installing now also asks first.
+3. CHANGE Log easier to read: Long lines wrap at the window width, the continuation stays indented in the text column; more space between the lines.
+4. CHANGE Log search field zooms open: Clicking into the search field lets the level chips step aside and the field grows to the whole free width; empty and without focus it shrinks back.
+5. CHANGE Window position remembered: The main window keeps its position after a restart (besides the size); if it would no longer be visible on a monitor, it opens centred on the main monitor.
+6. CHANGE Settings card "Allgemein" split: "Aussehen" (accent colour, base colour, language) and "Verhalten" (close minimizes, frame, restart Explorer).
+7. CHANGE Driver folder flatter: In the project the driver files and the zip lie directly in driver\ (no version folder).
+
+### NEW
+
+1. NEW Delete configurations: Each entry in the list of recently used .fb files has a bin; after a question it removes the entry and deletes the file.
+
 ## 0.3.4-alpha
 
 ### FIX

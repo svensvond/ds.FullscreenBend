@@ -1,14 +1,16 @@
-// Lists visible top-level windows with titles, matches title patterns (* = any text, case-insensitive)
-// and moves a window onto the virtual display: maximized, or for a borderless (fullscreen) window sized to the display.
+// Lists visible top-level windows with titles and their program, finds the window of a target (a program by its process
+// name, or a title pattern with * = any text, case-insensitive) and moves a window onto the virtual display: maximized,
+// or for a borderless (fullscreen) window sized to the display. Gives the program name and the icon of a window's program.
 // Depends on: Native.
 
+using System.Diagnostics;
 using System.Drawing;
 using System.Text;
 using System.Text.RegularExpressions;
 
 namespace ds.FullscreenBend;
 
-internal readonly record struct WindowEntry(IntPtr Handle, string Title);
+internal readonly record struct WindowEntry(IntPtr Handle, string Title, string Process);
 
 internal static class WindowFinder
 {
@@ -33,7 +35,7 @@ internal static class WindowFinder
             var title = GetTitle(handle);
 
             if (title.Length > 0 && title != "Program Manager")
-                result.Add(new WindowEntry(handle, title));
+                result.Add(new WindowEntry(handle, title, GetProcessName(processId)));
 
             return true;
         }, IntPtr.Zero);
@@ -52,6 +54,75 @@ internal static class WindowFinder
         }
 
         return null;
+    }
+
+    public static WindowEntry? FindTarget(string target, TargetKind kind)
+    {
+        foreach (var window in FindTargets(target, kind))
+            return window;
+
+        return null;
+    }
+
+    public static List<WindowEntry> FindTargets(string target, TargetKind kind)
+    {
+        if (target.Trim().Length == 0)
+            return [];
+
+        if (kind == TargetKind.Pattern)
+        {
+            var regex = ToRegex(target);
+            return List().Where(window => regex.IsMatch(window.Title)).ToList();
+        }
+
+        return List().Where(window => string.Equals(window.Process, target, StringComparison.OrdinalIgnoreCase)).ToList();
+    }
+
+    public static bool IsOn(IntPtr handle, Rectangle bounds)
+    {
+        if (!Native.GetWindowRect(handle, out var rect))
+            return false;
+
+        return bounds.Contains(new Point((rect.Left + rect.Right) / 2, (rect.Top + rect.Bottom) / 2));
+    }
+
+    public static string GetProcessName(uint processId)
+    {
+        try
+        {
+            using var process = Process.GetProcessById((int)processId);
+            return process.ProcessName;
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            return "";
+        }
+    }
+
+    public static (string Name, string Path) DescribeProgram(IntPtr handle)
+    {
+        Native.GetWindowThreadProcessId(handle, out var processId);
+
+        try
+        {
+            using var process = Process.GetProcessById((int)processId);
+            var path = "";
+
+            try
+            {
+                path = process.MainModule?.FileName ?? "";
+            }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+            {
+            }
+
+            var name = path.Length > 0 ? FileVersionInfo.GetVersionInfo(path).FileDescription : null;
+            return (string.IsNullOrWhiteSpace(name) ? process.ProcessName : name!, path);
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or FileNotFoundException)
+        {
+            return ("", "");
+        }
     }
 
     public static void MoveTo(IntPtr handle, Rectangle bounds)
@@ -79,7 +150,7 @@ internal static class WindowFinder
         return rect.Left == bounds.Left && rect.Top == bounds.Top && rect.Right == bounds.Right && rect.Bottom == bounds.Bottom;
     }
 
-    private static bool IsBorderless(IntPtr handle)
+    public static bool IsBorderless(IntPtr handle)
     {
         var style = Native.GetWindowLongPtr(handle, Native.GWL_STYLE).ToInt64();
 
@@ -93,7 +164,7 @@ internal static class WindowFinder
         return new Regex(expression, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     }
 
-    private static string GetTitle(IntPtr handle)
+    public static string GetTitle(IntPtr handle)
     {
         var length = Native.GetWindowTextLength(handle);
 

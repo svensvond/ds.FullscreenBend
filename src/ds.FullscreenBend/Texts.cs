@@ -37,6 +37,7 @@ internal static class Texts
         ["AppPattern"] = ("Muster – kein passendes Fenster offen", "Pattern – no matching window open"),
         ["AppPatternFound"] = ("Muster – passt auf „{0}“", "Pattern – matches \"{0}\""),
         ["AppClosed"] = ("Gerade nicht geöffnet", "Not open right now"),
+        ["AppInArea"] = ("{0} – im Bereich", "{0} – in the area"),
         ["AppPickTip"] = ("Klick wählt das Ziel (Fenster oder Programm), das auf die virtuelle Anzeige kommt.", "Click to choose the target (window or program) that goes onto the virtual display."),
         ["PickRecent"] = ("Zuletzt verschoben", "Recently moved"),
         ["PickOpen"] = ("Offene Fenster", "Open windows"),

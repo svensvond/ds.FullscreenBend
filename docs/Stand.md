@@ -2,13 +2,13 @@
 
 ## Current state
 
-0.4.13.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
+0.4.13.1-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
 
-- 0.4.12 committed locally (not pushed); 0.4.13.0 built (no errors or warnings), in publish (05.12.); not started, not tested live.
-- 0.4.13: movable window can no longer land on the virtual display and mirror itself; Ctrl+Alt+F12 exits at once; "Rahmen" in "Aussehen"; no empty band at the bottom of the settings.
+- 0.4.13 committed locally (not pushed); 0.4.13.1 built (no errors or warnings), in publish (05.12.); not tested live.
+- 0.4.13.1: "Ziel" shows a window running in the area even if it does not match the target ("Herauslösen" active); dragging the running movable window in the monitor picture no longer brings up "Verwerfen"/"OK".
 
 Next:
-- Sven tests ll first (caught mouse), then m, ee, kk, u, gg, hh, jj (and the open older ones).
+- Sven tests ll first (caught mouse), then mm, nn, m, ee, kk, u, gg, hh, jj (and the open older ones).
 - Open: own windows out of the captured picture, target pattern "notepad*", driver entry in the info, program file icon, title bar text, configurable hotkeys, Explorer restart on resizing, automatic moving; later releases and update.
 
 ## Inbox
@@ -20,11 +20,7 @@ Next:
    Answer:
 
 2. FIX "Automatisch verschieben" does not take effect (point d)
-   - Today the switch only takes effect with Apply (✓), and a window taken out with "Herauslösen" or dragged out stays outside on purpose. Should switching it on act at once (without Apply) and pull the app in right away, also after "Herauslösen"?
-   Answer:
-
-3. FIX Movable window: title bar text (point g)
-   - Which app goes in brackets: the one chosen in the settings even if it is not running, only an app actually running on the virtual display, or nothing in brackets when none runs?
+   - Since everything on "Start" acts at once (point ar), switching it on acts without "OK". A window taken out with "Herauslösen" or dragged out stays outside on purpose today. Pull it in right away when switching on, also after "Herauslösen"?
    Answer:
 
 4. NEW Configurable hotkeys (point m)
@@ -37,10 +33,6 @@ Next:
 
 6. FIX Program file: icon looks ugly (point x)
    - The program file carries the icon from 0.4.8 (orange monitor outline with a light strip, see tmp\ico_preview.png). Does Explorer still show an older picture (then it is the Windows icon cache), or is this icon itself ugly – and then: mockup with alternatives (e.g. filled tile behind the monitor, thicker strokes for small sizes)?
-   Answer:
-
-7. FIX Target choice: pattern "notepad*" (point af)
-   - Should a pattern with * also match the program name (e.g. "notepad*" → notepad.exe), both in the dialog and when moving automatically, as well as the window title?
    Answer:
 
 8. NEW License for FullscreenBend (Concept 1 Approach)
@@ -67,10 +59,6 @@ Next:
    - Since 0.4.13 the movable window can no longer land on the virtual display. Mark our windows anyway as "not to be captured" (safe against any self-mirroring, but missing in your screenshots and screen sharing), or leave it?
    Answer:
 
-15. FIX Moving the window in the monitor picture (point aq)
-   - Save the window place from the picture at once also while the area is stopped (no OK/Verwerfen), or only while it runs?
-   Answer:
-
 ## Details (0.4.3)
 
 ### FIX
@@ -81,6 +69,11 @@ d) FIX "Automatisch verschieben" switched on, app stays on the main desktop (Con
 
 ### CHANGE
 
+ar) CHANGE Everything on "Start" acts at once (Concept 2.1, Plan 0.4.7 al)
+   - Status: ready to build
+   - What: every change on the tab "Start" is taken over and saved at once: monitor picture (side, monitor, share, window place and size), "Verschiebbares Fenster", window size, target, "Automatisch verschieben". "Verwerfen"/"OK" only for the tab "Einstellungen".
+   - Note: while the area runs, a new side, monitor, share or switching the movable window re-applies the area as "OK" does today (some seconds, Explorer restart if switched on).
+
 a) CHANGE Movable window: faster new size after letting go (Concept 2.1, Plan 0.4.3 b)
    - What: even with the picture following at once, setting the new size after letting go still takes some seconds (driver reload, Explorer restart).
 
@@ -90,7 +83,8 @@ a) CHANGE Movable window: faster new size after letting go (Concept 2.1, Plan 0.
 
 g) FIX Movable window: title bar text (Concept 2.1, Plan 0.4.7 b)
    - What: the title bar says "Borderlands", although that app was never started; it should read "FullscreenBend: <resolution> (<app>)", e.g. "FullscreenBend: 1920 × 1080 (Notepad)".
-   - Decided: format as above; not urgent.
+   - Status: ready to build
+   - Decided: format as above; in brackets the app whose window really runs on the virtual display (not the target or pattern); nothing in brackets when none runs.
 
 x) FIX Program file: icon looks ugly (Concept 2.1, Plan 0.4.7 s)
    - What: the icon of the program file (.exe) still looks ugly.
@@ -98,13 +92,13 @@ x) FIX Program file: icon looks ugly (Concept 2.1, Plan 0.4.7 s)
 af) FIX Target choice: pattern "notepad*" finds nothing (Concept 2.1, Plan 0.4.7 aa)
    - What: in the dialog "Fenster oder Programm wählen" "notepad*" shows no hit, although "notepad.exe" can be chosen.
    - Cause: a text with * is only compared with the whole window title (from its start); Notepad's title is e.g. "Unbenannt – Editor", the program name is not looked at. Without * name, title and program are searched anywhere.
-   - Also (0.4.13): with target "notepad*" Notepad++ sat on the virtual display after Start, "Ziel" showed "Muster – kein passendes Fenster offen". Log: Notepad++ came in at 19:52:59 right after it was chosen in "Fenster oder Programm wählen" (then target Notepad++ itself), while the start was still waiting; the target was later changed to "notepad*"; after Start at 20:02 the program waited for "notepad*" and found nothing (title "*new 1 - Notepad++"). The movable window's title shows "notepad*", "Ziel" says no window – both ignore the window really shown.
-   - Decided: a window running on the virtual display counts as the target found, even if it does not match the target: "Ziel" shows it, "Herauslösen" is active, "Jetzt verschieben" is not needed.
+   - Status: ready to build
+   - Decided: a pattern with * also matches the program name (e.g. "notepad*" → notepad.exe, notepad++.exe), in the dialog and when moving automatically, as well as the window title.
 
 aq) FIX Moving the window in the monitor picture shows the OK/Verwerfen bar (Concept 2.1, Plan 0.4.7 ak)
-   - What: dragging the movable window in the monitor picture brings up the floating bar "Änderungen nicht übernommen".
-   - Cause: every step of the drag counts as an unsaved change; while the area runs it is saved when letting go (bar goes again), while it is stopped it stays a pending change.
-   - Proposal: the window place from the picture is always saved at once, like dragging the real window, and never counts as a change.
+   - Status: ready to build (with ar)
+   - What: rest after 0.4.13.1 (running area fixed): while the area is stopped, a new window place in the picture still counts as a change with "Verwerfen"/"OK".
+   - Decided: moving always acts at once, also while stopped.
 
 ap) FIX Own windows out of the captured picture (Concept 2.1, Plan 0.4.7 aj)
    - What: rest of the fix against self-mirroring (0.4.13): Windows can mark our windows as "not to be captured", then they never show in the mirrored picture.

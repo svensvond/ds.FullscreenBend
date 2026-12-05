@@ -230,8 +230,13 @@ internal partial class MainWindow
         _edit.WindowX = left;
         _edit.WindowY = top;
 
+        // The running window only follows; its place is saved when letting go, so it never counts as an unsaved change.
         if (MovesLiveWindow)
+        {
             _controller.MoveFloatingLive(DisplayLayout.GetWindowArea(_edit));
+            UpdatePicture();
+            return;
+        }
 
         OnEdited();
     }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.13.1-alpha
+
+### FIX
+
+1. FIX "Ziel" shows the window that runs in the area: if a window runs on the virtual display that does not match the target (e.g. chosen before the target was changed), "Ziel" shows it with "– im Bereich", "Herauslösen" takes it out, "Jetzt verschieben" is off.
+2. FIX Dragging the movable window in the monitor picture while the area runs no longer brings up the bar "Verwerfen"/"OK"; the new place is saved when letting go.
+
 ## 0.4.13.0-alpha
 
 ### FIX

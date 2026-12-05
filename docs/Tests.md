@@ -268,3 +268,17 @@ ll) Movable window never on the virtual display, emergency exit (0.4.13)
    - Expected: The window always stays on a real monitor, never shows itself inside, the mouse never gets caught; if it ever lands on the virtual display, it jumps back at once (log: "Movable window landed on the virtual display"). Ctrl+Alt+F12 exits at once without question, the virtual display is disconnected. Settings: the cards reach down to the footer bar, the last card can be scrolled above the floating bar; "Rahmen" is in the card "Aussehen".
    - Checked by me: builds without errors; cause found in the code (own window was treated as a window dropped on the area); not started, not live.
    Result:
+
+mm) "Ziel" with a window in the area that does not match the target (0.4.13.1)
+   - Where: tab "Start", card "Ziel", area running.
+   - Do: choose an app (e.g. Notepad++) and let it be moved in; then change the target to something else (e.g. "notepad*") and apply; then "Herauslösen".
+   - Expected: "Ziel" shows the program name and "<title> – im Bereich" with its icon; "Herauslösen" is active and puts the window back, then "Ziel" shows the target again; "Jetzt verschieben" is off while the other window is in the area.
+   - Checked by me: builds without errors; not started, not live.
+   Result:
+
+nn) Monitor picture: dragging the running movable window (0.4.13.1)
+   - Where: tab "Start", monitor picture, "Verschiebbares Fenster" on, area running.
+   - Do: drag the window in the picture around and let go; once also onto another monitor.
+   - Expected: the real window follows; the bar "Änderungen nicht übernommen" with "Verwerfen"/"OK" never shows up; after a restart of the program the window is at the new place.
+   - Checked by me: builds without errors; not started, not live.
+   Result:

@@ -56,6 +56,10 @@ internal sealed class FloatingFrameWindow : Form
         Bounds = FromArea(area);
     }
 
+    public event Action? DragStarted;
+
+    public event Action? DragEnded;
+
     public event Action<Rectangle>? Moving;
 
     public event Action<Rectangle>? Moved;
@@ -331,6 +335,7 @@ internal sealed class FloatingFrameWindow : Form
             case WM_ENTERSIZEMOVE:
                 _inSizeMove = true;
                 _startSize = ToArea(Bounds).Size;
+                DragStarted?.Invoke();
                 break;
 
             case WM_MOVE:
@@ -344,6 +349,7 @@ internal sealed class FloatingFrameWindow : Form
             case WM_EXITSIZEMOVE:
                 base.WndProc(ref m);
                 _inSizeMove = false;
+                DragEnded?.Invoke();
                 Invalidate();
 
                 if (Area.Size != _startSize)

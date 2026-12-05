@@ -216,8 +216,8 @@
 
                 <!-- Settings -->
                 <TabItem x:Name="SettingsTab">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,8,64">
-                        <StackPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+                        <StackPanel Margin="0,0,0,64">
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
                                     <TextBlock x:Name="AppearanceTitle" Style="{StaticResource CardTitle}" />
@@ -230,6 +230,10 @@
                                         <TextBlock x:Name="BaseLabel" Style="{StaticResource RowLabel}" />
                                         <StackPanel x:Name="BaseTiles" Orientation="Horizontal" VerticalAlignment="Center" />
                                         <TextBlock x:Name="BaseName" Style="{StaticResource MutedText}" FontSize="12.5" Margin="4,0,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Row}">
+                                        <TextBlock x:Name="FrameLabel" Style="{StaticResource RowLabel}" />
+                                        <CheckBox x:Name="FrameSwitch" Style="{StaticResource Switch}" />
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource Row}">
                                         <TextBlock x:Name="LanguageLabel" Style="{StaticResource RowLabel}" />
@@ -250,10 +254,6 @@
                                     <StackPanel Style="{StaticResource Row}">
                                         <TextBlock x:Name="CloseLabel" Style="{StaticResource RowLabel}" />
                                         <CheckBox x:Name="CloseSwitch" Style="{StaticResource Switch}" />
-                                    </StackPanel>
-                                    <StackPanel Style="{StaticResource Row}">
-                                        <TextBlock x:Name="FrameLabel" Style="{StaticResource RowLabel}" />
-                                        <CheckBox x:Name="FrameSwitch" Style="{StaticResource Switch}" />
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource Row}">
                                         <TextBlock x:Name="ExplorerLabel" Style="{StaticResource RowLabel}" />

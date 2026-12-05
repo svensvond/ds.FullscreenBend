@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.4.14.0-alpha
+
+### FIX
+
+1. FIX Target pattern also matches the program name: "notepad*" now finds Notepad (notepad.exe) and Notepad++ (notepad++.exe), in the dialog "Fenster oder Programm wählen" and when moving automatically, as well as the window title.
+2. FIX Movable window: the title bar reads "FullscreenBend: 1920 × 1080 (Notepad++)" – in brackets the app that really runs on the virtual display, not the target or pattern; nothing in brackets when none runs.
+3. FIX Moving the window in the monitor picture while the area is stopped takes effect at once, no "Verwerfen"/"OK".
+
+### CHANGE
+
+1. CHANGE Everything on "Start" acts at once: monitor picture (side, monitor, share, window place and size), "Verschiebbares Fenster", window size, target and "Automatisch verschieben" are saved at once and, while the area runs, applied to it (a new side, share or size restarts the area as "OK" did). The bar with "Verwerfen"/"OK" is only for "Einstellungen".
+
+## 0.4.13.1-alpha
+
+### FIX
+
+1. FIX "Ziel" shows the window that runs in the area: if a window runs on the virtual display that does not match the target (e.g. chosen before the target was changed), "Ziel" shows it with "– im Bereich", "Herauslösen" takes it out, "Jetzt verschieben" is off.
+2. FIX Dragging the movable window in the monitor picture while the area runs no longer brings up the bar "Verwerfen"/"OK"; the new place is saved when letting go.
+
+## 0.4.13.0-alpha
+
+### FIX
+
+1. FIX Movable window no longer lands on the virtual display: letting it go over its own picture used to move it onto the virtual display, where it mirrored itself again and again and caught the mouse. The program never moves its own windows into the area any more; while the window is dragged the pointer is never sent onto the virtual display; and if it lands there anyway, it is put back onto its last place on a real monitor at once.
+2. FIX Settings: no empty band at the bottom any more – the cards reach down to the footer bar; the room for the floating "Verwerfen"/"OK" is at the end of the scrolled content.
+
+### CHANGE
+
+1. CHANGE Ctrl+Alt+F12 exits at once without the question "Beenden?" – also when that question is already open (emergency exit, e.g. when the mouse is caught).
+2. CHANGE Settings: the switch "Rahmen" is in the card "Aussehen".
+
 ## 0.4.12.0-alpha
 
 ### CHANGE

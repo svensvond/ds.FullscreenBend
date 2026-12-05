@@ -639,7 +639,9 @@ internal sealed partial class BendController : IDisposable
         _mirrorWindow!.TopMost = config.Topmost;
 
         _floatingFrame = new FloatingFrameWindow(_layout!.MirrorArea, config.IsFixedSize, config.Topmost);
-        _floatingFrame.Caption = FloatingCaption();
+        _floatingFrame.Caption = FloatingCaption(config);
+        _floatingFrame.DragStarted += () => SetFrameDragging(true);
+        _floatingFrame.DragEnded += () => SetFrameDragging(false);
         _floatingFrame.Moving += OnFloatingMoving;
         _floatingFrame.Moved += OnFloatingMoved;
         _floatingFrame.Sizing += OnFloatingSizing;
@@ -651,10 +653,35 @@ internal sealed partial class BendController : IDisposable
         _floatingFrame.Show(_mirrorWindow);
     }
 
-    private string FloatingCaption()
+    // "FullscreenBend: 1920 × 1080 (Notepad++)" – in brackets the app whose window really runs on the virtual display.
+    private string FloatingCaption(BendConfig config)
     {
-        var name = _config.TargetName.Length > 0 ? _config.TargetName : _config.HasTarget ? _config.Target : "ds.FullscreenBend";
-        return _layout == null ? name : $"{name} · {_layout.VirtualBounds.Width} × {_layout.VirtualBounds.Height}";
+        if (_layout is not { } layout)
+            return "FullscreenBend";
+
+        var caption = $"FullscreenBend: {layout.VirtualBounds.Width} × {layout.VirtualBounds.Height}";
+
+        if (FindInArea(config, layout) is not { Count: > 0 } windows)
+            return caption;
+
+        var (name, _) = WindowFinder.DescribeProgram(windows[0].Handle);
+        var app = name.Length > 0 ? name : windows[0].Process;
+
+        return app.Length > 0 ? $"{caption} ({app})" : caption;
+    }
+
+    private void UpdateFloatingCaption()
+    {
+        if (_floatingFrame == null || _mirrorWindow == null)
+            return;
+
+        var caption = FloatingCaption(_config);
+
+        if (caption == _floatingFrame.Caption)
+            return;
+
+        _floatingFrame.Caption = caption;
+        _mirrorWindow.Text = caption;
     }
 
     private void OnFloatingMoving(Rectangle area)
@@ -677,8 +704,23 @@ internal sealed partial class BendController : IDisposable
 
     // Let go on another monitor: the window takes the size that fits there (smaller monitor = smaller picture), and back
     // on a larger one its full size again.
+    private void SetFrameDragging(bool dragging)
+    {
+        if (_mirrorWindow?.Router != null)
+            _mirrorWindow.Router.FrameDragging = dragging;
+    }
+
     private void OnFloatingMoved(Rectangle area)
     {
+        // Never onto the virtual display: there the window would mirror itself and catch the mouse.
+        if (_layout is { } layout && layout.VirtualBounds.Contains(area.X + area.Width / 2, area.Y + area.Height / 2))
+        {
+            var back = new Rectangle(_config.WindowX, _config.WindowY, area.Width, area.Height);
+            Log.Warning($"Movable window landed on the virtual display at {area.X},{area.Y}; put back to {back.X},{back.Y}.");
+            MoveFloatingTo(DisplayLayout.GetWindowArea(_config));
+            return;
+        }
+
         var config = _config.Clone();
         config.WindowX = area.X;
         config.WindowY = area.Y;

@@ -61,6 +61,9 @@ internal sealed class MouseRouter : IDisposable
 
     public bool Suspended { get; set; }
 
+    // While the movable window itself is dragged, the pointer is never sent onto the virtual display.
+    public bool FrameDragging { get; set; }
+
     public event Action<IntPtr, Rectangle>? WindowDropped;
 
     public event Action<IntPtr>? WindowDraggedOut;
@@ -220,7 +223,11 @@ internal sealed class MouseRouter : IDisposable
         if (!Native.GetGUIThreadInfo(Native.GetWindowThreadProcessId(foreground, out _), ref info) || (info.Flags & Native.GUI_INMOVESIZE) == 0)
             return IntPtr.Zero;
 
-        return info.MoveSize != IntPtr.Zero ? Native.GetAncestor(info.MoveSize, Native.GA_ROOT) : foreground;
+        var window = info.MoveSize != IntPtr.Zero ? Native.GetAncestor(info.MoveSize, Native.GA_ROOT) : foreground;
+
+        // Our own windows (the movable window's frame above all) are never dropped into the area: it would mirror itself.
+        Native.GetWindowThreadProcessId(window, out var processId);
+        return processId == (uint)Environment.ProcessId ? IntPtr.Zero : window;
     }
 
     private void DropWindow(Point point)
@@ -293,6 +300,9 @@ internal sealed class MouseRouter : IDisposable
         Native.GetCursorPos(out var currentPos);
         var inVirtual = virtualBounds.Contains(currentPos.X, currentPos.Y);
         var nextInVirtual = virtualBounds.Contains(next);
+
+        if (FrameDragging)
+            return nextInVirtual;
 
         if (inVirtual && nextInVirtual)
         {

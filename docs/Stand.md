@@ -2,14 +2,14 @@
 
 ## Current state
 
-0.4.12.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
+0.4.14.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
 
-- 0.4.11 committed locally (not pushed); 0.4.12.0 built (no errors or warnings), in publish (05.12.); not started, not tested live.
-- 0.4.12: frame only on/off; without driver only the card "Treiber erforderlich"; own license PolyForm Noncommercial 1.0.0 (LICENSE.txt, info, README).
+- 0.4.13.1 committed locally (not pushed); 0.4.14.0 built (no errors or warnings), in publish (05.12.); not tested live.
+- 0.4.14: everything on "Start" acts at once ("Verwerfen"/"OK" only in the settings); pattern "notepad*" also matches the program name; title of the movable window names the app really running in it.
 
 Next:
-- Sven tests m, ee, kk and the 0.4.11 tests u, gg, hh, jj (and the open older ones).
-- Open: target pattern "notepad*", driver entry in the info, program file icon, title bar text, configurable hotkeys, Explorer restart on resizing, automatic moving; later releases and update.
+- Sven tests ll first (caught mouse), then oo, pp, qq, mm, nn, m, ee, kk, u, gg, hh, jj (and the open older ones).
+- Open: own windows out of the captured picture, driver entry in the info, program file icon, configurable hotkeys, Explorer restart on resizing, automatic moving; later releases and update.
 
 ## Inbox
 
@@ -20,11 +20,7 @@ Next:
    Answer:
 
 2. FIX "Automatisch verschieben" does not take effect (point d)
-   - Today the switch only takes effect with Apply (✓), and a window taken out with "Herauslösen" or dragged out stays outside on purpose. Should switching it on act at once (without Apply) and pull the app in right away, also after "Herauslösen"?
-   Answer:
-
-3. FIX Movable window: title bar text (point g)
-   - Which app goes in brackets: the one chosen in the settings even if it is not running, only an app actually running on the virtual display, or nothing in brackets when none runs?
+   - Since everything on "Start" acts at once (point ar), switching it on acts without "OK". A window taken out with "Herauslösen" or dragged out stays outside on purpose today. Pull it in right away when switching on, also after "Herauslösen"?
    Answer:
 
 4. NEW Configurable hotkeys (point m)
@@ -37,10 +33,6 @@ Next:
 
 6. FIX Program file: icon looks ugly (point x)
    - The program file carries the icon from 0.4.8 (orange monitor outline with a light strip, see tmp\ico_preview.png). Does Explorer still show an older picture (then it is the Windows icon cache), or is this icon itself ugly – and then: mockup with alternatives (e.g. filled tile behind the monitor, thicker strokes for small sizes)?
-   Answer:
-
-7. FIX Target choice: pattern "notepad*" (point af)
-   - Should a pattern with * also match the program name (e.g. "notepad*" → notepad.exe), both in the dialog and when moving automatically, as well as the window title?
    Answer:
 
 8. NEW License for FullscreenBend (Concept 1 Approach)
@@ -63,8 +55,8 @@ Next:
    - All versions are "-alpha" today. Should the program offer pre-releases as updates (A always, recommended while everything is alpha; B only with a switch "Vorabversionen" in the settings)?
    Answer:
 
-13. FIX Movable window: way out when the mouse is caught (point ao)
-   - Ctrl+Alt+F12 asks "Beenden?" while the area runs, which cannot be answered with the mouse caught. Should Ctrl+Alt+F12 exit at once without the question (emergency exit), or keep the question and let Enter answer "Ja"?
+14. FIX Own windows out of the captured picture (point ap)
+   - Since 0.4.13 the movable window can no longer land on the virtual display. Mark our windows anyway as "not to be captured" (safe against any self-mirroring, but missing in your screenshots and screen sharing), or leave it?
    Answer:
 
 ## Details (0.4.3)
@@ -84,34 +76,12 @@ a) CHANGE Movable window: faster new size after letting go (Concept 2.1, Plan 0.
 
 ### FIX
 
-g) FIX Movable window: title bar text (Concept 2.1, Plan 0.4.7 b)
-   - What: the title bar says "Borderlands", although that app was never started; it should read "FullscreenBend: <resolution> (<app>)", e.g. "FullscreenBend: 1920 × 1080 (Notepad)".
-   - Decided: format as above; not urgent.
-
 x) FIX Program file: icon looks ugly (Concept 2.1, Plan 0.4.7 s)
    - What: the icon of the program file (.exe) still looks ugly.
 
-af) FIX Target choice: pattern "notepad*" finds nothing (Concept 2.1, Plan 0.4.7 aa)
-   - What: in the dialog "Fenster oder Programm wählen" "notepad*" shows no hit, although "notepad.exe" can be chosen.
-   - Cause: a text with * is only compared with the whole window title (from its start); Notepad's title is e.g. "Unbenannt – Editor", the program name is not looked at. Without * name, title and program are searched anywhere.
-
-an) FIX Settings: empty band at the bottom (Concept 2.1, Plan 0.4.7 ah)
-   - Status: ready to build
-   - What: since the action bar is gone, the settings end about 60 px above the footer bar and leave an empty band; the room kept free for the floating "Verwerfen"/"OK" lies outside the scroll area.
-   - Fix: the free room goes to the end of the scrolled content, so the cards reach down to the footer bar.
-
-ao) FIX Movable window: "Herauslösen" makes the picture nest and the mouse jump (Concept 2.1, Plan 0.4.7 ai)
-   - Status: ready to build
-   - What: movable window with target pattern "*notepad*" (Notepad++), "Automatisch verschieben" on; after a click on "Herauslösen" the mouse jumps and the movable window shows itself again and again inside (screen in screen in screen).
-   - Course: after "Herauslösen" Sven dragged the movable window by its title bar; suddenly it was on the virtual display itself, and the mouse was caught there.
-   - Assumption: while the window is dragged, the pointer passes over the mirrored picture and the mouse switching sends it onto the virtual display; the window follows the pointer there. Then it mirrors itself and the pointer cannot get out.
-   - Decided: the program must never mirror itself. Its own windows are left out of the captured picture, and if the movable window lands on the virtual display anyway, it is put back at once onto its last place on a real monitor (mouse switching rests meanwhile, a line goes into the log). While the movable window is being dragged, the mouse switching rests.
-
-### CHANGE
-
-am) CHANGE Settings: "Rahmen" in the card "Aussehen" (Concept 2.1, Plan 0.4.7 ag)
-   - Status: ready to build
-   - What: the switch "Rahmen" moves from the card "Verhalten" to the card "Aussehen".
+ap) FIX Own windows out of the captured picture (Concept 2.1, Plan 0.4.7 aj)
+   - What: rest of the fix against self-mirroring (0.4.13): Windows can mark our windows as "not to be captured", then they never show in the mirrored picture.
+   - Note: then they are also missing in screenshots and screen sharing (Teams, Snipping Tool) – a black or empty spot.
 
 ### NEW
 

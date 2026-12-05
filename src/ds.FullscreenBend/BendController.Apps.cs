@@ -83,7 +83,10 @@ internal sealed partial class BendController
     private async Task WatchAsync()
     {
         if (IsRunning && _layout is { Floating: true } floating)
+        {
             KeepWindowMode(floating);
+            UpdateFloatingCaption();
+        }
 
         if (_moving || !IsRunning || !_config.AutoMove || !_config.HasTarget || _layout is not { } layout)
             return;
@@ -137,21 +140,24 @@ internal sealed partial class BendController
             _homes[handle] = placement;
     }
 
-    public bool HasWindowInArea(BendConfig target)
+    public WindowEntry? WindowInArea(BendConfig target)
     {
-        return _layout is { } layout && target.HasTarget && FindInArea(target, layout).Count > 0;
+        return _layout is { } layout && FindInArea(target, layout) is { Count: > 0 } windows ? windows[0] : null;
     }
 
+    // Windows of the target in the area; if there are none, any other window running there counts as the target.
     private List<WindowEntry> FindInArea(BendConfig target, DisplayLayout layout)
     {
-        return WindowFinder.FindTargets(target.Target, target.TargetKind)
-            .Where(window => Native.IsIconic(window.Handle) ? _homes.ContainsKey(window.Handle) : WindowFinder.IsOn(window.Handle, layout.VirtualBounds))
-            .ToList();
+        bool InArea(WindowEntry window) => Native.IsIconic(window.Handle) ? _homes.ContainsKey(window.Handle) : WindowFinder.IsOn(window.Handle, layout.VirtualBounds);
+
+        var targets = target.HasTarget ? WindowFinder.FindTargets(target.Target, target.TargetKind).Where(InArea).ToList() : [];
+
+        return targets.Count > 0 ? targets : WindowFinder.List().Where(InArea).ToList();
     }
 
     public void DetachWindows(BendConfig target)
     {
-        if (_layout is not { } layout || !target.HasTarget)
+        if (_layout is not { } layout)
             return;
 
         var windows = FindInArea(target, layout);

@@ -1,9 +1,10 @@
 // Card "Ziel" on the "Operation" tab: the chosen app (icon, program name, current window title – or the title pattern)
-// opens the dialog "Fenster oder Programm wählen" on click; the bin beside it removes the target (with "Apply");
+// opens the dialog "Fenster oder Programm wählen" on click; the bin beside it removes the target;
 // "Jetzt verschieben" puts its window onto the virtual display at once (only
 // while the area runs and a window is found), "Herauslösen" puts it back where it was (only while it is in the area).
+// A window running in the area that does not match the target (e.g. chosen earlier) is shown and counts as the target.
 // The bar at the bottom switches "Automatisch verschieben" on and off; with it off, app and buttons are hidden. App
-// choice and the switch take effect with "Apply". Apps moved are remembered for the dialog ("Zuletzt verschoben").
+// choice and the switch take effect at once. Apps moved are remembered for the dialog ("Zuletzt verschoben").
 // Depends on: AppPickerWindow, WindowFinder, BendController, AppSettings, Texts, Theme.xaml.
 
 using Wpf = System.Windows;
@@ -91,7 +92,17 @@ internal partial class MainWindow
         AutoDot.Effect = auto ? new WpfMedia.Effects.DropShadowEffect { Color = AppTheme.Accent, ShadowDepth = 0, BlurRadius = 10, Opacity = 0.9 } : null;
         AppRow.Visibility = auto ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
 
-        if (!_edit.HasTarget)
+        var inArea = _controller.IsRunning ? _controller.WindowInArea(_edit) : null;
+        var other = inArea is { } areaWindow && !WindowFinder.FindTargets(_edit.Target, _edit.TargetKind).Any(window => window.Handle == areaWindow.Handle);
+
+        if (other && inArea is { } running)
+        {
+            var (name, path) = WindowFinder.DescribeProgram(running.Handle);
+            AppNameText.Text = name.Length > 0 ? name : running.Process;
+            AppDetailText.Text = Texts.Get("AppInArea", running.Title);
+            SetAppIcon(AppPickerWindow.GetIcon(path));
+        }
+        else if (!_edit.HasTarget)
         {
             AppNameText.Text = Texts.Get("AppNone");
             AppDetailText.Text = Texts.Get("AppNoneDetail");
@@ -114,12 +125,11 @@ internal partial class MainWindow
         AppPickerButton.ToolTip = Texts.Get("AppPickTip");
         ClearTargetButton.Visibility = _edit.HasTarget ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
         ClearTargetButton.ToolTip = Texts.Get("ClearTargetTip");
-        SendWindowButton.IsEnabled = found != null && _controller.IsRunning;
+        SendWindowButton.IsEnabled = found != null && _controller.IsRunning && !other;
         SendWindowButton.ToolTip = found is { } target ? Texts.Get("SendWindowTip", target.Title) : Texts.Get("SendWindowNone");
 
-        var inArea = _controller.IsRunning && _controller.HasWindowInArea(_edit);
-        DetachButton.IsEnabled = inArea;
-        DetachButton.ToolTip = Texts.Get(inArea ? "DetachTip" : "DetachNone");
+        DetachButton.IsEnabled = inArea != null;
+        DetachButton.ToolTip = Texts.Get(inArea != null ? "DetachTip" : "DetachNone");
     }
 
     private void DetachWindow()

@@ -1,6 +1,6 @@
-// Main window logic: changes in both tabs (monitor picture, movable window and its size, app, colours, language, close
-// button, frame, Explorer option) are edited in a copy of the setup and take effect only with "Apply" (which also fetches
-// the app) and can be reset; close button (to the notification area or exit), exit, driver actions, .fb configurations
+// Main window logic: changes on "Start" (monitor picture, movable window and its size, target, automatic moving) are
+// saved and applied to the running area at once (when letting go after a drag); changes in the settings (colours,
+// language, close button, frame, Explorer option, dragging) take effect only with "OK" and can be discarded; close button (to the notification area or exit), exit, driver actions, .fb configurations
 // (recently used list), app card refreshed every 2 s, log tab (coloured parts, level chips with counts, search, clear),
 // window size remembered, hotkeys (Ctrl+Alt+F11 show, Ctrl+Alt+F12 exit), command line options from start and later starts.
 // Look (tabs, colours, icon) in MainWindow.Look.cs, logo wiggle in LogoAnimation.cs, monitor picture in MainWindow.Diagram.cs,
@@ -100,7 +100,7 @@ internal partial class MainWindow : Wpf.Window
         MinimizeButton.Click += (_, _) => WindowState = Wpf.WindowState.Minimized;
         CloseButton.Click += (_, _) => CloseOrHide();
         QuitButton.Click += (_, _) => Exit();
-        ApplyButton.Click += async (_, _) => await ApplyChangesAsync();
+        ApplyButton.Click += (_, _) => ApplyChanges();
         ResetButton.Click += (_, _) => ResetChanges();
         LogoImage.MouseLeftButtonUp += (_, _) => InfoWindows.ShowInfo(this, _version);
         VersionBadge.MouseLeftButtonUp += (_, _) => InfoWindows.ShowInfo(this, _version);
@@ -386,15 +386,10 @@ internal partial class MainWindow : Wpf.Window
         return DragOff.IsChecked == true ? DragMode.Off : DragAutomatic.IsChecked == true ? DragMode.Automatic : DragMode.WithCtrl;
     }
 
+    // Only the tab "Einstellungen" has unsaved changes; everything on "Start" acts at once.
     private bool HasChanges()
     {
-        var config = ReadConfig();
-        var saved = _settings.Bend;
-
-        return config.MirrorOnLeft != saved.MirrorOnLeft || config.Percent != saved.Percent
-            || !config.SameTarget(saved) || config.AutoMove != saved.AutoMove || config.Floating != saved.Floating
-            || config.WindowSize != saved.WindowSize || config.WindowWidth != saved.WindowWidth || config.WindowHeight != saved.WindowHeight
-            || config.WindowX != saved.WindowX || config.WindowY != saved.WindowY || ReadLanguage() != _settings.Language || ReadFrame() != _settings.Frame
+        return ReadLanguage() != _settings.Language || ReadFrame() != _settings.Frame
             || (CloseSwitch.IsChecked == true) != _settings.CloseMinimizesToTray || (ExplorerSwitch.IsChecked == true) != _settings.RestartExplorer
             || ReadDragMode() != _settings.DragIntoArea
             || AppTheme.CurrentAccent != _settings.Accent || AppTheme.CurrentBase != _settings.Base;
@@ -408,6 +403,58 @@ internal partial class MainWindow : Wpf.Window
         UpdatePicture();
         UpdateSystemState();
         UpdateEditState();
+
+        if (_picDrag == PictureDrag.None)
+            _ = ApplyStartAsync();
+    }
+
+    private static bool SameStart(BendConfig config, BendConfig saved)
+    {
+        return config.SameGeometry(saved) && config.Percent == saved.Percent && config.SameTarget(saved) && config.TargetName == saved.TargetName
+            && config.AutoMove == saved.AutoMove && config.WindowSize == saved.WindowSize
+            && config.WindowX == saved.WindowX && config.WindowY == saved.WindowY
+            && string.Equals(config.Monitor, saved.Monitor, StringComparison.OrdinalIgnoreCase);
+    }
+
+    // Everything on "Start" acts at once: it is saved and, while the area runs, applied to it.
+    private async Task ApplyStartAsync()
+    {
+        var config = ReadConfig();
+        var saved = _settings.Bend;
+
+        if (SameStart(config, saved))
+            return;
+
+        var pullIn = !config.SameTarget(saved) || config.AutoMove && !saved.AutoMove;
+
+        _settings.Bend = config;
+        _settings.Save();
+
+        if (!_controller.IsActive)
+            return;
+
+        try
+        {
+            var running = _controller.Config;
+
+            if (!config.SameGeometry(running) || config.WindowSize != running.WindowSize)
+            {
+                await _controller.ApplyAsync(config, true);
+                return;
+            }
+
+            if (config.Floating && (config.WindowX != running.WindowX || config.WindowY != running.WindowY))
+                _controller.MoveFloatingTo(DisplayLayout.GetWindowArea(config));
+
+            _controller.SetTarget(config);
+
+            if (pullIn && config.HasTarget && config.AutoMove)
+                await _controller.MoveWindowAsync(config, 10);
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Applying the change on \"Start\" failed: {ex}");
+        }
     }
 
     private void UpdateEditState()
@@ -444,40 +491,14 @@ internal partial class MainWindow : Wpf.Window
         }
     }
 
-    private async Task ApplyChangesAsync()
+    private void ApplyChanges()
     {
-        var config = ReadConfig();
         CommitSettings();
         UpdateEditState();
-
-        if (!_controller.IsActive)
-        {
-            ShowStatus(Texts.Get("StatusSaved"));
-            return;
-        }
-
-        var running = _controller.Config;
-
-        if (!config.SameGeometry(running) || config.WindowSize != running.WindowSize)
-        {
-            await _controller.ApplyAsync(config, true);
-            return;
-        }
-
-        if (config.Floating && (config.WindowX != running.WindowX || config.WindowY != running.WindowY))
-        {
-            _controller.MoveFloatingTo(DisplayLayout.GetWindowArea(config));
-        }
-
-        _controller.SetTarget(config);
-
-        if (config.HasTarget && config.AutoMove)
-            await _controller.MoveWindowAsync(config, 10);
     }
 
     private void ResetChanges()
     {
-        ShowConfig(_settings.Bend);
         ShowProgramSettings();
         UpdateEditState();
     }
@@ -1055,7 +1076,7 @@ internal partial class MainWindow : Wpf.Window
 
     private void Exit(bool ask = true)
     {
-        if (_exiting || _confirmingExit)
+        if (_exiting || ask && _confirmingExit)
             return;
 
         if (ask && _controller.IsActive)
@@ -1138,7 +1159,11 @@ internal partial class MainWindow : Wpf.Window
             if (id == ShowHotkeyId)
                 ShowFromTray();
             else if (id == ExitHotkeyId)
-                Exit();
+            {
+                // Emergency exit: no question, also while one is open (the mouse may be caught).
+                Log.Write("Ctrl+Alt+F12: exit without question.");
+                Exit(false);
+            }
         }
 
         return IntPtr.Zero;

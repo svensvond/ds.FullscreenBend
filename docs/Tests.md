@@ -87,7 +87,7 @@ l) Flat icon in the accent colour (0.3.0, 0.3.3, 0.3.4)
    Result:
 
 m) Edge and frame of the area (0.3.0, 0.3.1, 0.4.9, 0.4.12)
-   - Where: tab "Einstellungen" → "Verhalten" → "Rahmen"; 4K monitor, area at the edge (not the movable window).
+   - Where: tab "Einstellungen" → "Aussehen" → "Rahmen"; 4K monitor, area at the edge (not the movable window).
    - Do: ▶; switch "Rahmen" on and off, each with OK; drag the edge by the capsule; click into the area near the frame.
    - Expected: "Rahmen" is a switch. On: thin accent frame round the area. Off: no frame. In both cases a fine accent line at the edge with a narrow accent capsule carrying three white dots; no grey bar, no blue tab, no glass handle. The edge can be dragged over its whole height; clicks go through the frame. A setting saved as "Glas-Griff" shows as on.
    - Checked by me: builds without errors; not started, not looked at, not live.
@@ -260,4 +260,11 @@ kk) Own license (0.4.12)
    - Do: Open `LICENSE.txt` next to the program; open the info and click "PolyForm Noncommercial 1.0.0"; look at the README on the Git server.
    - Expected: `LICENSE.txt` starts with "Required Notice: Copyright 2026 Deep Subsystem", followed by the unchanged PolyForm Noncommercial License 1.0.0. The info has a line "Lizenz" with the link, which opens the file. The README has a section "License" with a short explanation and links to both license files.
    - Checked by me: builds without errors, both license files are in publish; info and README not looked at.
+   Result:
+
+ll) Movable window never on the virtual display, emergency exit (0.4.13)
+   - Where: tab "Start" with "Verschiebbares Fenster" on and a target; tab "Einstellungen".
+   - Do: ▶; drag the movable window by its title bar quickly back and forth and let go with the mouse over its own picture, several times; also after "Herauslösen". Then press Ctrl+Alt+F12 (once also while the question "Beenden?" from "Beenden" is open). In the settings scroll to the bottom.
+   - Expected: The window always stays on a real monitor, never shows itself inside, the mouse never gets caught; if it ever lands on the virtual display, it jumps back at once (log: "Movable window landed on the virtual display"). Ctrl+Alt+F12 exits at once without question, the virtual display is disconnected. Settings: the cards reach down to the footer bar, the last card can be scrolled above the floating bar; "Rahmen" is in the card "Aussehen".
+   - Checked by me: builds without errors; cause found in the code (own window was treated as a window dropped on the area); not started, not live.
    Result:

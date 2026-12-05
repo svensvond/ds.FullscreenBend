@@ -2,14 +2,14 @@
 
 ## Current state
 
-0.4.12.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
+0.4.13.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
 
-- 0.4.11 committed locally (not pushed); 0.4.12.0 built (no errors or warnings), in publish (05.12.); not started, not tested live.
-- 0.4.12: frame only on/off; without driver only the card "Treiber erforderlich"; own license PolyForm Noncommercial 1.0.0 (LICENSE.txt, info, README).
+- 0.4.12 committed locally (not pushed); 0.4.13.0 built (no errors or warnings), in publish (05.12.); not started, not tested live.
+- 0.4.13: movable window can no longer land on the virtual display and mirror itself; Ctrl+Alt+F12 exits at once; "Rahmen" in "Aussehen"; no empty band at the bottom of the settings.
 
 Next:
-- Sven tests m, ee, kk and the 0.4.11 tests u, gg, hh, jj (and the open older ones).
-- Open: target pattern "notepad*", driver entry in the info, program file icon, title bar text, configurable hotkeys, Explorer restart on resizing, automatic moving; later releases and update.
+- Sven tests ll first (caught mouse), then m, ee, kk, u, gg, hh, jj (and the open older ones).
+- Open: own windows out of the captured picture, target pattern "notepad*", driver entry in the info, program file icon, title bar text, configurable hotkeys, Explorer restart on resizing, automatic moving; later releases and update.
 
 ## Inbox
 
@@ -63,8 +63,12 @@ Next:
    - All versions are "-alpha" today. Should the program offer pre-releases as updates (A always, recommended while everything is alpha; B only with a switch "Vorabversionen" in the settings)?
    Answer:
 
-13. FIX Movable window: way out when the mouse is caught (point ao)
-   - Ctrl+Alt+F12 asks "Beenden?" while the area runs, which cannot be answered with the mouse caught. Should Ctrl+Alt+F12 exit at once without the question (emergency exit), or keep the question and let Enter answer "Ja"?
+14. FIX Own windows out of the captured picture (point ap)
+   - Since 0.4.13 the movable window can no longer land on the virtual display. Mark our windows anyway as "not to be captured" (safe against any self-mirroring, but missing in your screenshots and screen sharing), or leave it?
+   Answer:
+
+15. FIX Moving the window in the monitor picture (point aq)
+   - Save the window place from the picture at once also while the area is stopped (no OK/Verwerfen), or only while it runs?
    Answer:
 
 ## Details (0.4.3)
@@ -94,24 +98,17 @@ x) FIX Program file: icon looks ugly (Concept 2.1, Plan 0.4.7 s)
 af) FIX Target choice: pattern "notepad*" finds nothing (Concept 2.1, Plan 0.4.7 aa)
    - What: in the dialog "Fenster oder Programm wählen" "notepad*" shows no hit, although "notepad.exe" can be chosen.
    - Cause: a text with * is only compared with the whole window title (from its start); Notepad's title is e.g. "Unbenannt – Editor", the program name is not looked at. Without * name, title and program are searched anywhere.
+   - Also (0.4.13): with target "notepad*" Notepad++ sat on the virtual display after Start, "Ziel" showed "Muster – kein passendes Fenster offen". Log: Notepad++ came in at 19:52:59 right after it was chosen in "Fenster oder Programm wählen" (then target Notepad++ itself), while the start was still waiting; the target was later changed to "notepad*"; after Start at 20:02 the program waited for "notepad*" and found nothing (title "*new 1 - Notepad++"). The movable window's title shows "notepad*", "Ziel" says no window – both ignore the window really shown.
+   - Decided: a window running on the virtual display counts as the target found, even if it does not match the target: "Ziel" shows it, "Herauslösen" is active, "Jetzt verschieben" is not needed.
 
-an) FIX Settings: empty band at the bottom (Concept 2.1, Plan 0.4.7 ah)
-   - Status: ready to build
-   - What: since the action bar is gone, the settings end about 60 px above the footer bar and leave an empty band; the room kept free for the floating "Verwerfen"/"OK" lies outside the scroll area.
-   - Fix: the free room goes to the end of the scrolled content, so the cards reach down to the footer bar.
+aq) FIX Moving the window in the monitor picture shows the OK/Verwerfen bar (Concept 2.1, Plan 0.4.7 ak)
+   - What: dragging the movable window in the monitor picture brings up the floating bar "Änderungen nicht übernommen".
+   - Cause: every step of the drag counts as an unsaved change; while the area runs it is saved when letting go (bar goes again), while it is stopped it stays a pending change.
+   - Proposal: the window place from the picture is always saved at once, like dragging the real window, and never counts as a change.
 
-ao) FIX Movable window: "Herauslösen" makes the picture nest and the mouse jump (Concept 2.1, Plan 0.4.7 ai)
-   - Status: ready to build
-   - What: movable window with target pattern "*notepad*" (Notepad++), "Automatisch verschieben" on; after a click on "Herauslösen" the mouse jumps and the movable window shows itself again and again inside (screen in screen in screen).
-   - Course: after "Herauslösen" Sven dragged the movable window by its title bar; suddenly it was on the virtual display itself, and the mouse was caught there.
-   - Assumption: while the window is dragged, the pointer passes over the mirrored picture and the mouse switching sends it onto the virtual display; the window follows the pointer there. Then it mirrors itself and the pointer cannot get out.
-   - Decided: the program must never mirror itself. Its own windows are left out of the captured picture, and if the movable window lands on the virtual display anyway, it is put back at once onto its last place on a real monitor (mouse switching rests meanwhile, a line goes into the log). While the movable window is being dragged, the mouse switching rests.
-
-### CHANGE
-
-am) CHANGE Settings: "Rahmen" in the card "Aussehen" (Concept 2.1, Plan 0.4.7 ag)
-   - Status: ready to build
-   - What: the switch "Rahmen" moves from the card "Verhalten" to the card "Aussehen".
+ap) FIX Own windows out of the captured picture (Concept 2.1, Plan 0.4.7 aj)
+   - What: rest of the fix against self-mirroring (0.4.13): Windows can mark our windows as "not to be captured", then they never show in the mirrored picture.
+   - Note: then they are also missing in screenshots and screen sharing (Teams, Snipping Tool) – a black or empty spot.
 
 ### NEW
 

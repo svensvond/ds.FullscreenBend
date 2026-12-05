@@ -640,6 +640,8 @@ internal sealed partial class BendController : IDisposable
 
         _floatingFrame = new FloatingFrameWindow(_layout!.MirrorArea, config.IsFixedSize, config.Topmost);
         _floatingFrame.Caption = FloatingCaption();
+        _floatingFrame.DragStarted += () => SetFrameDragging(true);
+        _floatingFrame.DragEnded += () => SetFrameDragging(false);
         _floatingFrame.Moving += OnFloatingMoving;
         _floatingFrame.Moved += OnFloatingMoved;
         _floatingFrame.Sizing += OnFloatingSizing;
@@ -677,8 +679,23 @@ internal sealed partial class BendController : IDisposable
 
     // Let go on another monitor: the window takes the size that fits there (smaller monitor = smaller picture), and back
     // on a larger one its full size again.
+    private void SetFrameDragging(bool dragging)
+    {
+        if (_mirrorWindow?.Router != null)
+            _mirrorWindow.Router.FrameDragging = dragging;
+    }
+
     private void OnFloatingMoved(Rectangle area)
     {
+        // Never onto the virtual display: there the window would mirror itself and catch the mouse.
+        if (_layout is { } layout && layout.VirtualBounds.Contains(area.X + area.Width / 2, area.Y + area.Height / 2))
+        {
+            var back = new Rectangle(_config.WindowX, _config.WindowY, area.Width, area.Height);
+            Log.Warning($"Movable window landed on the virtual display at {area.X},{area.Y}; put back to {back.X},{back.Y}.");
+            MoveFloatingTo(DisplayLayout.GetWindowArea(_config));
+            return;
+        }
+
         var config = _config.Clone();
         config.WindowX = area.X;
         config.WindowY = area.Y;

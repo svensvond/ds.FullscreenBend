@@ -1,6 +1,6 @@
 # ds.FullscreenBend
 
-Version 0.4.12.0-alpha – Deep Subsystem
+Version 0.4.13.0-alpha – Deep Subsystem
 
 Any app (e.g. a Citrix session in full screen) runs on a virtual display; ds.FullscreenBend shows its picture on an adjustable part of the main monitor. Next to it there is room for local programs, the mouse moves seamlessly between both.
 

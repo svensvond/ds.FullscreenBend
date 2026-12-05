@@ -1055,7 +1055,7 @@ internal partial class MainWindow : Wpf.Window
 
     private void Exit(bool ask = true)
     {
-        if (_exiting || _confirmingExit)
+        if (_exiting || ask && _confirmingExit)
             return;
 
         if (ask && _controller.IsActive)
@@ -1138,7 +1138,11 @@ internal partial class MainWindow : Wpf.Window
             if (id == ShowHotkeyId)
                 ShowFromTray();
             else if (id == ExitHotkeyId)
-                Exit();
+            {
+                // Emergency exit: no question, also while one is open (the mouse may be caught).
+                Log.Write("Ctrl+Alt+F12: exit without question.");
+                Exit(false);
+            }
         }
 
         return IntPtr.Zero;

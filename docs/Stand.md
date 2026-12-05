@@ -63,6 +63,10 @@ Next:
    - All versions are "-alpha" today. Should the program offer pre-releases as updates (A always, recommended while everything is alpha; B only with a switch "Vorabversionen" in the settings)?
    Answer:
 
+13. FIX Movable window: way out when the mouse is caught (point ao)
+   - Ctrl+Alt+F12 asks "Beenden?" while the area runs, which cannot be answered with the mouse caught. Should Ctrl+Alt+F12 exit at once without the question (emergency exit), or keep the question and let Enter answer "Ja"?
+   Answer:
+
 ## Details (0.4.3)
 
 ### FIX
@@ -99,8 +103,9 @@ an) FIX Settings: empty band at the bottom (Concept 2.1, Plan 0.4.7 ah)
 ao) FIX Movable window: "Herauslösen" makes the picture nest and the mouse jump (Concept 2.1, Plan 0.4.7 ai)
    - Status: ready to build
    - What: movable window with target pattern "*notepad*" (Notepad++), "Automatisch verschieben" on; after a click on "Herauslösen" the mouse jumps and the movable window shows itself again and again inside (screen in screen in screen).
-   - Assumption: our own mirror window ends up on the virtual display (it then mirrors itself, and the mouse switching sends the pointer back and forth); cause not yet found – the log of this moment is needed.
-   - Decided: the program must never mirror itself. Its own windows are left out of the captured picture, and if the movable window lands on the virtual display anyway, it is put back at once onto its last place on a real monitor (mouse switching rests meanwhile, a line goes into the log).
+   - Course: after "Herauslösen" Sven dragged the movable window by its title bar; suddenly it was on the virtual display itself, and the mouse was caught there.
+   - Assumption: while the window is dragged, the pointer passes over the mirrored picture and the mouse switching sends it onto the virtual display; the window follows the pointer there. Then it mirrors itself and the pointer cannot get out.
+   - Decided: the program must never mirror itself. Its own windows are left out of the captured picture, and if the movable window lands on the virtual display anyway, it is put back at once onto its last place on a real monitor (mouse switching rests meanwhile, a line goes into the log). While the movable window is being dragged, the mouse switching rests.
 
 ### CHANGE
 

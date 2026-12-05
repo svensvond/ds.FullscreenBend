@@ -86,11 +86,11 @@ l) Flat icon in the accent colour (0.3.0, 0.3.3, 0.3.4)
    - Checked by me: .exe icon rendered and looked at in all sizes (16–256 px); program icons not looked at.
    Result:
 
-m) Frame around the area (0.3.0, 0.3.1)
-   - Where: tab "Einstellungen" → "Rahmen"; 4K monitor.
-   - Do: ▶; "Dünn", "Leuchtend", "Aus" one after the other, each with Apply; click into the area.
-   - Expected: Thin: blue 2 px line around the area; Glowing: turquoise edge glowing inwards; Off: no frame – takes effect with Apply. Clicks go through the frame.
-   - Checked by me: builds without errors; not live.
+m) Strip edge and frame around the area (0.3.0, 0.3.1, 0.4.9)
+   - Where: tab "Einstellungen" → "Rahmen"; 4K monitor in strip mode.
+   - Do: ▶; "Akzentlinie", "Glas-Griff", "Aus" one after the other, each with Apply; drag the edge by the capsule; click into the area near the frame.
+   - Expected: Akzentlinie: fine accent line at the edge, a narrow accent capsule with three white dots, thin accent frame round the area. Glas-Griff: no line, a dark glass capsule with a light rim and two accent strokes, a soft accent glow inside the area. Aus: no frame, line and capsule as with "Akzentlinie". No grey bar, no blue tab. The edge can be dragged over its whole height; clicks go through the frame. An old setting "Dünn"/"Leuchtend" shows as "Akzentlinie"/"Glas-Griff".
+   - Checked by me: builds without errors; not looked at, not live.
    Result:
 
 n) Tab "Log" (0.3.1, 0.3.2, 0.3.3, 0.3.5, 0.3.6, 0.3.9.7)
@@ -142,10 +142,10 @@ t) Monitor picture by dragging (0.4.0, 0.4.6)
    - Checked by me: builds without errors; not looked at, not live.
    Result:
 
-u) System bar (0.4.0, 0.4.1, 0.4.2, 0.4.4, 0.4.6, 0.4.7)
+u) System bar (0.4.0, 0.4.1, 0.4.2, 0.4.4, 0.4.6, 0.4.7, 0.4.9)
    - Where: tab "Start", bottom above the footer.
    - Do: Hover over the pill, press and hold, let go outside; then click it (start), watch it during the setup, then click again (stop). Uninstall the driver (or on a machine without it) and click.
-   - Expected: A pill centred above the footer, no glow or halo at any time. Stopped: ▶ in a grey ring, "Gestoppt", in strip mode also "Streifen rechts 27 %", in window mode nothing more; no size. Mouse-over: the round button gets a light orange background, orange border and ▶; pressed the pill shrinks a little and ▶ sinks in; letting go outside does nothing. "Initiiert …": ■, an orange ring fills round the button again and again. Running: "Aktiv" orange, the values with pixel size (window mode: only "virtuelle Anzeige 1920 × 1080"), ■ in an orange ring breathing slowly. The tooltip shows start/stop and the last message. Without driver the pill is faded, says "Treiber fehlt" and does not start (see ee).
+   - Expected: A pill centred above the footer, no glow while stopped. Stopped: ▶ in a grey ring, "Gestoppt", in strip mode also "Streifen rechts 27 %", in window mode nothing more; no size. Mouse-over: the round button gets a light orange background, orange border and ▶; pressed the pill shrinks a little and ▶ sinks in; letting go outside does nothing. "Initiiert …": ■, an orange ring fills round the button again and again. Running: everything green – border of the pill, ring and ■, "Aktiv"; the values with pixel size (window mode: only "virtuelle Anzeige 1920 × 1080"); the round button glows softly green, slowly getting stronger and weaker. The tooltip shows start/stop and the last message. Without driver the pill is faded, says "Treiber fehlt" and does not start (see ee).
    - Checked by me: builds without errors; not looked at, not live.
    Result:
 
@@ -227,9 +227,9 @@ ff) Target instead of app, bin button (0.4.8)
    - Checked by me: builds without errors; not looked at, not live.
    Result:
 
-gg) New icon, header and info dialog (0.4.8)
-   - Where: title bar, taskbar, notification area, program file in Explorer; click on the version badge or the program icon.
-   - Do: Look at the icon everywhere, also after changing the accent colour; start and stop the area and watch the header; open the info.
-   - Expected: Icon = monitor outline with a lighter strip on the right, in the accent colour (the program file in orange). Header right: dot and state (green "Aktiv", orange "Initiiert …", red "Treiber fehlt", grey "Gestoppt") and the badge "0.4.8.0 ALPHA". Info: dark band with the Deep Subsystem logo (four light squares, an orange tilted one, the name below), then icon, name, version badge, driver, settings, log, "Changelog"; no "© determ sense".
+gg) New icon, header, footer bar and info dialog (0.4.8, 0.4.9)
+   - Where: title bar, taskbar, notification area, program file in Explorer; bottom edge of the main window; click on the version badge or the program icon.
+   - Do: Look at the icon everywhere, also after changing the accent colour; start and stop the area, press Apply, watch the footer bar; hover over the message; open the info and click the driver name.
+   - Expected: Icon = monitor outline with a lighter strip on the right, in the accent colour (the program file in orange). Header: only icon, name and the window buttons – no state, no version. Footer bar under Exit / Reset / Apply: left "ds.FullscreenBend" and the badge "0.4.9.0 ALPHA" (click → info), after a divider the last message with time (e.g. "Angewendet · 17:02", long ones cut with "…", full text as tooltip), right the company mark and "Deep Subsystem". Info: dark band with the Deep Subsystem logo, then icon, name, version badge, the driver as a link (opens the GitHub page of the Virtual Display Driver in the browser), settings, log, "Changelog"; no "© determ sense".
    - Checked by me: builds without errors; the program file icon looked at as picture; the rest not looked at, not live.
    Result:

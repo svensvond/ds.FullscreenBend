@@ -28,7 +28,7 @@ internal sealed class AppSettings
 
     public DragMode DragIntoArea { get; set; } = DragMode.WithCtrl;
 
-    public FrameStyle Frame { get; set; } = FrameStyle.Thin;
+    public FrameStyle Frame { get; set; } = FrameStyle.Line;
 
     public AccentColor Accent { get; set; } = AccentColor.Orange;
 
@@ -75,13 +75,20 @@ internal sealed class AppSettings
             RecentApps.RemoveRange(MaxRecentApps, RecentApps.Count - MaxRecentApps);
     }
 
+    // Up to 0.4.8 the frame styles were "Thin" and "Glow"; they became "Line" and "Glass".
+    private static string MigrateFrame(string json)
+    {
+        return System.Text.RegularExpressions.Regex.Replace(json, "(\"Frame\"\\s*:\\s*)\"(Thin|Glow)\"",
+            match => match.Groups[1].Value + (match.Groups[2].Value == "Thin" ? "\"Line\"" : "\"Glass\""));
+    }
+
     public static AppSettings Load()
     {
         try
         {
             if (File.Exists(FilePath))
             {
-                var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath), JsonOptions) ?? new AppSettings();
+                var settings = JsonSerializer.Deserialize<AppSettings>(MigrateFrame(File.ReadAllText(FilePath)), JsonOptions) ?? new AppSettings();
                 settings.Bend = (settings.Bend ?? new BendConfig()).Normalize();
                 return settings;
             }

@@ -2,14 +2,14 @@
 
 ## Current state
 
-0.4.8.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
+0.4.9.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
 
-- 0.4.7 committed locally (not pushed); 0.4.8.0 built (no errors or warnings), in publish (05.12.), not tested live.
-- 0.4.8: window follows at once when dragged in the monitor picture; header with state and version badge; info dialog with the Deep Subsystem logo; new program icon; "Ziel" instead of "App" with a bin button to clear it; tab header follows "Treiber installieren".
+- 0.4.8 committed locally (not pushed); 0.4.9.0 built (no errors or warnings), in publish (05.12.), not tested live.
+- 0.4.9: header only with icon and name; footer bar with version, last message and "Deep Subsystem"; "Aktiv" in green with a softly glowing button; strip edge "Akzentlinie" / "Glas-Griff" / "Aus"; driver as a link in the info.
 
 Next:
-- Sven tests t, cc, ee, ff, gg (and the open older ones).
-- Open: version also in the footer, title bar text, configurable hotkeys, place of the last message, Explorer restart on resizing, automatic moving.
+- Sven tests u, m, gg (and the open older ones).
+- Open: title bar text, configurable hotkeys, Explorer restart on resizing, automatic moving.
 
 ## Inbox
 
@@ -35,6 +35,10 @@ Next:
    - Besides "Fenster holen" and "Beenden": also a hotkey for Start/Stop of the area (none by default)?
    Answer:
 
+6. FIX Program file: icon looks ugly (point x)
+   - The program file carries the icon from 0.4.8 (orange monitor outline with a light strip, see tmp\ico_preview.png). Does Explorer still show an older picture (then it is the Windows icon cache), or is this icon itself ugly – and then: mockup with alternatives (e.g. filled tile behind the monitor, thicker strokes for small sizes)?
+   Answer:
+
 ## Details (0.4.3)
 
 ### FIX
@@ -48,11 +52,6 @@ d) FIX "Automatisch verschieben" switched on, app stays on the main desktop (Con
 a) CHANGE Movable window: faster new size after letting go (Concept 2.1, Plan 0.4.3 b)
    - What: even with the picture following at once, setting the new size after letting go still takes some seconds (driver reload, Explorer restart).
 
-e) CHANGE System bar: place of the last message (Concept 2.1, Plan 0.4.3 d)
-   - Status: ready to build
-   - What: the message line is gone from the system bar; for now the last message is only in its tooltip and in the tab "Log".
-   - Decided: the last message goes into the new footer bar (point o, F4), with its time.
-
 ## Details (0.4.7)
 
 ### FIX
@@ -61,35 +60,34 @@ g) FIX Movable window: title bar text (Concept 2.1, Plan 0.4.7 b)
    - What: the title bar says "Borderlands", although that app was never started; it should read "FullscreenBend: <resolution> (<app>)", e.g. "FullscreenBend: 1920 × 1080 (Notepad)".
    - Decided: format as above; not urgent.
 
+x) FIX Program file: icon looks ugly (Concept 2.1, Plan 0.4.7 s)
+   - What: the icon of the program file (.exe) still looks ugly.
+
 ### CHANGE
 
-t) CHANGE Header without the state (Concept 2.1, Plan 0.4.7 o)
+y) CHANGE System bar: nothing beside "Gestoppt" (Concept 2.1, Plan 0.4.7 t)
    - Status: ready to build
-   - What: the dot with "Aktiv"/"Gestoppt" leaves the header again; with footer F4 the version badge moves into the footer too, so the header shows only icon, name and the window buttons.
+   - What: while stopped in strip mode the pill still shows "Streifen links 32 %" next to "Gestoppt".
+   - Decided: stopped shows only "Gestoppt" in every mode; the mode stays visible in the monitor picture.
 
-u) CHANGE System bar: "Aktiv" in green (Concept 2.1, Plan 0.4.7 p)
+z) CHANGE Footer bar: only the version on the far left (Concept 2.1, Plan 0.4.7 u)
    - Status: ready to build
-   - Mockup: http://127.0.0.1:8779/active-green.html
-   - What: while running, the pill (border, button, ■, "Aktiv") is green instead of orange, perhaps with a glow or another animation.
-   - Decided: variant 2 – the round button glows softly green, slowly pulsing (instead of the breathing ■).
+   - Mockup: http://127.0.0.1:8779/footer-left.html
+   - What: on the left of the footer bar only the version; "ds.FullscreenBend" goes.
+   - Decided: variant V4 without the message – left the version as plain text "v0.4.9.0 alpha" (no badge, click → info), right the company mark with "Deep Subsystem"; the last message leaves the footer bar again and stays in the tooltip of the system bar and in the tab "Log".
+
+ab) CHANGE System bar: new button and messages as toasts (Concept 2.1, Plan 0.4.7 w)
+   - Status: ready to build
+   - Mockup: http://127.0.0.1:8779/system-button.html (K4, K10)
+   - What: the start/stop button of the system bar is redesigned; messages appear as toasts in the program.
+   - Decided: both K4 "Taste" and K10 "Leuchtscheibe" as a choice in the settings, with the labels as in the mockup (state, values below); setting up shows a running line round the button. Messages fade in and out as toasts inside the main window. Replaces the fix "Aktiv does not glow".
+
+aa) CHANGE "Bereich" instead of "Streifen" (Concept 2.1, Plan 0.4.7 v)
+   - Status: ready to build
+   - What: the word "Streifen" appears nowhere in the program any more; it is called "Bereich" (English "area"). Today it is left only in the tooltip of "Verschiebbares Fenster" ("… statt des Streifens am Rand"); "Streifen links 32 %" goes with point y anyway.
+   - Decided: also Concept, README and Tests say "area" instead of "strip"; the Changelog stays as written.
 
 ### NEW
 
 m) NEW Configurable hotkeys (Concept 2.1, Plan 0.4.7 h)
    - What: the hotkeys (today fixed: Ctrl+Alt+F11 "Fenster holen", Ctrl+Alt+F12 "Beenden") can be changed in the settings.
-
-o) NEW Version number in the footer (Concept 2.1, Plan 0.4.7 j)
-   - Status: ready to build
-   - Mockup: http://127.0.0.1:8779/real-footer.html (earlier: footer-version.html, variant C chosen)
-   - What: the version goes into a real footer – a bar across the bottom edge of the window, under Exit / Reset / Apply; then it leaves the header. The bar could also take the last message (open question about the place of the last message).
-   - Decided: footer F4 – left "ds.FullscreenBend" with the version badge, after a divider the last message with time, right the company mark and "Deep Subsystem"; the version badge leaves the header.
-
-v) CHANGE Strip: border, tab and frame (Concept 2.1, Plan 0.4.7 q)
-   - Status: ready to build
-   - Mockup: http://127.0.0.1:8779/strip-edge.html
-   - What: the grey vertical bar with the blue square tab and the blue frame look out of place; a new look in the accent colour.
-   - Decided: both B (accent line and capsule, 1 px frame) and C (glass handle, soft inner glow) as choices in the setting "Rahmen"; "Dünn" and "Leuchtend" fall away. Setting: "Akzentlinie" (B) / "Glas-Griff" (C) / "Aus" (no frame; line and capsule as in B stay, they are needed for dragging).
-
-w) NEW Info: driver as a link (Concept 2.1, Plan 0.4.7 r)
-   - Status: ready to build
-   - What: in the info dialog the driver name opens its GitHub page https://github.com/VirtualDrivers/Virtual-Display-Driver (MIT, by MikeTheTech; release 25.7.23 exists there).

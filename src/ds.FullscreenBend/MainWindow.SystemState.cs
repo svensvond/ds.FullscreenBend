@@ -1,12 +1,11 @@
-// System bar on the "Operation" tab: a floating pill centred above the footer with a round button, "Aktiv"/"Gestoppt"
-// and the mode. Stopped: a play symbol and only the mode ("Fenster" / "Streifen rechts 27 %"); running: a stop symbol
-// that breathes slowly and the values with the pixel size; while it is set up, the ring around the button fills again
-// and again. No glow. Mouse-over gives the button a light orange background, an orange border and symbol; pressing
-// shrinks the pill a little and sinks the symbol in; letting go outside does nothing. A click starts or stops. The last
-// status message is shown in its
-// tooltip for now. Without driver the bar does not start: it says "Treiber fehlt" and a large dashed card above it asks
-// to install the driver, its button opens the driver card in the settings. In window mode no word "Fenster" is shown.
-// The header shows the same state with a dot (green running, accent setting up, red without driver, grey stopped).
+// System bar on the "Operation" tab: a floating pill centred above the footer with a round button, the state and the
+// mode. Stopped: a play symbol and only the mode ("Streifen rechts 27 %", nothing in window mode); setting up
+// ("Initiiert …"): the ring around the button fills again and again; running: green – border, button, stop symbol and
+// "Aktiv" – and the button glows softly, slowly pulsing, with the values and the pixel size. Mouse-over lightens the
+// button, pressing shrinks the pill a little and sinks the symbol in; letting go outside does nothing. A click starts or
+// stops. The last status message goes into the footer bar and the tooltip. Without driver the bar does not start: it
+// says "Treiber fehlt" and a large dashed card above it asks to install the driver, its button opens the driver card in
+// the settings.
 // Depends on: BendController, AppTheme, Texts, Theme.xaml.
 
 using Wpf = System.Windows;
@@ -71,8 +70,6 @@ internal partial class MainWindow
         }
 
         SystemStateText.Text = Texts.Get(running ? "SystemActive" : busy ? "SystemBusy" : StartBlocked ? "SystemDriverMissing" : "SystemStopped");
-        HeaderStateText.Text = SystemStateText.Text;
-        HeaderStateDot.Fill = (WpfMedia.Brush)FindResource(running ? "Accent2" : busy ? "Accent" : StartBlocked ? "Red" : "Muted");
         SystemStateText.Margin = new Wpf.Thickness(0, 0, values.Length > 0 ? 12 : 0, 0);
         SystemDetailText.Text = values;
         SystemDetailText.Visibility = values.Length > 0 ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
@@ -81,12 +78,21 @@ internal partial class MainWindow
         SystemCard.ToolTip = StatusText.Text.Length > 0 ? $"{tip}{Environment.NewLine}{StatusText.Text}" : tip;
         SystemCard.Opacity = StartBlocked ? 0.6 : 1;
 
-        SystemCard.BorderBrush = active ? AccentBrush(0x80) : (WpfMedia.Brush)FindResource("Edge");
-        SystemStateText.Foreground = running ? (WpfMedia.Brush)FindResource("Accent") : busy ? (WpfMedia.Brush)FindResource("Soft") : (WpfMedia.Brush)FindResource("Text");
+        SystemCard.BorderBrush = running ? GreenBrush(0x80) : active ? AccentBrush(0x80) : (WpfMedia.Brush)FindResource("Edge");
+        SystemStateText.Foreground = running ? GreenBrush(0xFF, 0.25) : busy ? (WpfMedia.Brush)FindResource("Soft") : (WpfMedia.Brush)FindResource("Text");
         PowerIcon.Data = (WpfMedia.Geometry)FindResource(active ? "IconStop" : "IconPlay");
 
         ShowPillState(running ? PillState.Active : busy ? PillState.Busy : PillState.Off);
         PaintPillButton();
+    }
+
+    // The last status message goes into the footer bar with its time (and stays in the tooltip of the pill).
+    private void ShowStatus(string message)
+    {
+        StatusText.Text = message;
+        FooterMessageText.Text = message.Length > 0 ? $"{message} · {DateTime.Now:HH:mm}" : "";
+        FooterMessageText.ToolTip = message.Length > 0 ? message : null;
+        UpdateSystemState();
     }
 
     private void ShowDriverSettings()
@@ -100,7 +106,13 @@ internal partial class MainWindow
         var active = _controller.IsActive;
         var hover = SystemCard.IsMouseOver && !StartBlocked;
 
-        if (active)
+        if (_controller.IsRunning)
+        {
+            PowerRing.BorderBrush = GreenBrush(0xFF, hover ? 0.35 : 0);
+            PowerRing.Background = GreenBrush(hover ? (byte)0x4D : (byte)0x26);
+            PowerIcon.Fill = GreenBrush(0xFF, hover ? 0.5 : 0.25);
+        }
+        else if (active)
         {
             PowerRing.BorderBrush = hover ? AccentBrush(0xFF, 0.35) : (WpfMedia.Brush)FindResource("Accent");
             PowerRing.Background = AccentBrush(hover ? (byte)0x4D : (byte)0x26);
@@ -119,6 +131,14 @@ internal partial class MainWindow
         var accent = AppTheme.Accent;
         byte Mix(byte channel) => (byte)(channel + (255 - channel) * lighten);
         return new WpfMedia.SolidColorBrush(WpfMedia.Color.FromArgb(alpha, Mix(accent.R), Mix(accent.G), Mix(accent.B)));
+    }
+
+    private static readonly WpfMedia.Color Green = WpfMedia.Color.FromRgb(0x22, 0xC5, 0x5E);
+
+    private static WpfMedia.SolidColorBrush GreenBrush(byte alpha, double lighten = 0)
+    {
+        byte Mix(byte channel) => (byte)(channel + (255 - channel) * lighten);
+        return new WpfMedia.SolidColorBrush(WpfMedia.Color.FromArgb(alpha, Mix(Green.R), Mix(Green.G), Mix(Green.B)));
     }
 
     private void PressPill(bool pressed)
@@ -143,12 +163,9 @@ internal partial class MainWindow
         Squeeze(pressed);
     }
 
-    // The symbol shrinks while pressed; while running it breathes instead (the press only adds the sinking).
+    // The symbol shrinks while pressed.
     private void Squeeze(bool pressed)
     {
-        if (_pill == PillState.Active)
-            return;
-
         var scale = (WpfMedia.ScaleTransform)((WpfMedia.TransformGroup)PowerIcon.RenderTransform).Children[0];
         var duration = new Wpf.Duration(TimeSpan.FromMilliseconds(pressed ? 70 : 140));
 
@@ -177,17 +194,17 @@ internal partial class MainWindow
             });
         }
 
+        PowerRing.Effect = null;
+
         if (state == PillState.Active)
         {
-            var breathe = new WpfAnimation.DoubleAnimation(0.75, 1, new Wpf.Duration(TimeSpan.FromSeconds(1)))
-            {
-                AutoReverse = true,
-                RepeatBehavior = WpfAnimation.RepeatBehavior.Forever,
-                EasingFunction = new WpfAnimation.SineEase { EasingMode = WpfAnimation.EasingMode.EaseInOut }
-            };
+            var glow = new WpfMedia.Effects.DropShadowEffect { Color = Green, ShadowDepth = 0, BlurRadius = 4, Opacity = 0.35 };
+            var duration = new Wpf.Duration(TimeSpan.FromSeconds(1.2));
+            var ease = new WpfAnimation.SineEase { EasingMode = WpfAnimation.EasingMode.EaseInOut };
 
-            scale.BeginAnimation(WpfMedia.ScaleTransform.ScaleXProperty, breathe);
-            scale.BeginAnimation(WpfMedia.ScaleTransform.ScaleYProperty, breathe);
+            glow.BeginAnimation(WpfMedia.Effects.DropShadowEffect.BlurRadiusProperty, new WpfAnimation.DoubleAnimation(4, 18, duration) { AutoReverse = true, RepeatBehavior = WpfAnimation.RepeatBehavior.Forever, EasingFunction = ease });
+            glow.BeginAnimation(WpfMedia.Effects.DropShadowEffect.OpacityProperty, new WpfAnimation.DoubleAnimation(0.35, 0.75, duration) { AutoReverse = true, RepeatBehavior = WpfAnimation.RepeatBehavior.Forever, EasingFunction = ease });
+            PowerRing.Effect = glow;
         }
     }
 }

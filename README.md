@@ -1,6 +1,6 @@
 # ds.FullscreenBend
 
-Version 0.4.8.0-alpha – determ sense
+Version 0.4.9.0-alpha – determ sense
 
 Any app (e.g. a Citrix session in full screen) runs on a virtual display; ds.FullscreenBend shows its picture on an adjustable part of the main monitor. Next to it there is room for local programs, the mouse moves seamlessly between both.
 
@@ -12,7 +12,7 @@ Any app (e.g. a Citrix session in full screen) runs on a virtual display; ds.Ful
 - The mouse only switches when the app on the virtual display has the focus; a click into the area gives it the focus. Windows are moved into the area by letting them go there and dragged out over its edge onto the monitor (Off / with Ctrl / automatic; the window turns half see-through when it changes over).
 - Side (left/right) and share of width (10–95 %); the border can also be dragged on the screen at a grip. Or as a movable window ("Immer oben" switchable) of free size or a fixed 16:9 / 4:3 size. While a new size is set up the area is greyed out with a busy animation until the area and Explorer are ready; the app is fetched afterwards.
 - The area ends above the taskbar. It is a normal window and comes to the front when the app gets the focus. Around the app it shows a plain dark background instead of the wallpaper.
-- Frame around the area: Thin, Glowing or Off.
+- Edge of the area: accent line, glass handle or off.
 - Option "Restart Explorer" after Start and every size change.
 - Choose the app in a dialog (recently moved and open windows) or as a title pattern (with `*`, also on the command line); moved automatically (switchable, also when opened later) or with "Jetzt verschieben", taken back out with "Herauslösen".
 - Save and load the setup as a `.fb` file (recently used in the settings, deletable, also by double click).

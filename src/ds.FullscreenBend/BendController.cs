@@ -30,7 +30,7 @@ internal sealed partial class BendController : IDisposable
     private SplitterWindow? _splitterWindow;
     private FrameWindow? _frameWindow;
     private FloatingFrameWindow? _floatingFrame;
-    private FrameStyle _frameStyle = FrameStyle.Thin;
+    private FrameStyle _frameStyle = FrameStyle.Line;
     private DisplayLayout? _layout;
     private BendConfig _config = new();
     private BendConfig? _pending;
@@ -60,6 +60,9 @@ internal sealed partial class BendController : IDisposable
         set
         {
             _frameStyle = value;
+
+            if (_splitterWindow != null)
+                _splitterWindow.Style = value;
 
             if (_frameWindow != null)
             {
@@ -325,7 +328,7 @@ internal sealed partial class BendController : IDisposable
                 if (_frameStyle != FrameStyle.Off)
                     _frameWindow.Show(_mirrorWindow);
 
-                _splitterWindow = new SplitterWindow(_layout);
+                _splitterWindow = new SplitterWindow(_layout, _frameStyle);
                 _splitterWindow.DragStarted += OnSplitterDragStarted;
                 _splitterWindow.DragCompleted += OnSplitterDragCompleted;
                 _splitterWindow.Show(_mirrorWindow);

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.9.0-alpha
+
+### CHANGE
+
+1. CHANGE Header: only the program icon, the name and the window buttons; the state and the version have left it (the version is now in the footer bar).
+2. CHANGE System bar: while running, the pill is green instead of orange – border, button, ■ and "Aktiv"; the round button glows softly green and pulses slowly (instead of the breathing ■).
+3. CHANGE Strip: new edge in the accent colour instead of the grey bar with the blue tab. The setting "Rahmen" offers "Akzentlinie" (fine line, narrow capsule with three dots, thin frame round the area), "Glas-Griff" (dark glass capsule with two accent strokes, soft glow inside the area) and "Aus" (no frame, line and capsule stay for dragging). A saved "Dünn" becomes "Akzentlinie", "Leuchtend" becomes "Glas-Griff".
+
+### NEW
+
+1. NEW Footer bar at the bottom edge of the window: left "ds.FullscreenBend" with the version badge (click → info), after a divider the last message with its time (full text as tooltip), right the company mark with "Deep Subsystem".
+2. NEW Info: the driver name is a link that opens its GitHub page.
+
 ## 0.4.8.0-alpha
 
 ### FIX

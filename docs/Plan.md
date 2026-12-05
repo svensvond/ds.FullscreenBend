@@ -161,7 +161,7 @@
 - a) NEW Movable window: "Minimieren" and "Schließen" in the title bar (Concept 2.1) [built – test]
 - b) CHANGE Movable window: faster new size after letting go (Concept 2.1) [waiting for decision]
 - c) FIX "Automatisch verschieben" switched on, app stays outside (Concept 2.1) [waiting for decision]
-- d) CHANGE System bar: place of the last message (Concept 2.1) [ready to build]
+- d) CHANGE System bar: place of the last message (Concept 2.1) [built – test]
 - e) CHANGE Exit from the tray menu without a question (Concept 2.1) [built – test]
 
 
@@ -197,15 +197,20 @@
 - g) FIX No hint when the driver is missing (Concept 2.1) [built – test]
 - h) NEW Configurable hotkeys (Concept 2.1) [waiting for decision]
 - i) FIX Tab header stays on "Start" after "Treiber installieren" (Concept 2.1) [built – test]
-- j) NEW Footer bar with version, last message and company (Concept 2.1) [ready to build]
+- j) NEW Footer bar with version, last message and company (Concept 2.1) [built – test]
 - k) NEW Company logo "Deep Subsystem" and new header (Concept 2.1) [built – test]
 - l) NEW Clear button for the app (Concept 2.1) [built – test]
 - m) CHANGE Other word for "App" (Concept 2.1) [built – test]
 - n) CHANGE New program icon (Concept 2.1) [built – test]
-- o) CHANGE Header without the state (Concept 2.1) [ready to build]
-- p) CHANGE System bar: "Aktiv" in green (Concept 2.1) [ready to build]
-- q) CHANGE Strip: border, tab and frame (Concept 2.1) [ready to build]
-- r) NEW Info: driver as a link (Concept 2.1) [ready to build]
+- o) CHANGE Header without the state (Concept 2.1) [built – test]
+- p) CHANGE System bar: "Aktiv" in green (Concept 2.1) [built – test]
+- q) CHANGE Strip: border, tab and frame (Concept 2.1) [built – test]
+- r) NEW Info: driver as a link (Concept 2.1) [built – test]
+- s) FIX Program file: icon looks ugly (Concept 2.1) [waiting for decision]
+- t) CHANGE System bar: nothing beside "Gestoppt" (Concept 2.1) [in progress]
+- u) CHANGE Footer bar: only the version on the far left (Concept 2.1) [in progress]
+- v) CHANGE "Bereich" instead of "Streifen" (Concept 2.1) [in progress]
+- w) CHANGE System bar: new button, messages as toasts (Concept 2.1) [in progress]
 
 
 ## Later

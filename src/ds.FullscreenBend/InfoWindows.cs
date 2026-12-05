@@ -16,6 +16,7 @@ internal static class InfoWindows
 {
     private const string DriverName = "Virtual Display Driver 25.7.23";
     private const string DriverSource = "MikeTheTech, MIT";
+    private const string DriverUrl = "https://github.com/VirtualDrivers/Virtual-Display-Driver";
 
 
     // --- Info
@@ -47,7 +48,7 @@ internal static class InfoWindows
         head.Children.Add(nameBlock);
 
         content.Children.Add(head);
-        content.Children.Add(Line(owner, Texts.Get("InfoDriver"), $"{DriverName} ({DriverSource})"));
+        content.Children.Add(LinkLine(owner, Texts.Get("InfoDriver"), DriverName, DriverUrl, $" ({DriverSource})"));
         content.Children.Add(Line(owner, Texts.Get("InfoSettings"), Path.Combine(folder, "settings.json")));
         content.Children.Add(Line(owner, Texts.Get("InfoLog"), Log.FilePath));
 
@@ -63,6 +64,34 @@ internal static class InfoWindows
         var window = DialogWindow.Create(owner, Texts.Get("InfoTip"), content, 540);
         changelog.Click += (_, _) => ShowChangelog(window);
         window.ShowDialog();
+    }
+
+    private static WpfControls.DockPanel LinkLine(Wpf.Window owner, string label, string text, string url, string after)
+    {
+        var line = new WpfControls.DockPanel { Margin = new Wpf.Thickness(0, 3, 0, 3) };
+        line.Children.Add(new WpfControls.TextBlock { Text = label, Width = 110, Foreground = Brush(owner, "Muted") });
+
+        var link = new WpfDocuments.Hyperlink(new WpfDocuments.Run(text)) { NavigateUri = new Uri(url), Foreground = Brush(owner, "Accent"), ToolTip = url };
+        link.RequestNavigate += (_, e) =>
+        {
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
+            }
+            catch (Exception ex)
+            {
+                Log.Warning($"Opening {e.Uri} failed: {ex.Message}");
+            }
+
+            e.Handled = true;
+        };
+
+        var value = new WpfControls.TextBlock { TextWrapping = Wpf.TextWrapping.Wrap, Foreground = Brush(owner, "Text") };
+        value.Inlines.Add(link);
+        value.Inlines.Add(new WpfDocuments.Run(after));
+        line.Children.Add(value);
+
+        return line;
     }
 
     public static (string Number, string Tag) SplitVersion(string version)

@@ -74,7 +74,7 @@ internal partial class MainWindow : Wpf.Window
         _windowCheck.Tick += (_, _) => ShowApp();
         _windowCheck.Start();
 
-        _controller.StatusChanged += status => RunOnUi(() => StatusText.Text = status);
+        _controller.StatusChanged += status => RunOnUi(() => ShowStatus(status));
         _controller.PercentChanged += percent => RunOnUi(() => OnPercentDragged(percent));
         _controller.WindowChanged += config => RunOnUi(() => OnWindowChanged(config));
         _controller.DriverStateChanged += () => RunOnUi(() =>
@@ -118,8 +118,8 @@ internal partial class MainWindow : Wpf.Window
         DragOff.Checked += (_, _) => OnEdited();
         DragWithCtrl.Checked += (_, _) => OnEdited();
         DragAutomatic.Checked += (_, _) => OnEdited();
-        FrameThin.Checked += (_, _) => OnEdited();
-        FrameGlow.Checked += (_, _) => OnEdited();
+        FrameLine.Checked += (_, _) => OnEdited();
+        FrameGlass.Checked += (_, _) => OnEdited();
         FrameOff.Checked += (_, _) => OnEdited();
 
         RestartDriverButton.Click += async (_, _) => await _controller.RestartDriverAsync();
@@ -223,8 +223,8 @@ internal partial class MainWindow : Wpf.Window
         CloseSwitch.ToolTip = Texts.Get("CloseMinimizesTip");
         FrameLabel.Text = Texts.Get("Frame");
         FrameLabel.ToolTip = Texts.Get("FrameTip");
-        FrameThin.Content = Texts.Get("FrameThin");
-        FrameGlow.Content = Texts.Get("FrameGlow");
+        FrameLine.Content = Texts.Get("FrameLine");
+        FrameGlass.Content = Texts.Get("FrameGlass");
         FrameOff.Content = Texts.Get("FrameOff");
         ExplorerLabel.Text = Texts.Get("RestartExplorer");
         ExplorerLabel.ToolTip = Texts.Get("RestartExplorerTip");
@@ -361,8 +361,8 @@ internal partial class MainWindow : Wpf.Window
         DragOff.IsChecked = _settings.DragIntoArea == DragMode.Off;
         DragWithCtrl.IsChecked = _settings.DragIntoArea == DragMode.WithCtrl;
         DragAutomatic.IsChecked = _settings.DragIntoArea == DragMode.Automatic;
-        FrameThin.IsChecked = _settings.Frame == FrameStyle.Thin;
-        FrameGlow.IsChecked = _settings.Frame == FrameStyle.Glow;
+        FrameLine.IsChecked = _settings.Frame == FrameStyle.Line;
+        FrameGlass.IsChecked = _settings.Frame == FrameStyle.Glass;
         FrameOff.IsChecked = _settings.Frame == FrameStyle.Off;
         ShowColours(_settings.Accent, _settings.Base);
 
@@ -381,7 +381,7 @@ internal partial class MainWindow : Wpf.Window
 
     private FrameStyle ReadFrame()
     {
-        return FrameGlow.IsChecked == true ? FrameStyle.Glow : FrameOff.IsChecked == true ? FrameStyle.Off : FrameStyle.Thin;
+        return FrameGlass.IsChecked == true ? FrameStyle.Glass : FrameOff.IsChecked == true ? FrameStyle.Off : FrameStyle.Line;
     }
 
     private DragMode ReadDragMode()
@@ -454,7 +454,7 @@ internal partial class MainWindow : Wpf.Window
 
         if (!_controller.IsActive)
         {
-            StatusText.Text = Texts.Get("StatusSaved");
+            ShowStatus(Texts.Get("StatusSaved"));
             return;
         }
 
@@ -623,7 +623,7 @@ internal partial class MainWindow : Wpf.Window
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             Log.Error($"Configuration could not be deleted: {path}: {ex.Message}");
-            StatusText.Text = Texts.Get("StatusConfigDeleteFailed", path);
+            ShowStatus(Texts.Get("StatusConfigDeleteFailed", path));
             return;
         }
 
@@ -632,7 +632,7 @@ internal partial class MainWindow : Wpf.Window
         UpdateConfigList();
 
         Log.Write($"Configuration deleted: {path}");
-        StatusText.Text = Texts.Get("StatusConfigDeleted", name);
+        ShowStatus(Texts.Get("StatusConfigDeleted", name));
     }
 
 
@@ -683,12 +683,12 @@ internal partial class MainWindow : Wpf.Window
             {
                 config = BendConfig.Load(options.ConfigPath);
                 _settings.AddRecentConfig(options.ConfigPath);
-                StatusText.Text = Texts.Get("StatusConfigLoaded", options.ConfigPath);
+                ShowStatus(Texts.Get("StatusConfigLoaded", options.ConfigPath));
                 UpdateConfigList();
             }
             catch (Exception ex)
             {
-                StatusText.Text = Texts.Get("StatusConfigError", ex.Message);
+                ShowStatus(Texts.Get("StatusConfigError", ex.Message));
                 return;
             }
         }
@@ -780,7 +780,7 @@ internal partial class MainWindow : Wpf.Window
         _settings.AddRecentConfig(dialog.FileName);
         _settings.Save();
         UpdateConfigList();
-        StatusText.Text = Texts.Get("StatusConfigSaved", dialog.FileName);
+        ShowStatus(Texts.Get("StatusConfigSaved", dialog.FileName));
     }
 
     private async Task UninstallAsync()
@@ -793,7 +793,7 @@ internal partial class MainWindow : Wpf.Window
 
     public void ReportError(string message)
     {
-        StatusText.Text = Texts.Get("StatusError", message);
+        ShowStatus(Texts.Get("StatusError", message));
     }
 
     private void RunOnUi(Action action)
@@ -1116,7 +1116,7 @@ internal partial class MainWindow : Wpf.Window
         LogoAnimation.PlayOnce(LogoImage);
 
         if (_startOptions.IsEmpty)
-            StatusText.Text = Texts.Get(StartBlocked ? "StatusDriverMissing" : "StatusReady");
+            ShowStatus(Texts.Get(StartBlocked ? "StatusDriverMissing" : "StatusReady"));
         else
             HandleCommand(_startOptions);
     }

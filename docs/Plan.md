@@ -163,11 +163,23 @@
 - c) FIX "Automatisch verschieben" switched on, app stays outside (Concept 2.1) [waiting for decision]
 - d) CHANGE System bar: place of the last message (Concept 2.1) [waiting for decision]
 - e) CHANGE Exit from the tray menu without a question (Concept 2.1) [built – test]
+- f) FIX Movable window: strip of wallpaper at the bottom (Concept 2.1) [ready to build]
+- g) CHANGE System bar: play button while stopped (Concept 2.1) [ready to build]
+- h) FIX System bar: no size while stopped (Concept 2.1) [ready to build]
+- i) CHANGE System bar: hover and press feedback (Concept 2.1) [ready to build]
+- j) FIX Monitor picture: dragged window jumps at the edge (Concept 2.1) [ready to build]
+- k) NEW Movable window onto monitor 2 (Concept 2.1) [ready to build]
+- l) NEW Strip onto monitor 2 (Concept 2.1) [ready to build]
 
 
 ## 0.4.4
 
 - a) CHANGE System bar: animation while "Wird aufgebaut …" (Concept 2.1) [built – test]
+
+
+## 0.4.5
+
+- a) CHANGE Movable window: hover and press feedback on its title-bar buttons (Concept 2.1) [built – test]
 
 
 ## Later

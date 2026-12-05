@@ -68,6 +68,11 @@ internal sealed class FloatingFrameWindow : Form
 
     public event Action? MinimizeRequested;
 
+    private enum TitleButton { None, Pin, Minimize, Close }
+
+    private TitleButton _hover;
+    private TitleButton _pressed;
+
     public event Action? CloseRequested;
 
     public bool Locked { get; set; }
@@ -162,6 +167,7 @@ internal sealed class FloatingFrameWindow : Form
         TextRenderer.DrawText(graphics, text, Font, textBox, size == null ? TextColor : accent, TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
 
         using var pinPath = RoundedRectangle(pin, 4);
+        PaintButtonSurface(graphics, TitleButton.Pin, pinPath);
 
         if (_topmost)
         {
@@ -182,13 +188,50 @@ internal sealed class FloatingFrameWindow : Form
         TextRenderer.DrawText(graphics, Texts.Get("Topmost"), Font, new Rectangle(pin.Left + 16, pin.Top, pin.Width - 18, pin.Height), pinColor,
             TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
 
-        using var glyph = new Pen(TextColor, 1.3f);
         var minimize = MinimizeRectangle;
         var close = CloseRectangle;
+
+        using (var minimizePath = RoundedRectangle(Rectangle.Inflate(minimize, -2, -3), 4))
+            PaintButtonSurface(graphics, TitleButton.Minimize, minimizePath);
+
+        using (var closePath = RoundedRectangle(Rectangle.Inflate(close, -2, -3), 4))
+            PaintButtonSurface(graphics, TitleButton.Close, closePath);
+
         var middle = TitleHeight / 2;
-        graphics.DrawLine(glyph, minimize.Left + 10, middle, minimize.Right - 10, middle);
-        graphics.DrawLine(glyph, close.Left + 10, middle - 5, close.Right - 10, middle + 5);
-        graphics.DrawLine(glyph, close.Left + 10, middle + 5, close.Right - 10, middle - 5);
+        using var glyph = new Pen(_hover == TitleButton.Close ? Color.White : TextColor, 1.3f);
+        using var minimizeGlyph = new Pen(TextColor, 1.3f);
+
+        if (_pressed == TitleButton.Minimize && _hover == TitleButton.Minimize)
+            minimize.Offset(0, 1);
+
+        if (_pressed == TitleButton.Close && _hover == TitleButton.Close)
+            close.Offset(0, 1);
+
+        graphics.DrawLine(minimizeGlyph, minimize.Left + 10, middle + minimize.Top - 2, minimize.Right - 10, middle + minimize.Top - 2);
+        graphics.DrawLine(glyph, close.Left + 10, middle - 5 + close.Top - 2, close.Right - 10, middle + 5 + close.Top - 2);
+        graphics.DrawLine(glyph, close.Left + 10, middle + 5 + close.Top - 2, close.Right - 10, middle - 5 + close.Top - 2);
+    }
+
+    private void PaintButtonSurface(Graphics graphics, TitleButton button, GraphicsPath path)
+    {
+        if (_hover != button)
+            return;
+
+        var pressed = _pressed == button;
+        var color = button == TitleButton.Close
+            ? (pressed ? Color.FromArgb(150, 30, 20) : Color.FromArgb(196, 43, 28))
+            : Color.FromArgb(pressed ? 70 : 38, 255, 255, 255);
+
+        using var fill = new SolidBrush(color);
+        graphics.FillPath(fill, path);
+    }
+
+    private TitleButton ButtonAt(Point point)
+    {
+        return PinRectangle.Contains(point) ? TitleButton.Pin
+            : MinimizeRectangle.Contains(point) ? TitleButton.Minimize
+            : CloseRectangle.Contains(point) ? TitleButton.Close
+            : TitleButton.None;
     }
 
     private static GraphicsPath RoundedRectangle(Rectangle box, int radius)
@@ -204,7 +247,30 @@ internal sealed class FloatingFrameWindow : Form
     }
 
 
-    // --- Pin
+    // --- Title buttons (hover, press, click)
+
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        SetHover(ButtonAt(e.Location));
+    }
+
+    protected override void OnMouseLeave(EventArgs e)
+    {
+        base.OnMouseLeave(e);
+        SetHover(TitleButton.None);
+    }
+
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        base.OnMouseDown(e);
+
+        if (e.Button == MouseButtons.Left)
+        {
+            _pressed = ButtonAt(e.Location);
+            Invalidate();
+        }
+    }
 
     protected override void OnMouseUp(MouseEventArgs e)
     {
@@ -213,12 +279,35 @@ internal sealed class FloatingFrameWindow : Form
         if (e.Button != MouseButtons.Left)
             return;
 
-        if (PinRectangle.Contains(e.Location))
-            TopmostChanged?.Invoke(!_topmost);
-        else if (MinimizeRectangle.Contains(e.Location))
-            MinimizeRequested?.Invoke();
-        else if (CloseRectangle.Contains(e.Location))
-            CloseRequested?.Invoke();
+        var pressed = _pressed;
+        _pressed = TitleButton.None;
+        Invalidate();
+
+        if (pressed == TitleButton.None || ButtonAt(e.Location) != pressed)
+            return;
+
+        switch (pressed)
+        {
+            case TitleButton.Pin:
+                TopmostChanged?.Invoke(!_topmost);
+                break;
+            case TitleButton.Minimize:
+                SetHover(TitleButton.None);
+                MinimizeRequested?.Invoke();
+                break;
+            case TitleButton.Close:
+                CloseRequested?.Invoke();
+                break;
+        }
+    }
+
+    private void SetHover(TitleButton button)
+    {
+        if (button == _hover)
+            return;
+
+        _hover = button;
+        Invalidate();
     }
 
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.5.0-alpha
+
+### CHANGE
+
+1. CHANGE Title-bar buttons of the movable window react to the mouse: "Immer oben", "–" and "×" get a light surface on mouse-over ("×" red) and a darker one while pressed, the symbol sinks in a little; letting go outside the button does nothing.
+
 ## 0.4.4.0-alpha
 
 ### FIX

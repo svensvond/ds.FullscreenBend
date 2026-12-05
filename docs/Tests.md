@@ -184,9 +184,9 @@ z) Exit from the tray menu (0.4.3)
    - Checked by me: builds without errors; not live.
    Result:
 
-aa) Movable window: minimize and close (0.4.3)
+aa) Movable window: title-bar buttons (0.4.3, 0.4.5)
    - Where: area running as "Verschiebbares Fenster".
    - Do: Look at the taskbar. Click "–" in the title bar of the window; move the mouse over the place where it was; click its taskbar button. Click "×".
-   - Expected: The window has its own taskbar button with the program icon. "–" hides window and frame, the mouse does not jump into the hidden area; the taskbar button brings both back at the same place. "×" stops the area (system bar "Gestoppt"), the program keeps running.
+   - Expected: Mouse-over lights a surface behind "Immer oben", "–" and "×" ("×" red), pressing makes it darker and the symbol sinks in; letting go outside does nothing. The window has its own taskbar button with the program icon. "–" hides window and frame, the mouse does not jump into the hidden area; the taskbar button brings both back at the same place. "×" stops the area (system bar "Gestoppt"), the program keeps running.
    - Checked by me: builds without errors; not live.
    Result:

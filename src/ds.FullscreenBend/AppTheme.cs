@@ -89,14 +89,12 @@ internal static class AppTheme
         {
             dc.PushTransform(new ScaleTransform(size / 64.0, size / 64.0));
 
+            // Monitor outline with a lighter strip on the right (the area), on a stand.
             var accent = new SolidColorBrush(a);
-            var white = System.Windows.Media.Brushes.White;
-            dc.DrawRoundedRectangle(accent, null, new Rect(0, 0, 64, 64), 15, 15);
-            dc.DrawRoundedRectangle(white, null, new Rect(9, 13, 46, 31), 4, 4);
-            dc.DrawRoundedRectangle(accent, null, new Rect(13, 17, 21, 23), 2, 2);
-            dc.DrawRoundedRectangle(new SolidColorBrush(Mix(a, Colors.White, 0.7)), null, new Rect(37, 17, 14, 23), 2, 2);
-            dc.DrawRectangle(white, null, new Rect(28, 44, 8, 6));
-            dc.DrawRoundedRectangle(white, null, new Rect(20, 49, 24, 4), 2, 2);
+            dc.DrawRoundedRectangle(null, new System.Windows.Media.Pen(accent, 5), new Rect(7.5, 11.5, 49, 31), 4.5, 4.5);
+            dc.DrawRoundedRectangle(new SolidColorBrush(Mix(a, Colors.White, 0.55)), null, new Rect(35, 16, 17, 22), 2.5, 2.5);
+            dc.DrawRectangle(accent, null, new Rect(26, 44, 12, 8));
+            dc.DrawRoundedRectangle(accent, null, new Rect(18, 51, 28, 5), 2.5, 2.5);
             dc.Pop();
         }
 

@@ -1,5 +1,6 @@
-// Card "App" on the "Operation" tab: the chosen app (icon, program name, current window title – or the title pattern)
-// opens the dialog "App auswählen" on click; "Jetzt verschieben" puts its window onto the virtual display at once (only
+// Card "Ziel" on the "Operation" tab: the chosen app (icon, program name, current window title – or the title pattern)
+// opens the dialog "Fenster oder Programm wählen" on click; the bin beside it removes the target (with "Apply");
+// "Jetzt verschieben" puts its window onto the virtual display at once (only
 // while the area runs and a window is found), "Herauslösen" puts it back where it was (only while it is in the area).
 // The bar at the bottom switches "Automatisch verschieben" on and off; with it off, app and buttons are hidden. App
 // choice and the switch take effect with "Apply". Apps moved are remembered for the dialog ("Zuletzt verschoben").
@@ -17,6 +18,7 @@ internal partial class MainWindow
         AppPickerButton.Click += (_, _) => ChooseApp();
         SendWindowButton.Click += async (_, _) => await SendWindowAsync();
         DetachButton.Click += (_, _) => DetachWindow();
+        ClearTargetButton.Click += (_, _) => ClearTarget();
         AutoBar.MouseLeftButtonUp += (_, e) =>
         {
             _edit.AutoMove = !_edit.AutoMove;
@@ -50,6 +52,15 @@ internal partial class MainWindow
             _settings.Save();
         }
 
+        ShowApp();
+        OnEdited();
+    }
+
+    private void ClearTarget()
+    {
+        _edit.Target = "";
+        _edit.TargetName = "";
+        _edit.TargetKind = TargetKind.Pattern;
         ShowApp();
         OnEdited();
     }
@@ -101,6 +112,8 @@ internal partial class MainWindow
         }
 
         AppPickerButton.ToolTip = Texts.Get("AppPickTip");
+        ClearTargetButton.Visibility = _edit.HasTarget ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
+        ClearTargetButton.ToolTip = Texts.Get("ClearTargetTip");
         SendWindowButton.IsEnabled = found != null && _controller.IsRunning;
         SendWindowButton.ToolTip = found is { } target ? Texts.Get("SendWindowTip", target.Title) : Texts.Get("SendWindowNone");
 

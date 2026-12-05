@@ -34,6 +34,19 @@
                     <Run Text="ds." Foreground="{StaticResource Soft}" FontWeight="SemiBold" /><Run Text="FullscreenBend" Foreground="{DynamicResource Accent}" />
                 </TextBlock>
 
+                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0">
+                    <Ellipse x:Name="HeaderStateDot" Width="8" Height="8" Margin="0,0,7,0" VerticalAlignment="Center" />
+                    <TextBlock x:Name="HeaderStateText" Foreground="{StaticResource Muted}" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,14,0" />
+                    <Border x:Name="VersionBadge" Cursor="Hand" CornerRadius="11" Background="{StaticResource Glass2}" BorderBrush="{StaticResource Edge}" BorderThickness="1" Padding="9,2,4,2" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="VersionNumberText" FontSize="12" VerticalAlignment="Center" Foreground="{StaticResource Text}" />
+                            <Border x:Name="VersionTag" CornerRadius="8" Background="{DynamicResource AccentSoft}" Padding="6,0,6,1" Margin="5,0,0,0" VerticalAlignment="Center">
+                                <TextBlock x:Name="VersionTagText" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Accent}" />
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
                 <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button x:Name="MinimizeButton" Style="{StaticResource ChromeButton}" WindowChrome.IsHitTestVisibleInChrome="True">
                         <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconMinimize}" />
@@ -164,6 +177,9 @@
                                                     <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconDetach}" Margin="0,0,8,0" />
                                                     <TextBlock x:Name="DetachText" VerticalAlignment="Center" />
                                                 </StackPanel>
+                                            </Button>
+                                            <Button DockPanel.Dock="Right" x:Name="ClearTargetButton" Style="{StaticResource QuietIconButton}" Width="36" Height="36" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                <Path Style="{StaticResource SmallGlyph}" Data="{StaticResource IconTrash}" />
                                             </Button>
                                             <Button x:Name="AppPickerButton" Style="{StaticResource PlainButton}" Padding="8,6">
                                                 <DockPanel>

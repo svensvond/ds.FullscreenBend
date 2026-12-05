@@ -103,6 +103,11 @@ internal partial class MainWindow : Wpf.Window
         ApplyButton.Click += async (_, _) => await ApplyChangesAsync();
         ResetButton.Click += (_, _) => ResetChanges();
         LogoImage.MouseLeftButtonUp += (_, _) => InfoWindows.ShowInfo(this, _version);
+        VersionBadge.MouseLeftButtonUp += (_, _) => InfoWindows.ShowInfo(this, _version);
+        var (versionNumber, versionTag) = InfoWindows.SplitVersion(_version);
+        VersionNumberText.Text = versionNumber;
+        VersionTagText.Text = versionTag;
+        VersionTag.Visibility = versionTag.Length > 0 ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
         LogoAnimation.Attach(LogoImage);
 
         LanguageSystem.Checked += (_, _) => OnEdited();

@@ -198,10 +198,11 @@ bb) Movable window: dark background to the bottom (0.4.6)
    - Checked by me: builds without errors; not live.
    Result:
 
-cc) Movable window on other monitors (0.4.6, 0.4.7)
+cc) Movable window on other monitors (0.4.6, 0.4.7, 0.4.8)
    - Where: tab "Start" → monitor picture with "Verschiebbares Fenster" on; and the running window itself.
    - Do: Drag the window rectangle in the picture against each edge of monitor 1 and back; then onto monitor 2, Apply. Drag the real window at its title bar from monitor 2 back to monitor 1 and again onto monitor 2.
    - Expected: At an edge the rectangle stops and follows back as soon as the mouse turns, no jump. Over monitor 2 it moves there; if 1920 × 1080 does not fit, it is drawn (and later shown) smaller. Let go on monitor 2 the real window shrinks to fit with the picture scaled down, the virtual display keeps its size; back on monitor 1 it gets its full size again. Mouse into the app works in both sizes.
+   - 0.4.8: with the movable window running, the real window follows the rectangle in the picture at once, also onto monitor 2 (smaller there at once); no Apply needed, the place is kept after letting go.
    - Checked by me: builds without errors; 0.4.7: positions left of the main monitor (negative) are kept now; not live; different scaling (DPI) not tried.
    Result:
 
@@ -212,9 +213,23 @@ dd) App window that jumps out by itself is pulled back (0.4.7)
    - Checked by me: builds without errors; not live; whether the game accepts the place on the virtual display in windowed mode is not known.
    Result:
 
-ee) Hint when the driver is missing (0.4.7)
+ee) Hint when the driver is missing (0.4.7, 0.4.8)
    - Where: tab "Start", without the driver (uninstall it in the settings).
    - Do: Look at the page; click "Treiber installieren" on the card.
-   - Expected: Above the system bar a large dashed orange card "Treiber erforderlich" with a short text and the button "Treiber installieren"; the pill is faded and says "Treiber fehlt". The button switches to the tab "Einstellungen" and shows the card "Treiber". After installing, the card is gone and the pill says "Gestoppt".
+   - Expected: Above the system bar a large dashed orange card "Treiber erforderlich" with a short text and the button "Treiber installieren"; the pill is faded and says "Treiber fehlt". The button switches to the tab "Einstellungen" – the tab header marks "Einstellungen" – and shows the card "Treiber". After installing, the card is gone and the pill says "Gestoppt".
    - Checked by me: builds without errors; not looked at, not live.
+   Result:
+
+ff) Target instead of app, bin button (0.4.8)
+   - Where: tab "Start" → card "Ziel".
+   - Do: Look at the card with and without a chosen target; open the choice; click the bin button beside the field, then Apply.
+   - Expected: The card is called "ZIEL", empty it says "Ziel auswählen …" / "Noch kein Ziel gewählt", the dialog "Fenster oder Programm wählen". The round bin button (only while a target is chosen) removes the target; after Apply nothing is moved automatically any more.
+   - Checked by me: builds without errors; not looked at, not live.
+   Result:
+
+gg) New icon, header and info dialog (0.4.8)
+   - Where: title bar, taskbar, notification area, program file in Explorer; click on the version badge or the program icon.
+   - Do: Look at the icon everywhere, also after changing the accent colour; start and stop the area and watch the header; open the info.
+   - Expected: Icon = monitor outline with a lighter strip on the right, in the accent colour (the program file in orange). Header right: dot and state (green "Aktiv", orange "Initiiert …", red "Treiber fehlt", grey "Gestoppt") and the badge "0.4.8.0 ALPHA". Info: dark band with the Deep Subsystem logo (four light squares, an orange tilted one, the name below), then icon, name, version badge, driver, settings, log, "Changelog"; no "© determ sense".
+   - Checked by me: builds without errors; the program file icon looked at as picture; the rest not looked at, not live.
    Result:

@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.4.8.0-alpha
+
+### FIX
+
+1. FIX "Treiber installieren" on the driver card now also moves the tab header to "Einstellungen" (before, "Start" stayed marked).
+
+### CHANGE
+
+1. CHANGE Monitor picture: while the movable window runs, dragging it in the picture moves the real window at once – also onto another monitor, where it gets smaller right away if it does not fit; no Apply needed.
+2. CHANGE "Ziel" instead of "App": the card is called "ZIEL", the choice "Ziel auswählen …", the dialog "Fenster oder Programm wählen", with nothing chosen "Noch kein Ziel gewählt".
+3. CHANGE New program icon: a monitor outline with a lighter strip on the right (the area), in the accent colour – title bar, taskbar, notification area and the program file.
+
+### NEW
+
+1. NEW Header with state and version: next to the window buttons a dot with the state (green "Aktiv", orange "Initiiert …", red "Treiber fehlt", grey "Gestoppt") and the version as a small badge ("0.4.8.0" with an orange "ALPHA"); a click on the badge opens the info.
+2. NEW Info dialog with the company logo: on top a dark band with the Deep Subsystem logo, below the program with its version badge and the details; "© determ sense" is gone.
+3. NEW Bin button beside the target: removes the chosen target (takes effect with Apply); after that nothing is moved automatically.
+
 ## 0.4.7.0-alpha
 
 ### FIX

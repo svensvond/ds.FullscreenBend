@@ -6,6 +6,7 @@
 // status message is shown in its
 // tooltip for now. Without driver the bar does not start: it says "Treiber fehlt" and a large dashed card above it asks
 // to install the driver, its button opens the driver card in the settings. In window mode no word "Fenster" is shown.
+// The header shows the same state with a dot (green running, accent setting up, red without driver, grey stopped).
 // Depends on: BendController, AppTheme, Texts, Theme.xaml.
 
 using Wpf = System.Windows;
@@ -70,6 +71,8 @@ internal partial class MainWindow
         }
 
         SystemStateText.Text = Texts.Get(running ? "SystemActive" : busy ? "SystemBusy" : StartBlocked ? "SystemDriverMissing" : "SystemStopped");
+        HeaderStateText.Text = SystemStateText.Text;
+        HeaderStateDot.Fill = (WpfMedia.Brush)FindResource(running ? "Accent2" : busy ? "Accent" : StartBlocked ? "Red" : "Muted");
         SystemStateText.Margin = new Wpf.Thickness(0, 0, values.Length > 0 ? 12 : 0, 0);
         SystemDetailText.Text = values;
         SystemDetailText.Visibility = values.Length > 0 ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
@@ -88,7 +91,7 @@ internal partial class MainWindow
 
     private void ShowDriverSettings()
     {
-        Tabs.SelectedItem = SettingsTab;
+        SettingsTabButton.IsChecked = true;
         Dispatcher.BeginInvoke(() => DriverTitle.BringIntoView(), System.Windows.Threading.DispatcherPriority.Loaded);
     }
 

@@ -4,7 +4,8 @@
 // Strip: drag the white handle = share of the width (arrow keys after a click on it, or the mouse wheel: 1 %); drag the
 // area onto a half of any real monitor = that monitor and side. Movable window: the window is drawn where it lies, on
 // any real monitor; dragging it sets a new position (it stays inside the monitor and follows the mouse back at once;
-// over another monitor it moves there, made smaller if it does not fit). All of it only edits; "Apply" takes it over.
+// over another monitor it moves there, made smaller if it does not fit); while the movable window runs, the real window
+// follows at once. Everything else only edits; "Apply" takes it over.
 // The real monitors stay put while the share changes.
 // Depends on: DisplayLayout, VirtualDisplay, BendController, AppTheme, Theme.xaml.
 
@@ -167,9 +168,14 @@ internal partial class MainWindow
             }
         }
 
+        var movedWindow = _picDrag == PictureDrag.Window && MovesLiveWindow;
         _picDrag = PictureDrag.None;
         _picAreaShift = 0;
         Diagram.ReleaseMouseCapture();
+
+        if (movedWindow)
+            _controller.MoveFloatingTo(DisplayLayout.GetWindowArea(_edit));
+
         OnEdited();
     }
 
@@ -223,8 +229,15 @@ internal partial class MainWindow
 
         _edit.WindowX = left;
         _edit.WindowY = top;
+
+        if (MovesLiveWindow)
+            _controller.MoveFloatingLive(DisplayLayout.GetWindowArea(_edit));
+
         OnEdited();
     }
+
+    // While the movable window runs, dragging it in the picture moves the real window at once.
+    private bool MovesLiveWindow => _controller.IsRunning && _controller.Config.Floating && _edit.Floating;
 
     private PicScreen? ColumnAt(double x)
     {

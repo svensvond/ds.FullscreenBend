@@ -114,6 +114,17 @@ internal sealed partial class BendController : IDisposable
         WindowChanged?.Invoke(_config.Clone());
     }
 
+    // While the window is dragged in the monitor picture: only the frame and the mirror follow; the place is reported once
+    // at the end (MoveFloatingTo).
+    public void MoveFloatingLive(Rectangle area)
+    {
+        if (_layout is not { Floating: true } || _floatingFrame == null || _mirrorWindow == null)
+            return;
+
+        _floatingFrame.Bounds = FloatingFrameWindow.FromArea(area);
+        OnFloatingSizing(area);
+    }
+
     public DriverState GetDriverState()
     {
         if (VirtualDisplay.FindDeviceName() != null)
@@ -671,7 +682,7 @@ internal sealed partial class BendController : IDisposable
         var fitted = DisplayLayout.GetWindowArea(config);
 
         if (fitted.Size != area.Size)
-            Log.Write($"Movable window let go on a monitor where {fitted.Width} Ã— {fitted.Height} fits (was {area.Width} Ã— {area.Height}).");
+            Log.Write($"Movable window let go on a monitor where {fitted.Width} × {fitted.Height} fits (was {area.Width} × {area.Height}).");
 
         MoveFloatingTo(fitted.Size != area.Size ? fitted : area);
     }

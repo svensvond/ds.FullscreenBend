@@ -1,6 +1,6 @@
 # ds.FullscreenBend
 
-Version 0.4.7.0-alpha – determ sense
+Version 0.4.8.0-alpha – determ sense
 
 Any app (e.g. a Citrix session in full screen) runs on a virtual display; ds.FullscreenBend shows its picture on an adjustable part of the main monitor. Next to it there is room for local programs, the mouse moves seamlessly between both.
 

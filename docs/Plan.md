@@ -207,10 +207,17 @@
 - q) CHANGE Strip: border, tab and frame (Concept 2.1) [built – test]
 - r) NEW Info: driver as a link (Concept 2.1) [built – test]
 - s) FIX Program file: icon looks ugly (Concept 2.1) [waiting for decision]
-- t) CHANGE System bar: nothing beside "Gestoppt" (Concept 2.1) [in progress]
-- u) CHANGE Footer bar: only the version on the far left (Concept 2.1) [in progress]
-- v) CHANGE "Bereich" instead of "Streifen" (Concept 2.1) [in progress]
-- w) CHANGE System bar: new button, messages as toasts (Concept 2.1) [in progress]
+- t) CHANGE System bar: nothing beside "Gestoppt" (Concept 2.1) [built – test]
+- u) CHANGE Footer bar: only the version on the far left (Concept 2.1) [built – test]
+- v) CHANGE "Bereich" instead of "Streifen" (Concept 2.1) [built – test]
+- w) CHANGE System bar: new button, messages as toasts (Concept 2.1) [built – test]
+- x) CHANGE System bar: ring button K7, larger (Concept 2.1) [in progress]
+- y) NEW Info: copyright line "© 2026 Deep Subsystem" (Concept 2.1) [in progress]
+- z) CHANGE No "Bereit" message (Concept 2.1) [in progress]
+- aa) FIX Target choice: pattern "notepad*" finds nothing (Concept 2.1) [waiting for decision]
+- ab) CHANGE Footer: only Exit on "Start", floating OK/Verwerfen in the settings (Concept 2.1) [in progress]
+- ac) FIX Ship the driver license text (Concept 1) [built – test]
+- ad) NEW Own license: nobody may earn money with the program (Concept 1) [waiting for decision]
 
 
 ## Later

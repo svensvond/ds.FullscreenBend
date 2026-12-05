@@ -30,6 +30,8 @@ internal sealed class AppSettings
 
     public FrameStyle Frame { get; set; } = FrameStyle.Line;
 
+    public StartButtonStyle StartButton { get; set; } = StartButtonStyle.Key;
+
     public AccentColor Accent { get; set; } = AccentColor.Orange;
 
     public BaseColor Base { get; set; } = BaseColor.Graphite;

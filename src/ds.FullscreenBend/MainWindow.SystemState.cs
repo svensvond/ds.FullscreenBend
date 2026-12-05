@@ -1,12 +1,11 @@
-// System bar on the "Operation" tab: a floating pill centred above the footer with a round button, the state and the
-// mode. Stopped: a play symbol and only the mode ("Streifen rechts 27 %", nothing in window mode); setting up
-// ("Initiiert …"): the ring around the button fills again and again; running: green – border, button, stop symbol and
-// "Aktiv" – and the button glows softly, slowly pulsing, with the values and the pixel size. Mouse-over lightens the
-// button, pressing shrinks the pill a little and sinks the symbol in; letting go outside does nothing. A click starts or
-// stops. The last status message goes into the footer bar and the tooltip. Without driver the bar does not start: it
-// says "Treiber fehlt" and a large dashed card above it asks to install the driver, its button opens the driver card in
-// the settings.
-// Depends on: BendController, AppTheme, Texts, Theme.xaml.
+// System bar on the "Operation" tab: a start/stop button centred above the footer with the state and, below it, the
+// values. Two looks, chosen in the settings: "Taste" (rounded key on a dark base; running it is green and pressed in)
+// and "Leuchtscheibe" (domed disc; running it is green). Stopped: play symbol and only "Gestoppt"; setting up
+// ("Initiiert …"): a line runs round the button; running: green with a softly pulsing glow, "Aktiv" and the values.
+// Mouse-over lightens the button, pressing shrinks it a little; letting go outside does nothing. A click starts or
+// stops. Messages appear as toasts. Without driver the bar does not start: it says "Treiber fehlt" and a large dashed
+// card above it asks to install the driver, its button opens the driver card in the settings.
+// Depends on: BendController, AppTheme, Texts, Theme.xaml, MainWindow.Toast.cs.
 
 using Wpf = System.Windows;
 using WpfAnimation = System.Windows.Media.Animation;
@@ -14,11 +13,22 @@ using WpfMedia = System.Windows.Media;
 
 namespace ds.FullscreenBend;
 
+internal enum StartButtonStyle
+{
+    Key,
+    Disc
+}
+
 internal partial class MainWindow
 {
     private enum PillState { Off, Busy, Active }
 
+    private const double ButtonSize = 46;
+    private const double LineSize = 56;
+    private const double LineThickness = 2.5;
+
     private PillState _pill = (PillState)(-1);
+    private StartButtonStyle _paintedStyle = (StartButtonStyle)(-1);
     private bool _pillPressed;
 
     private bool StartBlocked => !_controller.IsActive && _controller.GetDriverState() == ds.FullscreenBend.DriverState.Missing;
@@ -55,7 +65,7 @@ internal partial class MainWindow
         var config = active ? _controller.Config : ReadConfig();
         var side = Texts.Get(config.MirrorOnLeft ? "Left" : "Right");
 
-        string values;
+        var values = "";
 
         if (running)
         {
@@ -64,13 +74,12 @@ internal partial class MainWindow
                 ? Texts.Get("SystemWindow", size.Width, size.Height)
                 : Texts.Get("SystemStrip", config.Percent, side, size.Width, size.Height);
         }
-        else
+        else if (StartBlocked)
         {
-            values = config.Floating ? "" : Texts.Get("SystemStripMode", config.Percent, side);
+            values = Texts.Get("SystemDriverHint");
         }
 
         SystemStateText.Text = Texts.Get(running ? "SystemActive" : busy ? "SystemBusy" : StartBlocked ? "SystemDriverMissing" : "SystemStopped");
-        SystemStateText.Margin = new Wpf.Thickness(0, 0, values.Length > 0 ? 12 : 0, 0);
         SystemDetailText.Text = values;
         SystemDetailText.Visibility = values.Length > 0 ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
         DriverCard.Visibility = StartBlocked ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
@@ -78,20 +87,21 @@ internal partial class MainWindow
         SystemCard.ToolTip = StatusText.Text.Length > 0 ? $"{tip}{Environment.NewLine}{StatusText.Text}" : tip;
         SystemCard.Opacity = StartBlocked ? 0.6 : 1;
 
-        SystemCard.BorderBrush = running ? GreenBrush(0x80) : active ? AccentBrush(0x80) : (WpfMedia.Brush)FindResource("Edge");
-        SystemStateText.Foreground = running ? GreenBrush(0xFF, 0.25) : busy ? (WpfMedia.Brush)FindResource("Soft") : (WpfMedia.Brush)FindResource("Text");
+        SystemStateText.Foreground = running ? GreenBrush(0xFF, 0.25)
+            : busy ? (WpfMedia.Brush)FindResource("Accent")
+            : StartBlocked ? new WpfMedia.SolidColorBrush(Red)
+            : (WpfMedia.Brush)FindResource("Text");
         PowerIcon.Data = (WpfMedia.Geometry)FindResource(active ? "IconStop" : "IconPlay");
 
         ShowPillState(running ? PillState.Active : busy ? PillState.Busy : PillState.Off);
         PaintPillButton();
     }
 
-    // The last status message goes into the footer bar with its time (and stays in the tooltip of the pill).
+    // The last status message appears as a toast (and stays in the tooltip of the button).
     private void ShowStatus(string message)
     {
         StatusText.Text = message;
-        FooterMessageText.Text = message.Length > 0 ? $"{message} · {DateTime.Now:HH:mm}" : "";
-        FooterMessageText.ToolTip = message.Length > 0 ? message : null;
+        ShowToast(message);
         UpdateSystemState();
     }
 
@@ -103,27 +113,88 @@ internal partial class MainWindow
 
     private void PaintPillButton()
     {
+        var style = ReadStartButton();
         var active = _controller.IsActive;
+        var running = _controller.IsRunning;
         var hover = SystemCard.IsMouseOver && !StartBlocked;
+        var key = style == StartButtonStyle.Key;
 
-        if (_controller.IsRunning)
+        if (style != _paintedStyle)
         {
-            PowerRing.BorderBrush = GreenBrush(0xFF, hover ? 0.35 : 0);
-            PowerRing.Background = GreenBrush(hover ? (byte)0x4D : (byte)0x26);
-            PowerIcon.Fill = GreenBrush(0xFF, hover ? 0.5 : 0.25);
+            _paintedStyle = style;
+            var radius = key ? 12 : ButtonSize / 2;
+            PowerKey.CornerRadius = new Wpf.CornerRadius(radius);
+            PowerBase.CornerRadius = new Wpf.CornerRadius(radius);
+            PowerHalo.CornerRadius = new Wpf.CornerRadius(radius);
+            PowerBase.Visibility = key ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
+            BusyLine.RadiusX = BusyLine.RadiusY = key ? radius + 5 : LineSize / 2;
+            _pill = (PillState)(-1);
+            ShowPillState(running ? PillState.Active : active ? PillState.Busy : PillState.Off);
+        }
+
+        WpfMedia.Brush icon;
+
+        if (running)
+        {
+            PowerKey.Background = key
+                ? Vertical(Lighten(0x2B, 0xD0, 0x6A, hover ? 0.15 : 0), Lighten(0x1C, 0x9A, 0x4C, hover ? 0.15 : 0))
+                : Dome(Lighten(0x4A, 0xDE, 0x80, hover ? 0.2 : 0), Lighten(0x16, 0xA3, 0x4A, hover ? 0.15 : 0));
+            PowerKey.BorderBrush = key ? new WpfMedia.SolidColorBrush(WpfMedia.Color.FromRgb(0x4A, 0xDE, 0x80)) : WpfMedia.Brushes.Transparent;
+            icon = WpfMedia.Brushes.White;
         }
         else if (active)
         {
-            PowerRing.BorderBrush = hover ? AccentBrush(0xFF, 0.35) : (WpfMedia.Brush)FindResource("Accent");
-            PowerRing.Background = AccentBrush(hover ? (byte)0x4D : (byte)0x26);
-            PowerIcon.Fill = hover ? AccentBrush(0xFF, 0.45) : (WpfMedia.Brush)FindResource("Accent");
+            PowerKey.Background = key
+                ? Vertical(WpfMedia.Color.FromRgb(0x3E, 0x40, 0x46), WpfMedia.Color.FromRgb(0x2C, 0x2E, 0x33))
+                : Dome(WpfMedia.Color.FromRgb(0xFD, 0xBA, 0x74), WpfMedia.Color.FromRgb(0xEA, 0x58, 0x0C));
+            PowerKey.BorderBrush = key ? (WpfMedia.Brush)FindResource("Accent") : WpfMedia.Brushes.Transparent;
+            icon = key ? (WpfMedia.Brush)FindResource("Accent") : WpfMedia.Brushes.White;
+        }
+        else if (StartBlocked)
+        {
+            PowerKey.Background = key
+                ? Vertical(WpfMedia.Color.FromRgb(0x3E, 0x40, 0x46), WpfMedia.Color.FromRgb(0x2C, 0x2E, 0x33))
+                : new WpfMedia.SolidColorBrush(WpfMedia.Color.FromRgb(0x3A, 0x2A, 0x2A));
+            PowerKey.BorderBrush = new WpfMedia.SolidColorBrush(WpfMedia.Color.FromArgb(0x80, Red.R, Red.G, Red.B));
+            icon = new WpfMedia.SolidColorBrush(Red);
         }
         else
         {
-            PowerRing.BorderBrush = hover ? AccentBrush(0x8C) : (WpfMedia.Brush)FindResource("Edge2");
-            PowerRing.Background = hover ? AccentBrush(0x2E) : WpfMedia.Brushes.Transparent;
-            PowerIcon.Fill = hover ? (WpfMedia.Brush)FindResource("Accent") : (WpfMedia.Brush)FindResource("Text");
+            PowerKey.Background = key
+                ? Vertical(WpfMedia.Color.FromRgb(0x3E, 0x40, 0x46), WpfMedia.Color.FromRgb(0x2C, 0x2E, 0x33))
+                : Dome(WpfMedia.Color.FromRgb(0x4A, 0x4C, 0x52), WpfMedia.Color.FromRgb(0x2B, 0x2D, 0x31));
+            PowerKey.BorderBrush = hover ? AccentBrush(0xC0) : key ? (WpfMedia.Brush)FindResource("Edge2") : WpfMedia.Brushes.Transparent;
+            icon = hover ? (WpfMedia.Brush)FindResource("Accent") : (WpfMedia.Brush)FindResource("Text");
         }
+
+        PowerIcon.Fill = icon;
+        PowerKey.BorderThickness = new Wpf.Thickness(key || StartBlocked || (hover && !active) ? 1 : 0);
+
+        // The key stands on its base when stopped and is pressed in while running.
+        var sink = (WpfMedia.TranslateTransform)PowerKey.RenderTransform;
+        sink.Y = key && running ? 2 : 0;
+    }
+
+    private static WpfMedia.Brush Vertical(WpfMedia.Color top, WpfMedia.Color bottom)
+    {
+        return new WpfMedia.LinearGradientBrush(top, bottom, 90);
+    }
+
+    private static WpfMedia.Brush Dome(WpfMedia.Color light, WpfMedia.Color dark)
+    {
+        return new WpfMedia.RadialGradientBrush(light, dark)
+        {
+            GradientOrigin = new Wpf.Point(0.5, 0.3),
+            Center = new Wpf.Point(0.5, 0.35),
+            RadiusX = 0.7,
+            RadiusY = 0.7
+        };
+    }
+
+    private static WpfMedia.Color Lighten(byte r, byte g, byte b, double amount)
+    {
+        byte Mix(byte channel) => (byte)(channel + (255 - channel) * amount);
+        return WpfMedia.Color.FromRgb(Mix(r), Mix(g), Mix(b));
     }
 
     private static WpfMedia.SolidColorBrush AccentBrush(byte alpha, double lighten = 0)
@@ -134,6 +205,8 @@ internal partial class MainWindow
     }
 
     private static readonly WpfMedia.Color Green = WpfMedia.Color.FromRgb(0x22, 0xC5, 0x5E);
+
+    private static readonly WpfMedia.Color Red = WpfMedia.Color.FromRgb(0xEF, 0x44, 0x44);
 
     private static WpfMedia.SolidColorBrush GreenBrush(byte alpha, double lighten = 0)
     {
@@ -153,24 +226,11 @@ internal partial class MainWindow
         else if (SystemCard.IsMouseCaptured)
             SystemCard.ReleaseMouseCapture();
 
-        var card = (WpfMedia.ScaleTransform)SystemCard.RenderTransform;
-        var sink = (WpfMedia.TranslateTransform)((WpfMedia.TransformGroup)PowerIcon.RenderTransform).Children[1];
+        var scale = (WpfMedia.ScaleTransform)PowerHost.RenderTransform;
         var duration = new Wpf.Duration(TimeSpan.FromMilliseconds(pressed ? 70 : 140));
 
-        card.BeginAnimation(WpfMedia.ScaleTransform.ScaleXProperty, new WpfAnimation.DoubleAnimation(pressed ? 0.96 : 1, duration));
-        card.BeginAnimation(WpfMedia.ScaleTransform.ScaleYProperty, new WpfAnimation.DoubleAnimation(pressed ? 0.96 : 1, duration));
-        sink.BeginAnimation(WpfMedia.TranslateTransform.YProperty, new WpfAnimation.DoubleAnimation(pressed ? 1 : 0, duration));
-        Squeeze(pressed);
-    }
-
-    // The symbol shrinks while pressed.
-    private void Squeeze(bool pressed)
-    {
-        var scale = (WpfMedia.ScaleTransform)((WpfMedia.TransformGroup)PowerIcon.RenderTransform).Children[0];
-        var duration = new Wpf.Duration(TimeSpan.FromMilliseconds(pressed ? 70 : 140));
-
-        scale.BeginAnimation(WpfMedia.ScaleTransform.ScaleXProperty, new WpfAnimation.DoubleAnimation(pressed ? 0.85 : 1, duration));
-        scale.BeginAnimation(WpfMedia.ScaleTransform.ScaleYProperty, new WpfAnimation.DoubleAnimation(pressed ? 0.85 : 1, duration));
+        scale.BeginAnimation(WpfMedia.ScaleTransform.ScaleXProperty, new WpfAnimation.DoubleAnimation(pressed ? 0.92 : 1, duration));
+        scale.BeginAnimation(WpfMedia.ScaleTransform.ScaleYProperty, new WpfAnimation.DoubleAnimation(pressed ? 0.92 : 1, duration));
     }
 
     private void ShowPillState(PillState state)
@@ -179,32 +239,33 @@ internal partial class MainWindow
             return;
 
         _pill = state;
-        var scale = (WpfMedia.ScaleTransform)((WpfMedia.TransformGroup)PowerIcon.RenderTransform).Children[0];
 
-        scale.BeginAnimation(WpfMedia.ScaleTransform.ScaleXProperty, null);
-        scale.BeginAnimation(WpfMedia.ScaleTransform.ScaleYProperty, null);
-        BusyArc.BeginAnimation(System.Windows.Shapes.Shape.StrokeDashOffsetProperty, null);
-        BusyArc.Visibility = state == PillState.Busy ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
+        BusyLine.BeginAnimation(System.Windows.Shapes.Shape.StrokeDashOffsetProperty, null);
+        BusyLine.Visibility = state == PillState.Busy ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
 
         if (state == PillState.Busy)
         {
-            BusyArc.BeginAnimation(System.Windows.Shapes.Shape.StrokeDashOffsetProperty, new WpfAnimation.DoubleAnimation(42.2, 0, new Wpf.Duration(TimeSpan.FromSeconds(1.6)))
+            // A short line runs round the button: dash = a fifth of the outline, measured in stroke widths.
+            var radius = BusyLine.RadiusX;
+            var outline = (4 * (LineSize - 2 * radius) + 2 * Math.PI * radius) / LineThickness;
+            BusyLine.StrokeDashArray = new WpfMedia.DoubleCollection { outline * 0.2, outline * 0.8 };
+            BusyLine.BeginAnimation(System.Windows.Shapes.Shape.StrokeDashOffsetProperty, new WpfAnimation.DoubleAnimation(outline, 0, new Wpf.Duration(TimeSpan.FromSeconds(1.4)))
             {
                 RepeatBehavior = WpfAnimation.RepeatBehavior.Forever
             });
         }
 
-        PowerRing.Effect = null;
+        PowerHalo.BeginAnimation(Wpf.UIElement.OpacityProperty, null);
+        PowerHalo.Opacity = 0;
 
         if (state == PillState.Active)
         {
-            var glow = new WpfMedia.Effects.DropShadowEffect { Color = Green, ShadowDepth = 0, BlurRadius = 4, Opacity = 0.35 };
-            var duration = new Wpf.Duration(TimeSpan.FromSeconds(1.2));
-            var ease = new WpfAnimation.SineEase { EasingMode = WpfAnimation.EasingMode.EaseInOut };
-
-            glow.BeginAnimation(WpfMedia.Effects.DropShadowEffect.BlurRadiusProperty, new WpfAnimation.DoubleAnimation(4, 18, duration) { AutoReverse = true, RepeatBehavior = WpfAnimation.RepeatBehavior.Forever, EasingFunction = ease });
-            glow.BeginAnimation(WpfMedia.Effects.DropShadowEffect.OpacityProperty, new WpfAnimation.DoubleAnimation(0.35, 0.75, duration) { AutoReverse = true, RepeatBehavior = WpfAnimation.RepeatBehavior.Forever, EasingFunction = ease });
-            PowerRing.Effect = glow;
+            PowerHalo.BeginAnimation(Wpf.UIElement.OpacityProperty, new WpfAnimation.DoubleAnimation(0.35, 0.85, new Wpf.Duration(TimeSpan.FromSeconds(1.4)))
+            {
+                AutoReverse = true,
+                RepeatBehavior = WpfAnimation.RepeatBehavior.Forever,
+                EasingFunction = new WpfAnimation.SineEase { EasingMode = WpfAnimation.EasingMode.EaseInOut }
+            });
         }
     }
 }

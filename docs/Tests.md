@@ -86,8 +86,8 @@ l) Flat icon in the accent colour (0.3.0, 0.3.3, 0.3.4)
    - Checked by me: .exe icon rendered and looked at in all sizes (16–256 px); program icons not looked at.
    Result:
 
-m) Strip edge and frame around the area (0.3.0, 0.3.1, 0.4.9)
-   - Where: tab "Einstellungen" → "Rahmen"; 4K monitor in strip mode.
+m) Edge and frame of the area (0.3.0, 0.3.1, 0.4.9)
+   - Where: tab "Einstellungen" → "Rahmen"; 4K monitor, area at the edge (not the movable window).
    - Do: ▶; "Akzentlinie", "Glas-Griff", "Aus" one after the other, each with Apply; drag the edge by the capsule; click into the area near the frame.
    - Expected: Akzentlinie: fine accent line at the edge, a narrow accent capsule with three white dots, thin accent frame round the area. Glas-Griff: no line, a dark glass capsule with a light rim and two accent strokes, a soft accent glow inside the area. Aus: no frame, line and capsule as with "Akzentlinie". No grey bar, no blue tab. The edge can be dragged over its whole height; clicks go through the frame. An old setting "Dünn"/"Leuchtend" shows as "Akzentlinie"/"Glas-Griff".
    - Checked by me: builds without errors; not looked at, not live.
@@ -138,15 +138,15 @@ s) Feedback when pressing a button (0.3.9.16)
 t) Monitor picture by dragging (0.4.0, 0.4.6)
    - Where: tab "Start" → card "Virtueller Monitor".
    - Do: Look at the picture. Drag the white handle; click it and press ← →; turn the mouse wheel over the picture. Drag the orange area to the other half of monitor 1 and let go; then onto a half of monitor 2, Apply. Set a small share (10 %) and a large one (95 %). Reset; then Apply with the area running.
-   - Expected: Monitors with black frame and stand on a desk edge, each in its real aspect ratio at the same scale; the number big in the middle (1 = 4K monitor), hidden when a monitor is too small for it; the virtual monitor orange with dashed edge, a cable runs from it to the area. No legend, no rows "Seite" and "Anteil der Breite". The handle changes the share (shown in the area), ← → and the wheel by 1 %; the real monitors stay put. Dropped on the other half, area and virtual monitor change side; while dragging a dashed frame shows where it lands. Dropped on monitor 2, the area lies there (share of monitor 2's width) and after Apply the strip appears on monitor 2. The system state shows the values; everything only takes effect with Apply.
+   - Expected: Monitors with black frame and stand on a desk edge, each in its real aspect ratio at the same scale; the number big in the middle (1 = 4K monitor), hidden when a monitor is too small for it; the virtual monitor orange with dashed edge, a cable runs from it to the area. No legend, no rows "Seite" and "Anteil der Breite". The handle changes the share (shown in the area), ← → and the wheel by 1 %; the real monitors stay put. Dropped on the other half, area and virtual monitor change side; while dragging a dashed frame shows where it lands. Dropped on monitor 2, the area lies there (share of monitor 2's width) and after Apply the area appears on monitor 2. The system state shows the values; everything only takes effect with Apply.
    - Checked by me: builds without errors; not looked at, not live.
    Result:
 
-u) System bar (0.4.0, 0.4.1, 0.4.2, 0.4.4, 0.4.6, 0.4.7, 0.4.9)
-   - Where: tab "Start", bottom above the footer.
-   - Do: Hover over the pill, press and hold, let go outside; then click it (start), watch it during the setup, then click again (stop). Uninstall the driver (or on a machine without it) and click.
-   - Expected: A pill centred above the footer, no glow while stopped. Stopped: ▶ in a grey ring, "Gestoppt", in strip mode also "Streifen rechts 27 %", in window mode nothing more; no size. Mouse-over: the round button gets a light orange background, orange border and ▶; pressed the pill shrinks a little and ▶ sinks in; letting go outside does nothing. "Initiiert …": ■, an orange ring fills round the button again and again. Running: everything green – border of the pill, ring and ■, "Aktiv"; the values with pixel size (window mode: only "virtuelle Anzeige 1920 × 1080"); the round button glows softly green, slowly getting stronger and weaker. The tooltip shows start/stop and the last message. Without driver the pill is faded, says "Treiber fehlt" and does not start (see ee).
-   - Checked by me: builds without errors; not looked at, not live.
+u) System bar (0.4.0, 0.4.1, 0.4.2, 0.4.4, 0.4.6, 0.4.7, 0.4.9, 0.4.10)
+   - Where: tab "Start", bottom above the footer; tab "Einstellungen" → "Aussehen" → "Startknopf".
+   - Do: With "Taste" and then "Leuchtscheibe" (each takes effect at once, kept with Apply): hover over the button, press and hold, let go outside; click (start), watch the setup, click again (stop). Uninstall the driver (or on a machine without it) and look.
+   - Expected: Taste = rounded key on a dark base; Leuchtscheibe = round domed disc. Beside it the state in bold, the values below. Stopped: ▶, only "Gestoppt" (no mode, no share). Mouse-over: orange border and ▶; pressed the button shrinks a little; letting go outside does nothing. "Initiiert …" (orange): ■ and an orange line running round the button. Running: button green (Taste pressed in), ■ white, "Aktiv" green, values with pixel size below ("39 % links · virtuelle Anzeige 1496 × 2112", window mode only "virtuelle Anzeige …"); a soft green glow pulses slowly round the button. Without driver: faded, red "Treiber fehlt", "zuerst installieren" below, does not start (see ee).
+   - Checked by me: builds without errors, the program starts; not looked at, not live.
    Result:
 
 v) Movable window (0.4.0, 0.4.1)
@@ -227,9 +227,23 @@ ff) Target instead of app, bin button (0.4.8)
    - Checked by me: builds without errors; not looked at, not live.
    Result:
 
-gg) New icon, header, footer bar and info dialog (0.4.8, 0.4.9)
-   - Where: title bar, taskbar, notification area, program file in Explorer; bottom edge of the main window; click on the version badge or the program icon.
-   - Do: Look at the icon everywhere, also after changing the accent colour; start and stop the area, press Apply, watch the footer bar; hover over the message; open the info and click the driver name.
-   - Expected: Icon = monitor outline with a lighter strip on the right, in the accent colour (the program file in orange). Header: only icon, name and the window buttons – no state, no version. Footer bar under Exit / Reset / Apply: left "ds.FullscreenBend" and the badge "0.4.9.0 ALPHA" (click → info), after a divider the last message with time (e.g. "Angewendet · 17:02", long ones cut with "…", full text as tooltip), right the company mark and "Deep Subsystem". Info: dark band with the Deep Subsystem logo, then icon, name, version badge, the driver as a link (opens the GitHub page of the Virtual Display Driver in the browser), settings, log, "Changelog"; no "© determ sense".
+gg) New icon, header, footer bar and info dialog (0.4.8, 0.4.9, 0.4.10)
+   - Where: title bar, taskbar, notification area, program file in Explorer; bottom edge of the main window; click on the version or the program icon.
+   - Do: Look at the icon everywhere, also after changing the accent colour; look at the footer bar; click the version; in the info click the driver name.
+   - Expected: Icon = monitor outline with a lighter strip on the right, in the accent colour (the program file in orange). Header: only icon, name and the window buttons. Footer bar under Exit / Reset / Apply: left only "v0.4.10.0 alpha" (click → info), right the company mark and "Deep Subsystem"; no program name, no message. Info: dark band with the Deep Subsystem logo, then icon, name, version badge, the driver as a link (opens the GitHub page of the Virtual Display Driver), settings, log, "Changelog".
    - Checked by me: builds without errors; the program file icon looked at as picture; the rest not looked at, not live.
+   Result:
+
+hh) Messages as toasts, "Bereich" instead of "Streifen" (0.4.10)
+   - Where: main window, all tabs; tooltip of "Verschiebbares Fenster".
+   - Do: Press Apply, start and stop the area, change something that gives a message; read the tooltip of "Verschiebbares Fenster".
+   - Expected: Each message fades in at the top centre below the title bar (dark box, slides down a little), stays a few seconds (longer texts longer) and fades out; a new message replaces the old one at once; clicks go through it. The tooltip says "… statt am Rand des Monitors zu liegen"; "Streifen" appears nowhere.
+   - Checked by me: builds without errors, the program starts; not looked at, not live.
+   Result:
+
+ii) Driver license shipped (0.4.10)
+   - Where: program folder `publish\driver\`.
+   - Do: Open `LICENSE.txt`.
+   - Expected: The MIT license of the Virtual Display Driver with "Copyright (c) 2024 Virtual Display" and the link to its GitHub page; the driver installs as before.
+   - Checked by me: the build copies the file into `publish\driver\`; text taken word for word from the driver's GitHub repository.
    Result:

@@ -17,6 +17,7 @@
     </WindowChrome.WindowChrome>
 
     <Border Background="{DynamicResource Bg}" BorderBrush="{StaticResource Edge2}" BorderThickness="1">
+        <Grid>
         <DockPanel>
 
             <!-- Title bar -->
@@ -71,7 +72,7 @@
                 </StackPanel>
             </Grid>
 
-            <!-- Footer bar: program and version, last message, company -->
+            <!-- Footer bar: version, company -->
             <Border DockPanel.Dock="Bottom" Background="#33000000" BorderBrush="{StaticResource Edge}" BorderThickness="0,1,0,0">
                 <DockPanel Height="30" Margin="14,0">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
@@ -88,17 +89,12 @@
                         </Canvas>
                         <TextBlock Text="Deep Subsystem" Foreground="{StaticResource Muted}" FontSize="11.5" VerticalAlignment="Center" />
                     </StackPanel>
-                    <TextBlock Text="ds.FullscreenBend" Foreground="{StaticResource Muted}" FontSize="11.5" VerticalAlignment="Center" />
-                    <Border x:Name="VersionBadge" Cursor="Hand" CornerRadius="11" Background="{StaticResource Glass2}" BorderBrush="{StaticResource Edge}" BorderThickness="1" Padding="8,1,3,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock x:Name="VersionNumberText" FontSize="12" VerticalAlignment="Center" Foreground="{StaticResource Text}" />
-                                <Border x:Name="VersionTag" CornerRadius="8" Background="{DynamicResource AccentSoft}" Padding="6,0,6,1" Margin="5,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock x:Name="VersionTagText" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Accent}" />
-                                </Border>
-                            </StackPanel>
-                        </Border>
-                    <Border Width="1" Height="14" Background="{StaticResource Edge2}" Margin="12,0" VerticalAlignment="Center" />
-                    <TextBlock x:Name="FooterMessageText" Foreground="{StaticResource Muted}" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                    <Border x:Name="VersionBadge" Cursor="Hand" Background="Transparent" VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="VersionNumberText" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Text}" />
+                            <TextBlock x:Name="VersionTagText" FontSize="11.5" Foreground="{StaticResource Muted}" Margin="4,0,0,0" />
+                        </StackPanel>
+                    </Border>
                 </DockPanel>
             </Border>
 
@@ -125,30 +121,34 @@
                 <TabItem x:Name="UseTab">
                     <DockPanel>
                         <Grid DockPanel.Dock="Bottom" HorizontalAlignment="Center" Margin="0,6,8,12">
-                            <Border x:Name="SystemCard" Cursor="Hand" CornerRadius="26" Background="#FF2B2D31" BorderThickness="1" Padding="8,8,20,8" RenderTransformOrigin="0.5,0.5">
-                                <Border.RenderTransform>
-                                    <ScaleTransform />
-                                </Border.RenderTransform>
+                            <Border x:Name="SystemCard" Cursor="Hand" Background="Transparent" Padding="4">
                                 <StackPanel Orientation="Horizontal">
-                                    <Grid Width="36" Height="36" Margin="0,0,12,0">
-                                        <Border x:Name="PowerRing" CornerRadius="18" BorderThickness="2">
-                                            <Path x:Name="PowerIcon" Data="{StaticResource IconPlay}" Width="15" Height="15" Stretch="Uniform" RenderTransformOrigin="0.5,0.5">
-                                                <Path.RenderTransform>
-                                                    <TransformGroup>
-                                                        <ScaleTransform />
-                                                        <TranslateTransform />
-                                                    </TransformGroup>
-                                                </Path.RenderTransform>
-                                            </Path>
+                                    <Grid x:Name="PowerHost" Width="60" Height="60" Margin="0,0,12,0" RenderTransformOrigin="0.5,0.5">
+                                        <Grid.RenderTransform>
+                                            <ScaleTransform />
+                                        </Grid.RenderTransform>
+                                        <Border x:Name="PowerHalo" Width="46" Height="46" Background="#FF22C55E" Opacity="0" IsHitTestVisible="False">
+                                            <Border.Effect>
+                                                <BlurEffect Radius="18" />
+                                            </Border.Effect>
                                         </Border>
-                                        <Ellipse x:Name="BusyArc" Stroke="{DynamicResource Accent}" StrokeThickness="2.5" StrokeDashArray="42.2 42.2" Visibility="Collapsed" RenderTransformOrigin="0.5,0.5">
-                                            <Ellipse.RenderTransform>
-                                                <RotateTransform Angle="-90" />
-                                            </Ellipse.RenderTransform>
-                                        </Ellipse>
+                                        <Border x:Name="PowerBase" Width="46" Height="46" Background="#FF17181A">
+                                            <Border.RenderTransform>
+                                                <TranslateTransform Y="3" />
+                                            </Border.RenderTransform>
+                                        </Border>
+                                        <Border x:Name="PowerKey" Width="46" Height="46">
+                                            <Border.RenderTransform>
+                                                <TranslateTransform />
+                                            </Border.RenderTransform>
+                                            <Path x:Name="PowerIcon" Data="{StaticResource IconPlay}" Width="17" Height="17" Stretch="Uniform" />
+                                        </Border>
+                                        <Rectangle x:Name="BusyLine" Width="56" Height="56" Stroke="{DynamicResource Accent}" StrokeThickness="2.5" StrokeDashCap="Round" Visibility="Collapsed" IsHitTestVisible="False" />
                                     </Grid>
-                                    <TextBlock x:Name="SystemStateText" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,12,0" />
-                                    <TextBlock x:Name="SystemDetailText" Style="{StaticResource MutedText}" FontSize="12.5" VerticalAlignment="Center" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock x:Name="SystemStateText" FontSize="16" FontWeight="Bold" />
+                                        <TextBlock x:Name="SystemDetailText" Style="{StaticResource MutedText}" FontSize="11.5" Margin="0,1,0,0" />
+                                    </StackPanel>
                                     <TextBlock x:Name="StatusText" Visibility="Collapsed" />
                                 </StackPanel>
                             </Border>
@@ -246,6 +246,15 @@
                                         <TextBlock x:Name="BaseLabel" Style="{StaticResource RowLabel}" />
                                         <StackPanel x:Name="BaseTiles" Orientation="Horizontal" VerticalAlignment="Center" />
                                         <TextBlock x:Name="BaseName" Style="{StaticResource MutedText}" FontSize="12.5" Margin="4,0,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Row}">
+                                        <TextBlock x:Name="StartButtonLabel" Style="{StaticResource RowLabel}" />
+                                        <Border Style="{StaticResource SegmentBox}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <RadioButton x:Name="StartButtonKey" Style="{StaticResource Segment}" GroupName="StartButton" />
+                                                <RadioButton x:Name="StartButtonDisc" Style="{StaticResource Segment}" GroupName="StartButton" />
+                                            </StackPanel>
+                                        </Border>
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource Row}">
                                         <TextBlock x:Name="LanguageLabel" Style="{StaticResource RowLabel}" />
@@ -401,5 +410,18 @@
                 </TabItem>
             </TabControl>
         </DockPanel>
+
+        <!-- Toast: status messages fade in and out -->
+        <Border x:Name="Toast" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="40,62,40,0" Padding="16,9" CornerRadius="12" MaxWidth="560"
+                Background="#F2303236" BorderBrush="{StaticResource Edge2}" BorderThickness="1" Opacity="0" Visibility="Collapsed" IsHitTestVisible="False">
+            <Border.RenderTransform>
+                <TranslateTransform />
+            </Border.RenderTransform>
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.45" />
+            </Border.Effect>
+            <TextBlock x:Name="ToastText" FontSize="12.5" TextWrapping="Wrap" TextAlignment="Center" />
+        </Border>
+        </Grid>
     </Border>
 </Window>

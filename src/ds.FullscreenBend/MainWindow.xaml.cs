@@ -105,9 +105,8 @@ internal partial class MainWindow : Wpf.Window
         LogoImage.MouseLeftButtonUp += (_, _) => InfoWindows.ShowInfo(this, _version);
         VersionBadge.MouseLeftButtonUp += (_, _) => InfoWindows.ShowInfo(this, _version);
         var (versionNumber, versionTag) = InfoWindows.SplitVersion(_version);
-        VersionNumberText.Text = versionNumber;
-        VersionTagText.Text = versionTag;
-        VersionTag.Visibility = versionTag.Length > 0 ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
+        VersionNumberText.Text = "v" + versionNumber;
+        VersionTagText.Text = versionTag.ToLowerInvariant();
         LogoAnimation.Attach(LogoImage);
 
         LanguageSystem.Checked += (_, _) => OnEdited();
@@ -121,6 +120,8 @@ internal partial class MainWindow : Wpf.Window
         FrameLine.Checked += (_, _) => OnEdited();
         FrameGlass.Checked += (_, _) => OnEdited();
         FrameOff.Checked += (_, _) => OnEdited();
+        StartButtonKey.Checked += (_, _) => OnEdited();
+        StartButtonDisc.Checked += (_, _) => OnEdited();
 
         RestartDriverButton.Click += async (_, _) => await _controller.RestartDriverAsync();
         UninstallButton.Click += async (_, _) => await UninstallAsync();
@@ -226,6 +227,10 @@ internal partial class MainWindow : Wpf.Window
         FrameLine.Content = Texts.Get("FrameLine");
         FrameGlass.Content = Texts.Get("FrameGlass");
         FrameOff.Content = Texts.Get("FrameOff");
+        StartButtonLabel.Text = Texts.Get("StartButton");
+        StartButtonLabel.ToolTip = Texts.Get("StartButtonTip");
+        StartButtonKey.Content = Texts.Get("StartButtonKey");
+        StartButtonDisc.Content = Texts.Get("StartButtonDisc");
         ExplorerLabel.Text = Texts.Get("RestartExplorer");
         ExplorerLabel.ToolTip = Texts.Get("RestartExplorerTip");
         ExplorerSwitch.ToolTip = Texts.Get("RestartExplorerTip");
@@ -364,6 +369,8 @@ internal partial class MainWindow : Wpf.Window
         FrameLine.IsChecked = _settings.Frame == FrameStyle.Line;
         FrameGlass.IsChecked = _settings.Frame == FrameStyle.Glass;
         FrameOff.IsChecked = _settings.Frame == FrameStyle.Off;
+        StartButtonKey.IsChecked = _settings.StartButton == StartButtonStyle.Key;
+        StartButtonDisc.IsChecked = _settings.StartButton == StartButtonStyle.Disc;
         ShowColours(_settings.Accent, _settings.Base);
 
         _showingConfig = false;
@@ -384,6 +391,11 @@ internal partial class MainWindow : Wpf.Window
         return FrameGlass.IsChecked == true ? FrameStyle.Glass : FrameOff.IsChecked == true ? FrameStyle.Off : FrameStyle.Line;
     }
 
+    private StartButtonStyle ReadStartButton()
+    {
+        return StartButtonDisc.IsChecked == true ? StartButtonStyle.Disc : StartButtonStyle.Key;
+    }
+
     private DragMode ReadDragMode()
     {
         return DragOff.IsChecked == true ? DragMode.Off : DragAutomatic.IsChecked == true ? DragMode.Automatic : DragMode.WithCtrl;
@@ -398,6 +410,7 @@ internal partial class MainWindow : Wpf.Window
             || !config.SameTarget(saved) || config.AutoMove != saved.AutoMove || config.Floating != saved.Floating
             || config.WindowSize != saved.WindowSize || config.WindowWidth != saved.WindowWidth || config.WindowHeight != saved.WindowHeight
             || config.WindowX != saved.WindowX || config.WindowY != saved.WindowY || ReadLanguage() != _settings.Language || ReadFrame() != _settings.Frame
+            || ReadStartButton() != _settings.StartButton
             || (CloseSwitch.IsChecked == true) != _settings.CloseMinimizesToTray || (ExplorerSwitch.IsChecked == true) != _settings.RestartExplorer
             || ReadDragMode() != _settings.DragIntoArea
             || AppTheme.CurrentAccent != _settings.Accent || AppTheme.CurrentBase != _settings.Base;
@@ -431,6 +444,7 @@ internal partial class MainWindow : Wpf.Window
         _settings.RestartExplorer = ExplorerSwitch.IsChecked == true;
         _settings.DragIntoArea = ReadDragMode();
         _settings.Frame = ReadFrame();
+        _settings.StartButton = ReadStartButton();
         _settings.Accent = AppTheme.CurrentAccent;
         _settings.Base = AppTheme.CurrentBase;
         _settings.Save();

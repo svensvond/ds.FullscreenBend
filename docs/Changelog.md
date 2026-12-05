@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.10.0-alpha
+
+### FIX
+
+1. FIX Driver license is shipped: the program folder now has "driver\LICENSE.txt" with the MIT license text and copyright notice of the Virtual Display Driver, as its license requires.
+
+### CHANGE
+
+1. CHANGE System bar: new start/stop button in two looks, chosen in the settings (card "Aussehen", "Startknopf"): "Taste" – a rounded key on a dark base, running green and pressed in – or "Leuchtscheibe" – a domed disc, running green. Beside it the state in bold and the values below. While setting up a line runs round the button; while running it glows softly green and pulses slowly.
+2. CHANGE System bar: stopped it shows only "Gestoppt" – no mode and no share beside it, also not at the edge of the monitor.
+3. CHANGE Footer bar: on the left only the version as plain text ("v0.4.10.0 alpha", click → info), on the right the company mark with "Deep Subsystem"; program name and last message are gone from it.
+4. CHANGE "Bereich" instead of "Streifen": the word "Streifen" no longer appears in the program.
+
+### NEW
+
+1. NEW Toasts: every message fades in at the top centre of the window for a few seconds and fades out again.
+
 ## 0.4.9.0-alpha
 
 ### CHANGE

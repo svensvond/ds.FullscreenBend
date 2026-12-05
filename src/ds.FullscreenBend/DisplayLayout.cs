@@ -114,16 +114,24 @@ internal sealed class DisplayLayout
     public static Rectangle GetWindowArea(BendConfig config)
     {
         var main = GetBand(GetPhysicalBounds());
-        var x = config.WindowX < 0 ? main.Left + (main.Width - config.WindowWidth) / 2 : config.WindowX;
-        var y = config.WindowY < 0 ? main.Top + (main.Height - config.WindowHeight) / 2 : config.WindowY;
+        var x = config.WindowX == BendConfig.NoPosition ? main.Left + (main.Width - config.WindowWidth) / 2 : config.WindowX;
+        var y = config.WindowY == BendConfig.NoPosition ? main.Top + (main.Height - config.WindowHeight) / 2 : config.WindowY;
         var band = GetBand(GetHostScreen(new Rectangle(x, y, config.WindowWidth, config.WindowHeight)));
         var size = FitInto(band, config.WindowWidth, config.WindowHeight);
 
-        // A window made smaller has its centre elsewhere: check the monitor once more with the smaller size.
-        if (size != new Size(config.WindowWidth, config.WindowHeight))
+        // A window made smaller has its centre elsewhere: the host is the monitor that holds the centre of the window in
+        // the size it gets there.
+        foreach (var (_, bounds) in GetHostScreens())
         {
-            band = GetBand(GetHostScreen(new Rectangle(new Point(x, y), size)));
-            size = FitInto(band, config.WindowWidth, config.WindowHeight);
+            var hostBand = GetBand(bounds);
+            var hostSize = FitInto(hostBand, config.WindowWidth, config.WindowHeight);
+
+            if (bounds.Contains(new Point(x + hostSize.Width / 2, y + hostSize.Height / 2)))
+            {
+                band = hostBand;
+                size = hostSize;
+                break;
+            }
         }
 
         x = Math.Clamp(x, band.Left - size.Width + 200, band.Right - 200);

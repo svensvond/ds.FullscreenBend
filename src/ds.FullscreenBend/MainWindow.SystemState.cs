@@ -4,7 +4,8 @@
 // and again. No glow. Mouse-over gives the button a light orange background, an orange border and symbol; pressing
 // shrinks the pill a little and sinks the symbol in; letting go outside does nothing. A click starts or stops. The last
 // status message is shown in its
-// tooltip for now. Without driver the bar does not start (hint).
+// tooltip for now. Without driver the bar does not start: it says "Treiber fehlt" and a large dashed card above it asks
+// to install the driver, its button opens the driver card in the settings. In window mode no word "Fenster" is shown.
 // Depends on: BendController, AppTheme, Texts, Theme.xaml.
 
 using Wpf = System.Windows;
@@ -65,11 +66,14 @@ internal partial class MainWindow
         }
         else
         {
-            values = config.Floating ? Texts.Get("SystemWindowMode") : Texts.Get("SystemStripMode", config.Percent, side);
+            values = config.Floating ? "" : Texts.Get("SystemStripMode", config.Percent, side);
         }
 
-        SystemStateText.Text = Texts.Get(running ? "SystemActive" : busy ? "SystemBusy" : "SystemStopped");
+        SystemStateText.Text = Texts.Get(running ? "SystemActive" : busy ? "SystemBusy" : StartBlocked ? "SystemDriverMissing" : "SystemStopped");
+        SystemStateText.Margin = new Wpf.Thickness(0, 0, values.Length > 0 ? 12 : 0, 0);
         SystemDetailText.Text = values;
+        SystemDetailText.Visibility = values.Length > 0 ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
+        DriverCard.Visibility = StartBlocked ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
         var tip = Texts.Get(StartBlocked ? "StatusDriverMissing" : active ? "StopTip" : "StartTip");
         SystemCard.ToolTip = StatusText.Text.Length > 0 ? $"{tip}{Environment.NewLine}{StatusText.Text}" : tip;
         SystemCard.Opacity = StartBlocked ? 0.6 : 1;
@@ -80,6 +84,12 @@ internal partial class MainWindow
 
         ShowPillState(running ? PillState.Active : busy ? PillState.Busy : PillState.Off);
         PaintPillButton();
+    }
+
+    private void ShowDriverSettings()
+    {
+        Tabs.SelectedItem = SettingsTab;
+        Dispatcher.BeginInvoke(() => DriverTitle.BringIntoView(), System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
     private void PaintPillButton()

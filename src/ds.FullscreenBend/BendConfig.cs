@@ -1,6 +1,7 @@
 // One bend setup: side, width share, the app to move (program or title pattern) and whether it is moved automatically,
 // the monitor of the strip (device name, empty = primary display) and the mode "movable window" (position, size choice,
-// always on top). Saved as .fb file (JSON); old files with
+// always on top; no position yet = NoPosition, since positions on other monitors may be negative). Saved as .fb file
+// (JSON); old files with
 // "windowTitle" are read as a title pattern.
 // Depends on: nothing.
 
@@ -17,6 +18,7 @@ internal sealed class BendConfig
     public const string FreeSize = "free";
     public const int MinWindowWidth = 480;
     public const int MinWindowHeight = 300;
+    public const int NoPosition = int.MinValue;
 
     public static readonly string[] Sizes16x9 = ["1280x720", "1600x900", "1920x1080", "2560x1440"];
     public static readonly string[] Sizes4x3 = ["640x480", "800x600", "1024x768", "1600x1200"];
@@ -47,9 +49,9 @@ internal sealed class BendConfig
 
     public string WindowSize { get; set; } = FreeSize;
 
-    public int WindowX { get; set; } = -1;
+    public int WindowX { get; set; } = NoPosition;
 
-    public int WindowY { get; set; } = -1;
+    public int WindowY { get; set; } = NoPosition;
 
     public int WindowWidth { get; set; } = 1920;
 
@@ -102,6 +104,11 @@ internal sealed class BendConfig
         Target = (Target ?? "").Trim();
         TargetName ??= "";
         Monitor ??= "";
+
+        // Older files marked "no position yet" with -1 / -1; negative positions are real ones on monitors left of or
+        // above the primary display.
+        if (WindowX == -1 && WindowY == -1)
+            (WindowX, WindowY) = (NoPosition, NoPosition);
         WindowSize = string.IsNullOrWhiteSpace(WindowSize) ? FreeSize : WindowSize;
 
         if (FixedSize is { } size)

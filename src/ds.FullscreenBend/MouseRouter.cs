@@ -63,6 +63,8 @@ internal sealed class MouseRouter : IDisposable
 
     public event Action<IntPtr, Rectangle>? WindowDropped;
 
+    public event Action<IntPtr>? WindowDraggedOut;
+
     public void Install()
     {
         _hook = Native.SetWindowsHookEx(Native.WH_MOUSE_LL, _callback, Native.GetModuleHandle(null), 0);
@@ -353,9 +355,14 @@ internal sealed class MouseRouter : IDisposable
         var dragged = GetDraggedWindow(false);
 
         if (onDisplay && !virtualBounds.Contains(exit) && !mirror.Contains(exit) && !IsResizing(clamped) && (dragged == IntPtr.Zero || MayCross()))
+        {
+            if (dragged != IntPtr.Zero)
+                WindowDraggedOut?.Invoke(dragged);
+
             Jump(next, exit, dragged != IntPtr.Zero
                 ? $"window 0x{dragged.ToInt64():X} \"{WindowFinder.GetTitle(dragged)}\" dragged out of the virtual display, Windows' drag goes on"
                 : "left the virtual display at its edge");
+        }
         else
             Native.SetCursorPos(clamped.X, clamped.Y);
     }

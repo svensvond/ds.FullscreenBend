@@ -142,10 +142,10 @@ t) Monitor picture by dragging (0.4.0, 0.4.6)
    - Checked by me: builds without errors; not looked at, not live.
    Result:
 
-u) System bar (0.4.0, 0.4.1, 0.4.2, 0.4.4, 0.4.6)
+u) System bar (0.4.0, 0.4.1, 0.4.2, 0.4.4, 0.4.6, 0.4.7)
    - Where: tab "Start", bottom above the footer.
    - Do: Hover over the pill, press and hold, let go outside; then click it (start), watch it during the setup, then click again (stop). Uninstall the driver (or on a machine without it) and click.
-   - Expected: A pill centred above the footer, no glow or halo at any time. Stopped: ▶ in a grey ring, "Gestoppt" and only the mode ("Fenster" / "Streifen rechts 27 %"), no size. Mouse-over: the round button gets a light orange background, orange border and ▶; pressed the pill shrinks a little and ▶ sinks in; letting go outside does nothing. "Wird aufgebaut …": ■, an orange ring fills round the button again and again. Running: "Aktiv" orange, the values with pixel size, ■ in an orange ring breathing slowly. The tooltip shows start/stop and the last message. Without driver the pill is faded and does not start.
+   - Expected: A pill centred above the footer, no glow or halo at any time. Stopped: ▶ in a grey ring, "Gestoppt", in strip mode also "Streifen rechts 27 %", in window mode nothing more; no size. Mouse-over: the round button gets a light orange background, orange border and ▶; pressed the pill shrinks a little and ▶ sinks in; letting go outside does nothing. "Initiiert …": ■, an orange ring fills round the button again and again. Running: "Aktiv" orange, the values with pixel size (window mode: only "virtuelle Anzeige 1920 × 1080"), ■ in an orange ring breathing slowly. The tooltip shows start/stop and the last message. Without driver the pill is faded, says "Treiber fehlt" and does not start (see ee).
    - Checked by me: builds without errors; not looked at, not live.
    Result:
 
@@ -198,9 +198,23 @@ bb) Movable window: dark background to the bottom (0.4.6)
    - Checked by me: builds without errors; not live.
    Result:
 
-cc) Movable window on other monitors (0.4.6)
+cc) Movable window on other monitors (0.4.6, 0.4.7)
    - Where: tab "Start" → monitor picture with "Verschiebbares Fenster" on; and the running window itself.
    - Do: Drag the window rectangle in the picture against each edge of monitor 1 and back; then onto monitor 2, Apply. Drag the real window at its title bar from monitor 2 back to monitor 1 and again onto monitor 2.
    - Expected: At an edge the rectangle stops and follows back as soon as the mouse turns, no jump. Over monitor 2 it moves there; if 1920 × 1080 does not fit, it is drawn (and later shown) smaller. Let go on monitor 2 the real window shrinks to fit with the picture scaled down, the virtual display keeps its size; back on monitor 1 it gets its full size again. Mouse into the app works in both sizes.
-   - Checked by me: builds without errors; not live; monitors with different scaling (DPI) not tried.
+   - Checked by me: builds without errors; 0.4.7: positions left of the main monitor (negative) are kept now; not live; different scaling (DPI) not tried.
+   Result:
+
+dd) App window that jumps out by itself is pulled back (0.4.7)
+   - Where: movable window running, app Borderlands chosen, "Automatisch verschieben" on; tab "Log".
+   - Do: Start the game in windowed mode; change the resolution in the game a few times. Then drag the game window out of the area by hand and wait; click "Jetzt verschieben". Also "Herauslösen" once and wait.
+   - Expected: After each resolution change the game is back in the movable window within about a second (log: "left the virtual display by itself … pulling it back" with positions). Dragged out by hand or taken out it stays outside; "Jetzt verschieben" brings it back. If the game jumps out more than 5 times a minute it is left outside (log warning).
+   - Checked by me: builds without errors; not live; whether the game accepts the place on the virtual display in windowed mode is not known.
+   Result:
+
+ee) Hint when the driver is missing (0.4.7)
+   - Where: tab "Start", without the driver (uninstall it in the settings).
+   - Do: Look at the page; click "Treiber installieren" on the card.
+   - Expected: Above the system bar a large dashed orange card "Treiber erforderlich" with a short text and the button "Treiber installieren"; the pill is faded and says "Treiber fehlt". The button switches to the tab "Einstellungen" and shows the card "Treiber". After installing, the card is gone and the pill says "Gestoppt".
+   - Checked by me: builds without errors; not looked at, not live.
    Result:

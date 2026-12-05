@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.7.0-alpha
+
+### FIX
+
+1. FIX Movable window onto monitor 2: on a monitor left of (or above) the main monitor the window no longer jumps back to the middle of the main monitor – in the monitor picture it can now be dragged over and stays there.
+2. FIX App window that jumps out by itself: when the app moves its own window off the virtual display (e.g. a game in windowed mode changing its resolution), it is pulled back at once while "Automatisch verschieben" is on; only a window dragged out by hand or taken out with "Herauslösen" stays outside. If it keeps jumping out (more than 5 times a minute), it is left outside. The log now shows where the window was before and after placing it.
+3. FIX Missing driver: instead of a hidden hint in the tooltip, a large dashed card "Treiber erforderlich" appears above the system bar with the button "Treiber installieren", which opens the driver card in the settings; the system bar says "Treiber fehlt".
+
+### CHANGE
+
+1. CHANGE System bar: "Initiiert …" instead of "Wird aufgebaut …" while the area is set up.
+2. CHANGE System bar: no word "Fenster" in window mode – stopped it says only "Gestoppt", running "virtuelle Anzeige 1920 × 1080".
+
 ## 0.4.6.0-alpha
 
 ### FIX

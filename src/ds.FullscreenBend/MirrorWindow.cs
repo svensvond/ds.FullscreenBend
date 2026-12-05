@@ -48,6 +48,8 @@ internal sealed class MirrorWindow : Form
 
     public MouseRouter? Router => _router;
 
+    public event Action<IntPtr>? WindowDraggedOut;
+
     protected override bool ShowWithoutActivation => true;
 
     protected override CreateParams CreateParams
@@ -100,6 +102,7 @@ internal sealed class MirrorWindow : Form
 
             Native.SetWindowPos(window, IntPtr.Zero, bounds.X, bounds.Y, bounds.Width, bounds.Height, Native.SWP_NOZORDER);
         });
+        _router.WindowDraggedOut += window => BeginInvoke(() => WindowDraggedOut?.Invoke(window));
         _router.Install();
 
         _fade = new WindowFade();

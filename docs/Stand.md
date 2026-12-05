@@ -2,19 +2,16 @@
 
 ## Current state
 
-0.4.6.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
+0.4.7.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
 
-- 0.4.5 committed locally (not pushed); 0.4.6.0 built (no errors or warnings), in publish (05.12. 15:12), not tested live.
-- 0.4.6: movable window and strip also on monitor 2 (window made smaller if it does not fit); window in the monitor picture no longer jumps at the edge; dark background also where the taskbar was; system bar with play/stop button, no glow, mouse-over and press feedback, no size while stopped.
-- 0.4.5: title-bar buttons of the movable window with hover and press feedback.
+- 0.4.6 committed locally (not pushed); 0.4.7.0 built (no errors or warnings), in publish (05.12.), not tested live.
+- 0.4.7: window onto monitor 2 (left of the main monitor) works; app window that jumps out by itself is pulled back, positions in the log; large card when the driver is missing; system bar says "Initiiert …" and no longer "Fenster".
 
 Next:
-- Sven tests t, u, v, aa, bb, cc (and the open ones of 0.4.0/0.4.1).
-- Open: where the last message goes, Explorer restart on resizing, automatic moving.
-- Collected for 0.4.7: "Initiiert …" in the system bar; title bar "FullscreenBend: <resolution> (<app>)"; window really moves when dragged in the monitor picture; monitor 2 still not working (FIX); no word "Fenster" in the system bar; game in windowed mode leaves the window (FIX); no hint when the driver is missing (FIX); configurable hotkeys (NEW).
+- Sven tests cc, dd, ee, u (and the open older ones).
+- Open: title bar text, window moving at once in the monitor picture, configurable hotkeys, place of the last message, Explorer restart on resizing, automatic moving.
 
 ## Inbox
-
 
 ## Open questions
 
@@ -34,16 +31,16 @@ Next:
    - Which app goes in brackets: the one chosen in the settings even if it is not running, only an app actually running on the virtual display, or nothing in brackets when none runs?
    Answer:
 
-5. CHANGE Monitor picture: window really moves (point h)
-   - Proposal: within one monitor the real window moves along while dragging; dropping it on another monitor moves it there on letting go (it may get a new size, which reloads the display). Like that, or also on the other monitor already while dragging?
-   Answer:
-
-6. NEW Configurable hotkeys (point m)
+5. NEW Configurable hotkeys (point m)
    - Proposal: in Settings → Hotkeys each hotkey is a field; click it, press the new combination (at least Ctrl, Alt or Win plus a key), Esc cancels, a small "↺" sets it back to the default; if Windows or another program already uses the combination, the field turns red with "belegt". Like that?
    Answer:
 
-7. NEW Configurable hotkeys (point m)
+6. NEW Configurable hotkeys (point m)
    - Besides "Fenster holen" and "Beenden": also a hotkey for Start/Stop of the area (none by default)?
+   Answer:
+
+7. NEW Version number in the footer (point o)
+   - With header H5 the version badge is also in the header. Keep it in both places, drop it from the footer (point o falls away), or leave it out of the header?
    Answer:
 
 ## Details (0.4.3)
@@ -70,40 +67,51 @@ g) FIX Movable window: title bar text (Concept 2.1, Plan 0.4.7 b)
    - What: the title bar says "Borderlands", although that app was never started; it should read "FullscreenBend: <resolution> (<app>)", e.g. "FullscreenBend: 1920 × 1080 (Notepad)".
    - Decided: format as above; not urgent.
 
-i) FIX Movable window on monitor 2 still does not work (Concept 2.1, Plan 0.4.7 d)
+n) FIX Tab header stays on "Start" after "Treiber installieren" (Concept 2.1, Plan 0.4.7 i)
    - Status: ready to build
-   - What: in the monitor picture the window stops at the left edge of monitor 1 and does not go over to monitor 2.
-   - Cause: monitor 2 lies left of monitor 1, so its positions are negative; the program takes a negative position as "no position set" and puts the window back in the middle of monitor 1. The same would happen with a monitor above monitor 1.
-
-k) FIX Game in windowed mode leaves the movable window (Concept 2.1, Plan 0.4.7 f)
-   - Status: ready to build
-   - What: Borderlands in borderless window or full screen stays in the area; in windowed mode it ends up on the main desktop and the movable window stays black.
-   - Whenever the resolution is changed in the game, the window is outside again.
-   - Also "Jetzt verschieben" does not bring it back (window stays on the main desktop, movable window black).
-   - Assumption: in windowed mode the game sets its own window size and place (1920 × 1080 plus title bar does not fit the 1920 × 1080 virtual display) and puts itself back on the main monitor; the "left alone" rule alone does not explain it.
-   - Log (17:00–17:03): the window is found and placed on the virtual display each time, but several times "does not fill the virtual display yet"; the log has no window positions, so where the game puts itself is not visible.
-   - Decided: only a window dragged out by hand or taken out with "Herauslösen" stays outside; one that jumps out by itself is pulled back at once while "Automatisch verschieben" is on. The log also records the window position before and after placing it.
-
-l) FIX No hint when the driver is missing (Concept 2.1, Plan 0.4.7 g)
-   - Status: ready to build
-   - Mockup: http://127.0.0.1:8779/driver-hint.html
-   - What: without the driver the system bar cannot be started, but nothing says why; the hint is only in the tooltip, since the message line was removed from the system bar.
-   - Decided: an explicit, eye-catching notice that the driver must be installed, above the system bar, with a button to install it; the system bar says "Treiber fehlt". Variant D: large dashed card "Treiber erforderlich" in the free space above the system bar, button "Treiber installieren" opens Settings → Driver.
+   - What: the button on the driver card switches to the settings, but the tab header still marks "Start".
+   - Cause: the tab is switched without its header button; the header button must be switched instead.
 
 ### CHANGE
 
-f) CHANGE System bar: "Initiiert …" instead of "Wird aufgebaut …" (Concept 2.1, Plan 0.4.7 a)
-   - Status: ready to build
-   - What: while the area is being set up, the system bar says "Initiiert …" (English "Initialising …").
-
 h) CHANGE Monitor picture: dragging the window moves the real window (Concept 2.1, Plan 0.4.7 c)
-   - What: today dragging the window in the monitor picture only changes the setting; the window moves only with Apply. It should move at once.
-
-j) CHANGE System bar: no word "Fenster" (Concept 2.1, Plan 0.4.7 e)
    - Status: ready to build
-   - What: in window mode the pill no longer says "Fenster"; stopped it shows only "Gestoppt", running only the size.
+   - What: today dragging the window in the monitor picture only changes the setting; the window moves only with Apply.
+   - Decided: the real window follows in real time while dragging, also onto another monitor (made smaller there at once; the virtual display keeps its size, so no reload).
 
 ### NEW
 
 m) NEW Configurable hotkeys (Concept 2.1, Plan 0.4.7 h)
    - What: the hotkeys (today fixed: Ctrl+Alt+F11 "Fenster holen", Ctrl+Alt+F12 "Beenden") can be changed in the settings.
+
+o) NEW Version number in the footer (Concept 2.1, Plan 0.4.7 j)
+   - Mockup: http://127.0.0.1:8779/footer-version.html
+   - What: the footer shows the version (e.g. 0.4.8.0-alpha); a click opens the info with the changelog.
+   - Decided: variant C – small pill in the middle of the footer, number and the suffix ("ALPHA") set off in orange.
+
+p) NEW Company logo "Deep Subsystem" (Concept 2.1, Plan 0.4.7 k)
+   - Status: ready to build
+   - What: determ sense appears as "Deep Subsystem" with its logo (four green squares, a fifth lighter one tilted beside them, name below); today the program shows "© determ sense" in the info dialog.
+   - Also wanted: a completely different header to match it.
+   - Decided: logo and "Deep Subsystem" in the info dialog (instead of "© determ sense"); README and file properties stay. Logo redrawn (no file).
+   - Mockup: http://127.0.0.1:8779/header-info.html, colours http://127.0.0.1:8779/info-colors.html
+   - Decided: info dialog I2 – company band with the logo on top, below in the dark the program icon and name with the version as a small badge ("0.4.8.0" + orange "ALPHA", as in I5), then the details; no subtext. Logo colours: version 8 – dark band, light squares, orange tilted square, light lettering.
+   - Decided: header H5 – program icon and name on the left; on the right before the window buttons the state (dot + "Aktiv"/"Gestoppt") and the version badge.
+
+q) NEW Clear button for the app (Concept 2.1, Plan 0.4.7 l)
+   - Status: ready to build
+   - Mockup: http://127.0.0.1:8779/app-clear.html
+   - What: a button on the card "App" removes the chosen app; then nothing is moved automatically.
+   - Decided: variant B – own round button with a bin right beside the picker field (red border on mouse-over), only while an app is chosen.
+
+r) CHANGE Other word for "App" (Concept 2.1, Plan 0.4.7 m)
+   - Status: ready to build
+   - Mockup: http://127.0.0.1:8779/app-clear.html
+   - What: "App" is replaced in the program (card title, picker, dialog, hints) by another word.
+   - Decided: "Ziel" (card title ZIEL, "Ziel auswählen …", dialog "Fenster oder Programm wählen", "Noch kein Ziel gewählt").
+
+s) CHANGE New program icon (Concept 2.1, Plan 0.4.7 n)
+   - Status: ready to build
+   - Mockup: http://127.0.0.1:8779/program-icon.html
+   - What: the program icon (title bar, taskbar, notification area, exe) is drawn anew.
+   - Decided: variant B – monitor outline with a lighter strip on the right (the area), in the accent colour.

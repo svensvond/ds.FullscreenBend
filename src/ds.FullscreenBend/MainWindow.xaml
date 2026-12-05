@@ -122,6 +122,15 @@
                                 </StackPanel>
                             </Border>
                         </Grid>
+                        <Grid x:Name="DriverCard" DockPanel.Dock="Bottom" HorizontalAlignment="Center" Width="460" Margin="0,0,8,14" Visibility="Collapsed">
+                            <Rectangle RadiusX="14" RadiusY="14" Fill="#FF34363B" Stroke="{DynamicResource Accent}" StrokeThickness="2" StrokeDashArray="3 2" />
+                            <StackPanel Margin="20,16">
+                                <TextBlock Text="&#x26A0;" FontFamily="Segoe UI Symbol" FontSize="26" HorizontalAlignment="Center" Foreground="{DynamicResource Accent}" />
+                                <TextBlock x:Name="DriverCardTitle" FontSize="15" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,6,0,2" />
+                                <TextBlock x:Name="DriverCardText" Style="{StaticResource MutedText}" FontSize="12.5" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,10" />
+                                <Button x:Name="DriverCardButton" Style="{StaticResource FillButton}" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
                         <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
                             <StackPanel>
                                 <Border Style="{StaticResource Card}">

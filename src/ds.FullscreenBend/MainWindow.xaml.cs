@@ -120,6 +120,7 @@ internal partial class MainWindow : Wpf.Window
         RestartDriverButton.Click += async (_, _) => await _controller.RestartDriverAsync();
         UninstallButton.Click += async (_, _) => await UninstallAsync();
         InstallButton.Click += async (_, _) => await InstallAsync();
+        DriverCardButton.Click += (_, _) => ShowDriverSettings();
 
         LoadButton.Click += async (_, _) => await LoadConfigAsync();
         SaveButton.Click += (_, _) => SaveConfig();
@@ -234,6 +235,9 @@ internal partial class MainWindow : Wpf.Window
         RestartDriverButton.ToolTip = Texts.Get("RestartDriver");
         UninstallButton.ToolTip = Texts.Get("Uninstall");
         InstallButton.Content = Texts.Get("Install");
+        DriverCardTitle.Text = Texts.Get("DriverCardTitle");
+        DriverCardText.Text = Texts.Get("DriverCardText");
+        DriverCardButton.Content = Texts.Get("DriverCardButton");
 
         ConfigTitle.Text = Texts.Get("Config");
         LoadText.Text = Texts.Get("Load");

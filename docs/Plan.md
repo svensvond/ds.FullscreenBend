@@ -188,14 +188,20 @@
 
 ## 0.4.7
 
-- a) CHANGE System bar: "Initiiert …" instead of "Wird aufgebaut …" (Concept 2.1) [ready to build]
+- a) CHANGE System bar: "Initiiert …" instead of "Wird aufgebaut …" (Concept 2.1) [built – test]
 - b) FIX Movable window: title bar "FullscreenBend: <resolution> (<app>)" (Concept 2.1) [waiting for decision]
-- c) CHANGE Monitor picture: dragging the window moves the real window (Concept 2.1) [waiting for decision]
-- d) FIX Movable window on monitor 2 still does not work (Concept 2.1) [ready to build]
-- e) CHANGE System bar: no word "Fenster" in window mode (Concept 2.1) [ready to build]
-- f) FIX Game in windowed mode leaves the movable window (Concept 2.1) [ready to build]
-- g) FIX No hint when the driver is missing (Concept 2.1) [ready to build]
+- c) CHANGE Monitor picture: dragging the window moves the real window (Concept 2.1) [ready to build]
+- d) FIX Movable window on monitor 2 still does not work (Concept 2.1) [built – test]
+- e) CHANGE System bar: no word "Fenster" in window mode (Concept 2.1) [built – test]
+- f) FIX Game in windowed mode leaves the movable window (Concept 2.1) [built – test]
+- g) FIX No hint when the driver is missing (Concept 2.1) [built – test]
 - h) NEW Configurable hotkeys (Concept 2.1) [waiting for decision]
+- i) FIX Tab header stays on "Start" after "Treiber installieren" (Concept 2.1) [ready to build]
+- j) NEW Version number in the footer (Concept 2.1) [waiting for decision]
+- k) NEW Company logo "Deep Subsystem" and new header (Concept 2.1) [ready to build]
+- l) NEW Clear button for the app (Concept 2.1) [ready to build]
+- m) CHANGE Other word for "App" (Concept 2.1) [ready to build]
+- n) CHANGE New program icon (Concept 2.1) [ready to build]
 
 
 ## Later

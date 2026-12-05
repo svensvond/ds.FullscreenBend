@@ -302,6 +302,7 @@ internal sealed partial class BendController : IDisposable
             _backdropWindow.Show();
 
             _mirrorWindow = new MirrorWindow(_layout);
+            _mirrorWindow.WindowDraggedOut += OnWindowDraggedOut;
             _mirrorWindow.Show();
 
             if (config.Floating)
@@ -436,9 +437,11 @@ internal sealed partial class BendController : IDisposable
         }
     }
 
-    private async Task PlaceWindowAsync(IntPtr handle, DisplayLayout layout)
+    private async Task PlaceWindowAsync(IntPtr handle, DisplayLayout layout, bool keepHome = false)
     {
-        RememberHome(handle, layout);
+        Log.Verbose($"Placing window 0x{handle.ToInt64():X} at {DescribeWindow(handle)} on the virtual display {layout.VirtualBounds}.");
+        RememberHome(handle, layout, keepHome);
+        _leftOut.Remove(handle);
         WindowFinder.MoveTo(handle, layout.VirtualBounds);
         _moving = true;
 
@@ -449,11 +452,16 @@ internal sealed partial class BendController : IDisposable
                 await Task.Delay(1500);
 
                 if (_layout != layout || WindowFinder.Fills(handle, layout.VirtualBounds))
+                {
+                    Log.Verbose($"Window 0x{handle.ToInt64():X} now at {DescribeWindow(handle)}.");
                     return;
+                }
 
-                Log.Warning("Window does not fill the virtual display yet; placing it again.");
+                Log.Warning($"Window does not fill the virtual display yet (at {DescribeWindow(handle)}); placing it again.");
                 WindowFinder.MoveTo(handle, layout.VirtualBounds);
             }
+
+            Log.Verbose($"Window 0x{handle.ToInt64():X} finally at {DescribeWindow(handle)}.");
         }
         finally
         {

@@ -10,7 +10,7 @@
 
 Next:
 - Sven tests zz, xx (main monitor, with Borderlands), ww, vv, yy; then tt, uu, ss, rr, ll, oo, pp, qq, mm, nn, m, ee, kk, u, gg, hh, jj (and the open older ones).
-- README overview with Sven's pictures ready to build.
+- README has an overview with Sven's pictures (not yet on GitHub: needs a push).
 - Open: own windows out of the captured picture, driver entry in the info, program file icon, configurable hotkeys, Explorer restart on resizing, automatic moving.
 
 ## Inbox
@@ -70,11 +70,6 @@ ap) FIX Own windows out of the captured picture (Concept 2.1, Plan 0.4.7 aj)
    - Note: then they are also missing in screenshots and screen sharing (Teams, Snipping Tool) – a black or empty spot.
 
 ### NEW
-
-ax) NEW README with screenshots and a description of the functions (Concept 2.2, Plan 0.5.0 am)
-   - Status: ready to build
-   - What: section "Overview" in the README: each picture with a short description of what it shows (no guide).
-   - Decided: Sven takes the pictures and puts them into docs\img: mode-region.jpg (area at the side of a monitor), mode-window.jpg (movable window), settings.jpg (tab "Settings"), log.jpg (tab "Log"); English program texts.
 
 ai) NEW Releases on GitHub (Concept 2.2, Plan 0.5.0 ai)
    - Status: in progress – release workflow and pack script in branch dev; first real run only with a tag on main.

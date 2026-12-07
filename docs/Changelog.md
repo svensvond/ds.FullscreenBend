@@ -6,6 +6,10 @@
 
 1. CHANGE Message "Neueste Version installiert": no full stop after the bracket, and it names the newest version on GitHub – "Neueste Version installiert (0.5.6.0) – online: 0.5.3.0"; the info dialog shows the same next to the version ("Neueste Version – online: 0.5.3.0").
 
+### NEW
+
+1. NEW README: section "Overview" with pictures of the program (area at the side, movable window, settings, log), each with a short description.
+
 ## 0.5.5.0-alpha
 
 ### FIX

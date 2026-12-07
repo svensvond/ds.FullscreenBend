@@ -8,7 +8,10 @@
 // The virtual display sits outside all real displays on the chosen side (top-aligned), so Citrix can combine it with its neighbour.
 // Without full height the band follows the monitor work area (keeps the taskbar space even while Explorer has pushed the
 // taskbar aside for a covering window); the taskbar position is only a fallback.
-// Depends on: Native (taskbar position), VirtualDisplay (current bounds), WinForms Screen (primary display, work area, PerMonitorV2).
+// The main display is the primary monitor; while the virtual display is made primary (PrimaryDisplay), it is the
+// monitor that was primary before. Positions of the movable window are kept relative to the main display (Origin), so
+// they stay right while all monitors are moved by the switch.
+// Depends on: PrimaryDisplay, Native (taskbar position), VirtualDisplay (current bounds), WinForms Screen (primary display, work area, PerMonitorV2).
 
 using System.Drawing;
 
@@ -30,7 +33,8 @@ internal sealed class DisplayLayout
 
     public static Rectangle GetPhysicalBounds()
     {
-        var primary = Screen.PrimaryScreen ?? throw new InvalidOperationException("No primary display found.");
+        var primary = (PrimaryDisplay.HostDevice is { } host ? Screen.AllScreens.FirstOrDefault(screen => string.Equals(screen.DeviceName, host, StringComparison.OrdinalIgnoreCase)) : null)
+            ?? Screen.PrimaryScreen ?? throw new InvalidOperationException("No primary display found.");
 
         return GetScreenBounds(primary);
     }
@@ -43,6 +47,15 @@ internal sealed class DisplayLayout
         return GetHostScreens().FirstOrDefault(screen => string.Equals(screen.Name, config.Monitor, StringComparison.OrdinalIgnoreCase)).Bounds is { IsEmpty: false } bounds
             ? bounds
             : GetPhysicalBounds();
+    }
+
+    public static Point Origin => GetPhysicalBounds().Location;
+
+    public static void SetWindowPlace(BendConfig config, Point place)
+    {
+        var origin = Origin;
+        config.WindowX = place.X - origin.X;
+        config.WindowY = place.Y - origin.Y;
     }
 
     public static List<(string Name, Rectangle Bounds)> GetHostScreens()
@@ -113,9 +126,10 @@ internal sealed class DisplayLayout
 
     public static Rectangle GetWindowArea(BendConfig config)
     {
-        var main = GetBand(GetPhysicalBounds());
-        var x = config.WindowX == BendConfig.NoPosition ? main.Left + (main.Width - config.WindowWidth) / 2 : config.WindowX;
-        var y = config.WindowY == BendConfig.NoPosition ? main.Top + (main.Height - config.WindowHeight) / 2 : config.WindowY;
+        var physical = GetPhysicalBounds();
+        var main = GetBand(physical);
+        var x = config.WindowX == BendConfig.NoPosition ? main.Left + (main.Width - config.WindowWidth) / 2 : physical.Left + config.WindowX;
+        var y = config.WindowY == BendConfig.NoPosition ? main.Top + (main.Height - config.WindowHeight) / 2 : physical.Top + config.WindowY;
         var band = GetBand(GetHostScreen(new Rectangle(x, y, config.WindowWidth, config.WindowHeight)));
         var size = FitInto(band, config.WindowWidth, config.WindowHeight);
 

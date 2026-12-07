@@ -98,6 +98,8 @@ internal partial class MainWindow : Wpf.Window
         FloatingSwitch.Click += (_, _) => SetFloating(FloatingSwitch.IsChecked == true);
         FloatingLabel.MouseLeftButtonUp += (_, _) => SetFloating(!_edit.Floating);
         WindowSizeBox.SelectionChanged += (_, _) => OnWindowSizePicked();
+        MainMonitorSwitch.Click += (_, _) => SetMainMonitor(MainMonitorSwitch.IsChecked == true);
+        MainMonitorLabel.MouseLeftButtonUp += (_, _) => SetMainMonitor(!_edit.MainMonitor);
         MinimizeButton.Click += (_, _) => WindowState = Wpf.WindowState.Minimized;
         CloseButton.Click += (_, _) => CloseOrHide();
         QuitButton.Click += (_, _) => Exit();
@@ -209,6 +211,9 @@ internal partial class MainWindow : Wpf.Window
         FloatingLabel.ToolTip = Texts.Get("FloatingTip");
         FloatingSwitch.ToolTip = Texts.Get("FloatingTip");
         WindowSizeBox.ToolTip = Texts.Get("WindowSizeTip");
+        MainMonitorLabel.Text = Texts.Get("MainMonitor");
+        MainMonitorLabel.ToolTip = Texts.Get("MainMonitorTip");
+        MainMonitorSwitch.ToolTip = Texts.Get("MainMonitorTip");
         FillWindowSizes();
         AppTitle.Text = Texts.Get("App");
         SendWindowText.Text = Texts.Get("SendNow");
@@ -297,6 +302,7 @@ internal partial class MainWindow : Wpf.Window
         _showingConfig = true;
 
         FloatingSwitch.IsChecked = _edit.Floating;
+        MainMonitorSwitch.IsChecked = _edit.MainMonitor;
         WindowSizeBox.IsEnabled = _edit.Floating;
         WindowSizeBox.Opacity = _edit.Floating ? 1 : 0.4;
         WindowSizeBox.SelectedItem = WindowSizeBox.Items.OfType<WpfControls.ComboBoxItem>().FirstOrDefault(item => (string?)item.Tag == _edit.WindowSize);
@@ -327,6 +333,13 @@ internal partial class MainWindow : Wpf.Window
     private void SetFloating(bool floating)
     {
         _edit.Floating = floating;
+        ShowWindowMode();
+        OnEdited();
+    }
+
+    private void SetMainMonitor(bool mainMonitor)
+    {
+        _edit.MainMonitor = mainMonitor;
         ShowWindowMode();
         OnEdited();
     }

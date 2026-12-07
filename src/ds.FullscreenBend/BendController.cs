@@ -40,6 +40,7 @@ internal sealed partial class BendController : IDisposable
     private int _generation;
     private Size _lastSize;
     private BusyOverlay? _busyOverlay;
+    private FloatingFrameWindow? _setupFrame;
 
     public event Action<string, ToastKind>? StatusChanged;
 
@@ -112,8 +113,7 @@ internal sealed partial class BendController : IDisposable
 
         _floatingFrame.Bounds = FloatingFrameWindow.FromArea(area);
         OnFloatingSizing(area);
-        _config.WindowX = area.X;
-        _config.WindowY = area.Y;
+        DisplayLayout.SetWindowPlace(_config, area.Location);
         WindowChanged?.Invoke(_config.Clone());
     }
 
@@ -265,6 +265,10 @@ internal sealed partial class BendController : IDisposable
             var wasRunning = _mirrorWindow != null;
             HoldWindows();
 
+            // All sizes are worked out with the real primary monitor; the virtual display becomes primary again below.
+            if (PrimaryDisplay.IsSwitched)
+                PrimaryDisplay.Restore();
+
             var physical = DisplayLayout.GetPhysicalBounds(config);
             var band = DisplayLayout.GetBand(physical);
             var size = DisplayLayout.GetVirtualSize(physical, band, config);
@@ -276,6 +280,9 @@ internal sealed partial class BendController : IDisposable
                 HideWindows();
 
             ShowBusy(area, config.Floating ? $"{size.Width} × {size.Height}" : $"{config.Percent} %  ·  {size.Width} × {size.Height}");
+
+            if (config.Floating)
+                ShowSetupFrame(area, config, size);
 
             var deviceName = await EnsureDriverAsync(size);
 
@@ -308,8 +315,17 @@ internal sealed partial class BendController : IDisposable
             }
 
             _lastSize = size;
+
+            if (config.MainMonitor && PrimaryDisplay.MakePrimary(deviceName))
+            {
+                physical = DisplayLayout.GetPhysicalBounds(config);
+                band = DisplayLayout.GetBand(physical);
+                bounds = VirtualDisplay.GetBounds(deviceName) ?? bounds;
+            }
+
             StopWindows();
 
+            TakeSetupPlace(config);
             _layout = DisplayLayout.Create(physical, band, deviceName, bounds, config);
 
             _backdropWindow = new BackdropWindow(bounds);
@@ -385,8 +401,41 @@ internal sealed partial class BendController : IDisposable
         _busyOverlay.ShowArea(area, label, Texts.Get("StatusApplying"));
     }
 
+    // The movable window gets its frame already while it is set up and can be moved then; the place where it is let go
+    // is kept.
+    private void ShowSetupFrame(Rectangle area, BendConfig config, Size size)
+    {
+        _setupFrame?.Close();
+        _setupFrame = new FloatingFrameWindow(area, true, true) { Caption = $"FullscreenBend: {size.Width} × {size.Height}" };
+        _setupFrame.Moving += moved => _busyOverlay?.ShowArea(moved, $"{size.Width} × {size.Height}", Texts.Get("StatusApplying"));
+        _setupFrame.Moved += moved =>
+        {
+            DisplayLayout.SetWindowPlace(config, moved.Location);
+            WindowChanged?.Invoke(config.Clone());
+        };
+        _setupFrame.TopmostChanged += topmost => config.Topmost = topmost;
+        _setupFrame.CloseRequested += () => _setupFrame?.BeginInvoke(Stop);
+        _setupFrame.Show();
+    }
+
+    private void TakeSetupPlace(BendConfig config)
+    {
+        if (_setupFrame == null)
+            return;
+
+        _setupFrame.Locked = true;
+        DisplayLayout.SetWindowPlace(config, _setupFrame.Area.Location);
+    }
+
     private void HideBusy()
     {
+        if (_setupFrame != null)
+        {
+            _setupFrame.Close();
+            _setupFrame.Dispose();
+            _setupFrame = null;
+        }
+
         if (_busyOverlay == null)
             return;
 
@@ -628,7 +677,7 @@ internal sealed partial class BendController : IDisposable
         if (_layout.Floating)
             Report("StatusActiveWindow", _layout.VirtualBounds.Width, _layout.VirtualBounds.Height);
         else
-            Report("StatusActive", _config.Percent, Texts.Get(_config.MirrorOnLeft ? "Left" : "Right"), _layout.VirtualBounds.Width, _layout.VirtualBounds.Height);
+            Report("StatusActive", _config.Percent, new TextKey(_config.MirrorOnLeft ? "Left" : "Right"), _layout.VirtualBounds.Width, _layout.VirtualBounds.Height);
     }
 
 
@@ -715,15 +764,14 @@ internal sealed partial class BendController : IDisposable
         // Never onto the virtual display: there the window would mirror itself and catch the mouse.
         if (_layout is { } layout && layout.VirtualBounds.Contains(area.X + area.Width / 2, area.Y + area.Height / 2))
         {
-            var back = new Rectangle(_config.WindowX, _config.WindowY, area.Width, area.Height);
+            var back = DisplayLayout.GetWindowArea(_config);
             Log.Warning($"Movable window landed on the virtual display at {area.X},{area.Y}; put back to {back.X},{back.Y}.");
-            MoveFloatingTo(DisplayLayout.GetWindowArea(_config));
+            MoveFloatingTo(back);
             return;
         }
 
         var config = _config.Clone();
-        config.WindowX = area.X;
-        config.WindowY = area.Y;
+        DisplayLayout.SetWindowPlace(config, area.Location);
         var fitted = DisplayLayout.GetWindowArea(config);
 
         if (fitted.Size != area.Size)
@@ -735,8 +783,7 @@ internal sealed partial class BendController : IDisposable
     private async void OnFloatingResized(Rectangle area)
     {
         var config = _config.Clone();
-        config.WindowX = area.X;
-        config.WindowY = area.Y;
+        DisplayLayout.SetWindowPlace(config, area.Location);
         config.WindowWidth = area.Width;
         config.WindowHeight = area.Height;
         config.Normalize();
@@ -827,6 +874,7 @@ internal sealed partial class BendController : IDisposable
 
     private static void DisconnectVirtual()
     {
+        PrimaryDisplay.Restore();
         VirtualWallpaper.Restore();
 
         var deviceName = VirtualDisplay.FindDeviceName();
@@ -841,14 +889,14 @@ internal sealed partial class BendController : IDisposable
         var level = key switch
         {
             "StatusError" or "StatusSetupFailed" or "StatusNoMode" or "StatusDriverStuck" or "StatusUninstallFailed" => LogLevel.Error,
-            "StatusWindowMissing" or "StatusFallback" => LogLevel.Warning,
+            "StatusWindowMissing" or "StatusFallback" or "StatusWindowJumps" => LogLevel.Warning,
             _ => LogLevel.Info
         };
         var kind = level >= LogLevel.Warning || key is "StatusFallbackWindow" or "StatusDriverMissing"
             ? ToastKind.Warning
             : key is "StatusActive" or "StatusActiveWindow" or "StatusWindowMoved" or "StatusWindowDetached" or "StatusStopped" ? ToastKind.Done : ToastKind.Info;
 
-        Log.Write(status, level);
+        Log.Write(Texts.GetEnglish(key, args), level);
         _busyOverlay?.SetDetail(status);
         StatusChanged?.Invoke(status, kind);
     }

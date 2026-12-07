@@ -1,7 +1,8 @@
 // Windows of the chosen app while the area runs: with "Automatisch verschieben" on, a window of the app that turns up
 // outside (opened later, or the app chosen while running) is moved onto the virtual display within about a second.
 // A window that was in the area once and was then dragged out by hand or taken out with "Herauslösen" is left alone; one
-// that jumps out by itself (e.g. a game changing its resolution) is pulled back at once, at most a few times a minute.
+// that jumps out by itself (e.g. a game changing its resolution) is pulled back at once; after the third time within a
+// minute it is left outside with a warning (a full-screen game puts itself back on its monitor every time).
 // Before a window is moved in, its place (position, size, maximized) is remembered; "Herauslösen" puts it back there,
 // or centred on the 4K monitor beside the area if it was never moved in by the program.
 // Depends on: WindowFinder, DisplayLayout, Native, Texts (through Report).
@@ -16,6 +17,7 @@ internal sealed partial class BendController
     private readonly Dictionary<IntPtr, List<DateTime>> _pulledBack = [];
     private System.Windows.Forms.Timer? _watchTimer;
     private bool _moving;
+    private bool _checkingMove;
 
     private void StartWatching()
     {
@@ -69,10 +71,11 @@ internal sealed partial class BendController
 
         times.RemoveAll(time => now - time > TimeSpan.FromMinutes(1));
 
-        if (times.Count >= 5)
+        if (times.Count >= 3)
         {
             _leftOut.Add(window.Handle);
             Log.Warning($"Window 0x{window.Handle.ToInt64():X} \"{window.Title}\" keeps leaving the virtual display (at {DescribeWindow(window.Handle)}); it is left outside.");
+            Report("StatusWindowJumps", window.Title);
             return false;
         }
 
@@ -82,13 +85,15 @@ internal sealed partial class BendController
 
     private async Task WatchAsync()
     {
+        PrimaryDisplay.KeepTaskbarHidden();
+
         if (IsRunning && _layout is { Floating: true } floating)
         {
             KeepWindowMode(floating);
             UpdateFloatingCaption();
         }
 
-        if (_moving || !IsRunning || !_config.AutoMove || !_config.HasTarget || _layout is not { } layout)
+        if (_moving || _checkingMove || !IsRunning || !_config.AutoMove || !_config.HasTarget || _layout is not { } layout)
             return;
 
         foreach (var window in WindowFinder.FindTargets(_config.Target, _config.TargetKind))
@@ -119,6 +124,24 @@ internal sealed partial class BendController
             catch (Exception ex)
             {
                 Log.Error($"Moving the new window failed: {ex}");
+            }
+
+            // A window that puts itself back at once (a full-screen game) is not reported as moved.
+            _checkingMove = true;
+
+            try
+            {
+                await Task.Delay(800);
+            }
+            finally
+            {
+                _checkingMove = false;
+            }
+
+            if (!WindowFinder.IsOn(window.Handle, layout.VirtualBounds))
+            {
+                Log.Warning($"Window \"{window.Title}\" did not stay on the virtual display (now at {DescribeWindow(window.Handle)}).");
+                return;
             }
 
             Report("StatusWindowMoved", window.Title);
@@ -163,7 +186,7 @@ internal sealed partial class BendController
         var windows = FindInArea(target, layout);
 
         if (windows.Count == 0)
-            Log.Warning("Herauslösen: no window of the app found in the area.");
+            Log.Warning("Detach: no window of the app found in the area.");
 
         foreach (var window in windows)
         {

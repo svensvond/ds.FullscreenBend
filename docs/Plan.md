@@ -235,10 +235,11 @@
 - ak) NEW Button "Updates prüfen" for a new version, in the info dialog (Concept 2.2) [built – test]
 - al) CHANGE Version in the footer bar checks for updates and asks at once; messages with new animation and symbol (Concept 2.1/2.2) [built – test]
 - am) NEW README with screenshots and a description of the functions (Concept 2.2) [waiting for decision]
-- an) FIX Log messages always in English (Concept 2.1) [ready to build]
-- ao) FIX Game window that keeps jumping back is no longer pulled back endlessly (Concept 2.1) [ready to build]
-- ap) NEW Option: virtual display as main monitor while the area runs (Concept 2.1) [ready to build]
-- aq) CHANGE Movable window: frame and moving already while it is set up (Concept 2.1) [ready to build]
+- an) FIX Log messages always in English (Concept 2.1) [built – test]
+- ao) FIX Game window that keeps jumping back is no longer pulled back endlessly (Concept 2.1) [built – test]
+- ap) NEW Option: virtual display as main monitor while the area runs (Concept 2.1) [built – test]
+- aq) CHANGE Movable window: frame and moving already while it is set up (Concept 2.1) [built – test]
+- ar) CHANGE Message "Neueste Version installiert" without full stop and with the version online (Concept 2.2) [waiting for decision]
 
 
 ## Later

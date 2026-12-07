@@ -1,6 +1,7 @@
 // One bend setup: side, width share, the app to move (program or title pattern) and whether it is moved automatically,
 // the monitor of the strip (device name, empty = primary display) and the mode "movable window" (position, size choice,
-// always on top; no position yet = NoPosition, since positions on other monitors may be negative). Saved as .fb file
+// always on top; position relative to the main display, no position yet = NoPosition, since positions on other monitors
+// may be negative) and whether the virtual display becomes the primary monitor while it runs. Saved as .fb file
 // (JSON); old files with
 // "windowTitle" are read as a title pattern.
 // Depends on: nothing.
@@ -58,6 +59,8 @@ internal sealed class BendConfig
     public int WindowHeight { get; set; } = 1080;
 
     public bool Topmost { get; set; } = true;
+
+    public bool MainMonitor { get; set; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? WindowTitle
@@ -134,7 +137,7 @@ internal sealed class BendConfig
 
     public bool SameGeometry(BendConfig other)
     {
-        return Floating == other.Floating && (Floating
+        return Floating == other.Floating && MainMonitor == other.MainMonitor && (Floating
             ? WindowWidth == other.WindowWidth && WindowHeight == other.WindowHeight && MirrorOnLeft == other.MirrorOnLeft
             : Percent == other.Percent && MirrorOnLeft == other.MirrorOnLeft && string.Equals(Monitor, other.Monitor, StringComparison.OrdinalIgnoreCase));
     }

@@ -22,6 +22,9 @@ internal static class Texts
         ["Floating"] = ("Verschiebbares Fenster", "Movable window"),
         ["FloatingTip"] = ("Der Bereich wird ein verschiebbares Fenster mit eigener Titelleiste, statt am Rand des Monitors zu liegen. Gilt mit „Anwenden“.",
             "The area becomes a movable window with its own title bar instead of lying at the edge of the monitor. Takes effect with \"Apply\"."),
+        ["MainMonitor"] = ("Virtuelle Anzeige als Hauptmonitor", "Virtual display as main monitor"),
+        ["MainMonitorTip"] = ("Solange der Bereich läuft, ist die virtuelle Anzeige der Hauptmonitor – Spiele im Vollbild starten dann dort. Die Taskleiste ist so lange ausgeblendet.",
+            "While the area runs, the virtual display is the main monitor – full-screen games then start there. The taskbar is hidden meanwhile."),
         ["WindowSizeTip"] = ("Größe des Fensters: frei (an Ecken und Kanten ziehen) oder fest (nur verschiebbar). Die virtuelle Anzeige hat immer die Fenstergröße.",
             "Size of the window: free (drag at corners and edges) or fixed (only movable). The virtual display always has the window size."),
         ["SizeFree"] = ("frei", "free"),
@@ -202,6 +205,7 @@ internal static class Texts
         ["StatusError"] = ("Fehler: {0}", "Error: {0}"),
         ["StatusWindowWait"] = ("Warte auf Fenster „{0}“ …", "Waiting for window \"{0}\" …"),
         ["StatusWindowDetached"] = ("Fenster „{0}“ aus dem Bereich zurückgeholt.", "Window \"{0}\" taken out of the area."),
+        ["StatusWindowJumps"] = ("„{0}“ springt immer wieder zurück – im Spiel auf Fenster oder randloses Fenster stellen.", "\"{0}\" keeps jumping back – set the game to windowed or borderless mode."),
         ["StatusWindowMoved"] = ("Fenster „{0}“ auf die virtuelle Anzeige gelegt.", "Window \"{0}\" moved to the virtual display."),
         ["StatusWindowMissing"] = ("Kein Fenster „{0}“ gefunden.", "No window \"{0}\" found."),
         ["StatusUninstalled"] = ("Treiber deinstalliert. „Installieren“ unter „Einstellungen“ → „Treiber“ richtet ihn wieder ein.", "Driver uninstalled. \"Install\" under \"Settings\" → \"Driver\" sets it up again."),
@@ -241,4 +245,22 @@ internal static class Texts
         var text = IsGerman ? entry.German : entry.English;
         return args.Length == 0 ? text : string.Format(text, args);
     }
+
+    // The log is always in English, whatever the program language is.
+    public static string GetEnglish(string key, params object[] args)
+    {
+        if (!Entries.TryGetValue(key, out var entry))
+            return key;
+
+        var english = args.Select(arg => arg is TextKey text ? text.English : arg).ToArray();
+        return english.Length == 0 ? entry.English : string.Format(entry.English, english);
+    }
+}
+
+// A text used as an argument of another text: shown in the program language, logged in English.
+internal readonly record struct TextKey(string Key)
+{
+    public string English => Texts.GetEnglish(Key);
+
+    public override string ToString() => Texts.Get(Key);
 }

@@ -1,6 +1,6 @@
 # ds.FullscreenBend
 
-Version 0.5.3.1-alpha – Deep Subsystem
+Version 0.5.5.0-alpha – Deep Subsystem
 
 Runs any app on a virtual display mirrored onto the current desktop: on an adjustable part of a monitor or in a movable window. Next to it there is room for local programs; the mouse moves seamlessly between both.
 
@@ -8,6 +8,7 @@ Runs any app on a virtual display mirrored onto the current desktop: on an adjus
 
 - Run full-screen apps (and games) in a window
 - Two display modes: area on the side of a monitor or movable window
+- Virtual display as main monitor while running, so full-screen games open in the area
 - Adjustable area: side (left/right) and share of width (10–95 %); movable window of free size or fixed 16:9 / 4:3, optionally always on top
 - Drag windows into the area and out of it (off / with Ctrl / automatic)
 - Setups saved and loaded as `.fb` files; command line options

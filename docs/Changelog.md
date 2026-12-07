@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.11.2-alpha
+
+### FIX
+
+1. FIX Movable window lay on the virtual display while it was set up (0.5.11.1, main monitor in one step): the frame and the busy display now move along with the monitors.
+2. FIX Main monitor in one step: Windows chooses the refresh rate of the virtual display itself there; the driver now offers only the refresh rate of the monitor the window lies on, so Windows always takes that one.
+
 ## 0.5.11.1-alpha
 
 ### FIX

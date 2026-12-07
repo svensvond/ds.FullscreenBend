@@ -41,17 +41,19 @@ internal static class VirtualDisplay
         return false;
     }
 
-    // Sizes the display offers besides width x height ("1920x1080, 1280x720").
-    public static List<string> OtherSizes(string deviceName, int width, int height)
+    // Modes the display offers besides width x height at the refresh rate (0 = any) ("1920x1080, 1600x900 60 Hz").
+    public static List<string> OtherModes(string deviceName, int width, int height, int refreshRate)
     {
         var sizes = new List<string>();
         var mode = NewMode();
 
         for (var i = 0; Native.EnumDisplaySettings(deviceName, i, ref mode); i++)
         {
-            var size = $"{mode.PelsWidth}x{mode.PelsHeight}";
+            var otherSize = mode.PelsWidth != width || mode.PelsHeight != height;
+            var otherRate = refreshRate > 0 && mode.DisplayFrequency != refreshRate;
+            var size = otherSize ? $"{mode.PelsWidth}x{mode.PelsHeight}" : $"{mode.PelsWidth}x{mode.PelsHeight} {mode.DisplayFrequency} Hz";
 
-            if ((mode.PelsWidth != width || mode.PelsHeight != height) && !sizes.Contains(size))
+            if ((otherSize || otherRate) && !sizes.Contains(size))
                 sizes.Add(size);
         }
 

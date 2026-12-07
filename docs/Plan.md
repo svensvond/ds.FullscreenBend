@@ -252,6 +252,8 @@
 - bd) FIX Game with a higher resolution than the virtual display no longer breaks the area (Concept 2.1) [built – test]
 - be) CHANGE Delay measurement removed again (Concept 2.1) [built – test]
 - bf) NEW Resolution fixed or following the app, selectable (Concept 2.1) [ready to build]
+- bg) NEW Ultra low latency mode, optional (Concept 2.1) [ready to build]
+- bh) FIX Resizing the movable window no longer throws a full-screen game out (Concept 2.1) [waiting for decision]
 - ay) CHANGE Picture closer to real time: refresh rate of the real monitor, shorter queue, delay in the log and the title bar (Concept 2.1) [built – test]
 - at) FIX A monitor switched off in Windows no longer turns on again (Concept 2.1) [built – test]
 

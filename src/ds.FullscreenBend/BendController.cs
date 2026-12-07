@@ -305,7 +305,9 @@ internal sealed partial class BendController : IDisposable
             if (config.MainMonitor && !DisplaySetup.IsSwitched)
                 TakeSetupPlace(config);
 
-            if (!config.MainMonitor || DisplaySetup.IsSwitched || !DisplaySetup.ConnectAsPrimary(deviceName, target, _refreshRate))
+            if (config.MainMonitor && !DisplaySetup.IsSwitched && DisplaySetup.ConnectAsPrimary(deviceName, target, _refreshRate))
+                MoveSetupWindows(new Size(-target.X, -target.Y));
+            else
                 VirtualDisplay.Connect(deviceName, target, _refreshRate);
 
             var bounds = await WaitForBoundsAsync(deviceName, size);
@@ -432,6 +434,19 @@ internal sealed partial class BendController : IDisposable
         _setupFrame.TopmostChanged += topmost => config.Topmost = topmost;
         _setupFrame.CloseRequested += () => _setupFrame?.BeginInvoke(Stop);
         _setupFrame.Show();
+    }
+
+    // After the main monitor switch in one step Windows leaves windows at their coordinates, which now lie on the
+    // virtual display; the frame and the busy display are moved along with the monitors.
+    private void MoveSetupWindows(Size offset)
+    {
+        if (_setupFrame != null)
+            _setupFrame.Location += offset;
+
+        if (_busyOverlay != null)
+            _busyOverlay.Location += offset;
+
+        Log.Verbose($"Setup frame and busy display moved by {offset.Width},{offset.Height} with the monitors.");
     }
 
     private void TakeSetupPlace(BendConfig config)
@@ -592,7 +607,7 @@ internal sealed partial class BendController : IDisposable
 
         // Only the area's size may be offered, so a game in exclusive full screen cannot switch to another one.
         if (deviceName != null && VirtualDisplay.HasMode(deviceName, size.Width, size.Height, _refreshRate)
-            && VirtualDisplay.OtherSizes(deviceName, size.Width, size.Height).Count == 0)
+            && VirtualDisplay.OtherModes(deviceName, size.Width, size.Height, _refreshRate).Count == 0)
             return deviceName;
 
         if (deviceName != null && TryWriteConfig(size))
@@ -609,8 +624,8 @@ internal sealed partial class BendController : IDisposable
 
                 if (reloaded != null)
                 {
-                    if (VirtualDisplay.OtherSizes(reloaded, size.Width, size.Height) is { Count: > 0 } others)
-                        Log.Warning($"Driver still offers other sizes besides {size.Width}x{size.Height}: {string.Join(", ", others)}.");
+                    if (VirtualDisplay.OtherModes(reloaded, size.Width, size.Height, _refreshRate) is { Count: > 0 } others)
+                        Log.Warning($"Driver still offers other modes besides {size.Width}x{size.Height}: {string.Join(", ", others)}.");
 
                     return reloaded;
                 }
@@ -680,7 +695,7 @@ internal sealed partial class BendController : IDisposable
             var deviceName = VirtualDisplay.FindDeviceName();
 
             if (deviceName != null && VirtualDisplay.HasMode(deviceName, size.Width, size.Height, _refreshRate)
-                && (!onlySize || VirtualDisplay.OtherSizes(deviceName, size.Width, size.Height).Count == 0))
+                && (!onlySize || VirtualDisplay.OtherModes(deviceName, size.Width, size.Height, _refreshRate).Count == 0))
                 return deviceName;
         }
 

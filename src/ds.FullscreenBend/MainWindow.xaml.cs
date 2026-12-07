@@ -233,6 +233,8 @@ internal partial class MainWindow : Wpf.Window
         UpdatesLabel.Text = Texts.Get("CheckUpdates");
         UpdatesLabel.ToolTip = Texts.Get("CheckUpdatesTip");
         UpdatesSwitch.ToolTip = Texts.Get("CheckUpdatesTip");
+        CheckNowButton.Content = Texts.Get("CheckNow");
+        CheckNowButton.ToolTip = Texts.Get("CheckNowTip");
         UpdateButton.ToolTip = Texts.Get("UpdateBadgeTip");
 
         if (_update is { } update)

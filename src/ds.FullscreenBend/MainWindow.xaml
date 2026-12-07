@@ -265,6 +265,7 @@
                                     <StackPanel Style="{StaticResource Row}">
                                         <TextBlock x:Name="UpdatesLabel" Style="{StaticResource RowLabel}" />
                                         <CheckBox x:Name="UpdatesSwitch" Style="{StaticResource Switch}" />
+                                        <Button x:Name="CheckNowButton" Style="{StaticResource LinkButton}" Margin="14,0,0,0" VerticalAlignment="Center" />
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource Row}">
                                         <TextBlock x:Name="DragLabel" Style="{StaticResource RowLabel}" />

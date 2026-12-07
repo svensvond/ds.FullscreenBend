@@ -232,7 +232,7 @@
 
 - ai) NEW Releases on GitHub: ZIP per version with checksum and changes (Concept 2.2) [in progress]
 - aj) NEW Update from inside the program: notice of a new version, install with one click (Concept 2.2) [built – test]
-- ak) NEW Button "Jetzt prüfen" for a new version (Concept 2.2) [ready to build]
+- ak) NEW Button "Jetzt prüfen" for a new version (Concept 2.2) [built – test]
 
 
 ## Later

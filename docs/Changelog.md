@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1.0-alpha
+
+### NEW
+
+1. NEW Button "Jetzt prüfen" next to "Nach Updates suchen" (Einstellungen → Verhalten): looks for a newer version at once, also with the switch off; toast "Neueste Version installiert" or the hint "Update <version>" in the footer bar.
+
 ## 0.5.0.0-alpha
 
 ### NEW

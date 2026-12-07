@@ -49,6 +49,8 @@ internal sealed class DesktopMirror : IDisposable
     private IDXGISwapChain1? _swapChain;
     private ID3D11RenderTargetView? _backBufferView;
     private Size _bufferSize;
+    private bool _tearing;
+    private int _presents;
 
     private ID3D11VertexShader? _vertexShader;
     private ID3D11PixelShader? _desktopShader;
@@ -119,6 +121,17 @@ internal sealed class DesktopMirror : IDisposable
         using (var dxgiDevice = _device!.QueryInterface<IDXGIDevice1>())
             dxgiDevice.MaximumFrameLatency = 1;
 
+        // Ultra low latency: pictures go out without waiting for the monitor's refresh (tears possible); only where
+        // Windows and the graphics driver allow it.
+        _tearing = false;
+
+        if (_layout.UltraLowLatency)
+        {
+            using var factory5 = _factory!.QueryInterfaceOrNull<IDXGIFactory5>();
+            _tearing = factory5?.PresentAllowTearing == true;
+            Log.Write(_tearing ? "Ultra low latency: pictures go out without waiting for the monitor." : "Ultra low latency: not supported by Windows or the graphics driver.");
+        }
+
         // Full size of the virtual display: a smaller window (smaller monitor, resizing) only scales the picture down.
         _bufferSize = _layout.VirtualBounds.Size;
         _swapChain = _factory!.CreateSwapChainForHwnd(_device, _windowHandle, new SwapChainDescription1
@@ -131,7 +144,8 @@ internal sealed class DesktopMirror : IDisposable
             SampleDescription = new SampleDescription(1, 0),
             SwapEffect = SwapEffect.FlipDiscard,
             Scaling = Scaling.Stretch,
-            AlphaMode = AlphaMode.Ignore
+            AlphaMode = AlphaMode.Ignore,
+            Flags = _tearing ? SwapChainFlags.AllowTearing : SwapChainFlags.None
         });
         _factory.MakeWindowAssociation(_windowHandle, WindowAssociationFlags.IgnoreAll);
 
@@ -397,7 +411,30 @@ internal sealed class DesktopMirror : IDisposable
             context.Draw(4, 0);
         }
 
-        _swapChain!.Present(0, PresentFlags.None);
+        _swapChain!.Present(0, _tearing ? PresentFlags.AllowTearing : PresentFlags.None);
+
+        if (++_presents == 300)
+            LogPresentationMode();
+    }
+
+    // How Windows shows the pictures: "composed" waits for the desktop composition, "independent flip" or "overlay" goes
+    // straight to the monitor (only then ultra low latency takes effect).
+    private void LogPresentationMode()
+    {
+        try
+        {
+            using var media = _swapChain!.QueryInterfaceOrNull<IDXGISwapChainMedia>();
+
+            if (media == null)
+                return;
+
+            var statistics = media.FrameStatisticsMedia;
+            Log.Write($"Picture output: {statistics.CompositionMode} (ultra low latency {(_layout.UltraLowLatency ? (_tearing ? "on" : "not supported") : "off")}).");
+        }
+        catch (Exception ex)
+        {
+            Log.Verbose($"Picture output mode unknown: {ex.Message}");
+        }
     }
 
     private unsafe void SetQuad(float left, float top, float right, float bottom)

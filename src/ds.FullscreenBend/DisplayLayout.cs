@@ -31,6 +31,8 @@ internal sealed class DisplayLayout
 
     public bool Floating { get; init; }
 
+    public bool UltraLowLatency { get; init; }
+
     public static Rectangle GetPhysicalBounds()
     {
         var primary = (DisplaySetup.HostDevice is { } host ? Screen.AllScreens.FirstOrDefault(screen => string.Equals(screen.DeviceName, host, StringComparison.OrdinalIgnoreCase)) : null)
@@ -225,7 +227,8 @@ internal sealed class DisplayLayout
             VirtualBounds = virtualBounds,
             MirrorArea = area,
             MirrorOnLeft = mirrorOnLeft,
-            Floating = config.Floating
+            Floating = config.Floating,
+            UltraLowLatency = config.UltraLowLatency
         };
     }
 }

@@ -22,7 +22,8 @@ internal static class DriverConfig
 
     public static string FilePath => Path.Combine(GetDirectory(), FileName);
 
-    public static void Write(int width, int height, int refreshRate, string defaultTemplate)
+    // onlyThis: only this resolution; otherwise the original ones plus this one (the app may choose another one).
+    public static void Write(int width, int height, int refreshRate, bool onlyThis, string defaultTemplate)
     {
         var path = FilePath;
         var backup = path + BackupSuffix;
@@ -55,14 +56,22 @@ internal static class DriverConfig
             global.Add(new XElement("g_refresh_rate", refreshRate));
         }
 
-        resolutions.RemoveNodes();
-        resolutions.Add(new XElement("resolution",
-            new XElement("width", width),
-            new XElement("height", height),
-            new XElement("refresh_rate", refreshRate)));
+        if (onlyThis)
+            resolutions.RemoveNodes();
+
+        var exists = resolutions.Elements("resolution")
+            .Any(r => (int?)r.Element("width") == width && (int?)r.Element("height") == height);
+
+        if (!exists)
+        {
+            resolutions.Add(new XElement("resolution",
+                new XElement("width", width),
+                new XElement("height", height),
+                new XElement("refresh_rate", refreshRate)));
+        }
 
         document.Save(path);
-        Log.Verbose($"{FileName}: only {width}x{height}, refresh rate {refreshRate} Hz ({path}).");
+        Log.Verbose($"{FileName}: {(onlyThis ? "only" : "original resolutions plus")} {width}x{height}, refresh rate {refreshRate} Hz ({path}).");
     }
 
     public static bool TryReload()

@@ -353,31 +353,7 @@ internal sealed partial class BendController : IDisposable
             bounds = VirtualDisplay.GetBounds(deviceName) ?? bounds;
 
             StopWindows();
-
-            _layout = DisplayLayout.Create(physical, band, deviceName, bounds, config);
-
-            _backdropWindow = new BackdropWindow(bounds);
-            _backdropWindow.Show();
-
-            _mirrorWindow = new MirrorWindow(_layout);
-            _mirrorWindow.WindowDraggedOut += OnWindowDraggedOut;
-            _mirrorWindow.AreaClicked += BringBackParked;
-            _mirrorWindow.Show();
-
-            if (config.Floating)
-                ShowFloatingFrame(config);
-            else
-            {
-                _frameWindow = new FrameWindow(_layout.MirrorArea, _frameStyle);
-
-                if (_frameStyle != FrameStyle.Off)
-                    _frameWindow.Show(_mirrorWindow);
-
-                _splitterWindow = new SplitterWindow(_layout, _frameStyle);
-                _splitterWindow.DragStarted += OnSplitterDragStarted;
-                _splitterWindow.DragCompleted += OnSplitterDragCompleted;
-                _splitterWindow.Show(_mirrorWindow);
-            }
+            ShowAreaWindows(config, physical, band, deviceName, bounds);
 
             HideBusy();
             StartWatching();
@@ -426,6 +402,35 @@ internal sealed partial class BendController : IDisposable
         }
 
         return any;
+    }
+
+    // The windows of a running area: dark surface on the virtual display, mirror, frame or splitter.
+    private void ShowAreaWindows(BendConfig config, Rectangle physical, Rectangle band, string deviceName, Rectangle bounds)
+    {
+        _layout = DisplayLayout.Create(physical, band, deviceName, bounds, config);
+
+        _backdropWindow = new BackdropWindow(bounds);
+        _backdropWindow.Show();
+
+        _mirrorWindow = new MirrorWindow(_layout);
+        _mirrorWindow.WindowDraggedOut += OnWindowDraggedOut;
+        _mirrorWindow.AreaClicked += BringBackParked;
+        _mirrorWindow.Show();
+
+        if (config.Floating)
+            ShowFloatingFrame(config);
+        else
+        {
+            _frameWindow = new FrameWindow(_layout.MirrorArea, _frameStyle);
+
+            if (_frameStyle != FrameStyle.Off)
+                _frameWindow.Show(_mirrorWindow);
+
+            _splitterWindow = new SplitterWindow(_layout, _frameStyle);
+            _splitterWindow.DragStarted += OnSplitterDragStarted;
+            _splitterWindow.DragCompleted += OnSplitterDragCompleted;
+            _splitterWindow.Show(_mirrorWindow);
+        }
     }
 
     private void HoldWindows()
@@ -644,8 +649,7 @@ internal sealed partial class BendController : IDisposable
         var deviceName = VirtualDisplay.FindDeviceName();
 
         // Only the area's size may be offered, so a game in exclusive full screen cannot switch to another one.
-        if (deviceName != null && VirtualDisplay.HasMode(deviceName, size.Width, size.Height, _refreshRate)
-            && VirtualDisplay.OtherModes(deviceName, size.Width, size.Height, _refreshRate).Count == 0)
+        if (deviceName != null && VirtualDisplay.HasMode(deviceName, size.Width, size.Height, _refreshRate) && DriverFits(deviceName, size))
             return deviceName;
 
         if (deviceName != null && TryWriteConfig(size))
@@ -662,7 +666,7 @@ internal sealed partial class BendController : IDisposable
 
                 if (reloaded != null)
                 {
-                    if (VirtualDisplay.OtherModes(reloaded, size.Width, size.Height, _refreshRate) is { Count: > 0 } others)
+                    if (!_config.FollowsApp && VirtualDisplay.OtherModes(reloaded, size.Width, size.Height, _refreshRate) is { Count: > 0 } others)
                         Log.Warning($"Driver still offers other modes besides {size.Width}x{size.Height}: {string.Join(", ", others)}.");
 
                     return reloaded;
@@ -714,7 +718,7 @@ internal sealed partial class BendController : IDisposable
     {
         try
         {
-            DriverConfig.Write(size.Width, size.Height, _refreshRate, Path.Combine(AppContext.BaseDirectory, "driver", "vdd_settings.xml"));
+            DriverConfig.Write(size.Width, size.Height, _refreshRate, !_config.FollowsApp, Path.Combine(AppContext.BaseDirectory, "driver", "vdd_settings.xml"));
             return true;
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
@@ -733,11 +737,18 @@ internal sealed partial class BendController : IDisposable
             var deviceName = VirtualDisplay.FindDeviceName();
 
             if (deviceName != null && VirtualDisplay.HasMode(deviceName, size.Width, size.Height, _refreshRate)
-                && (!onlySize || VirtualDisplay.OtherModes(deviceName, size.Width, size.Height, _refreshRate).Count == 0))
+                && (!onlySize || DriverFits(deviceName, size)))
                 return deviceName;
         }
 
         return null;
+    }
+
+    // Fixed resolution: the display offers only the area's size; following the app: other sizes too.
+    private bool DriverFits(string deviceName, Size size)
+    {
+        var others = VirtualDisplay.OtherModes(deviceName, size.Width, size.Height, _refreshRate);
+        return _config.FollowsApp ? others.Any(mode => !mode.Contains(" Hz")) : others.Count == 0;
     }
 
     private static async Task<Rectangle> WaitForBoundsAsync(string deviceName, Size size)

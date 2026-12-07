@@ -165,8 +165,16 @@
                                                     <TextBlock x:Name="FloatingLabel" VerticalAlignment="Center" Cursor="Hand" />
                                                 </DockPanel>
                                                 <DockPanel MinHeight="34">
+                                                    <CheckBox x:Name="FollowAppSwitch" Style="{StaticResource Switch}" Margin="0,0,10,0" ToolTipService.ShowOnDisabled="True" />
+                                                    <TextBlock x:Name="FollowAppLabel" VerticalAlignment="Center" Cursor="Hand" />
+                                                </DockPanel>
+                                                <DockPanel MinHeight="34">
                                                     <CheckBox x:Name="MainMonitorSwitch" Style="{StaticResource Switch}" Margin="0,0,10,0" />
                                                     <TextBlock x:Name="MainMonitorLabel" VerticalAlignment="Center" Cursor="Hand" />
+                                                </DockPanel>
+                                                <DockPanel MinHeight="34">
+                                                    <CheckBox x:Name="UltraLowLatencySwitch" Style="{StaticResource Switch}" Margin="0,0,10,0" />
+                                                    <TextBlock x:Name="UltraLowLatencyLabel" VerticalAlignment="Center" Cursor="Hand" />
                                                 </DockPanel>
                                             </StackPanel>
                                         </Border>

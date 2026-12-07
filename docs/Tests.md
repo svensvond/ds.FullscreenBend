@@ -388,6 +388,20 @@ a3) Refresh rate in the title bar (0.5.9, 0.5.10)
    - Checked by me: builds without errors; not started.
    Result:
 
+a8) Ultra Low Latency (0.5.12)
+   - Where: tab "Start", switch "Ultra Low Latency"; once with "Verschiebbares Fenster", once without (area at the edge).
+   - Do: switch it on, start the area, play for some seconds; look into the log.
+   - Expected: in the log "Ultra low latency: pictures go out without waiting …" and after a few seconds "Picture output: …" – with "Composed" it changes nothing, with "Overlay" or "None" the picture should feel more direct (tears possible). Off: as before.
+   - Checked by me: builds without errors; not started.
+   Result:
+
+a7) Resolution follows the app (0.5.12)
+   - Where: tab "Start", "Verschiebbares Fenster" on, switch "Auflösung folgt der Anwendung" (greyed out without movable window).
+   - Do: off: start, open the game's video settings – only the window size is offered. On: start (driver reloads once), choose a higher resolution in the game in exclusive full screen.
+   - Expected: on – the movable window takes the game's size within about two seconds (smaller if it does not fit on the monitor), picture and mouse fit; in the log "The app switched the virtual display to … the movable window follows".
+   - Checked by me: builds without errors; not started.
+   Result:
+
 a6) Resizing the movable window with a game in it (0.5.11.3, 0.5.11.4)
    - Where: tab "Start", "Verschiebbares Fenster" on; Borderlands running in the area (once in exclusive full screen, once windowed).
    - Do: drag the window larger and let go; wait until it is set up again.

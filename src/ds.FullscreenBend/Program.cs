@@ -21,6 +21,18 @@ internal static class Program
             return InstanceChannel.TrySend(args) ? 0 : 1;
 
         Log.MoveOldFormat();
+
+        // Errors outside the WPF dispatcher (other threads, tasks, WinForms windows) end the program; at least the log says why.
+        // The WinForms mode must be set before the first window exists.
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Error($"Program ends after an unexpected error: {e.ExceptionObject}");
+        TaskScheduler.UnobservedTaskException += (_, e) =>
+        {
+            Log.Error($"Unexpected error in a background task: {e.Exception}");
+            e.SetObserved();
+        };
+        System.Windows.Forms.Application.SetUnhandledExceptionMode(System.Windows.Forms.UnhandledExceptionMode.CatchException);
+        System.Windows.Forms.Application.ThreadException += (_, e) => Log.Error($"Unexpected error in a window: {e.Exception}");
+
         ApplicationConfiguration.Initialize();
         System.Windows.Forms.Integration.WindowsFormsHost.EnableWindowsFormsInterop();
         FileAssociation.Register();

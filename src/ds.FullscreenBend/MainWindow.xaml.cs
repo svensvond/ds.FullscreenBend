@@ -100,6 +100,10 @@ internal partial class MainWindow : Wpf.Window
         WindowSizeBox.SelectionChanged += (_, _) => OnWindowSizePicked();
         MainMonitorSwitch.Click += (_, _) => SetMainMonitor(MainMonitorSwitch.IsChecked == true);
         MainMonitorLabel.MouseLeftButtonUp += (_, _) => SetMainMonitor(!_edit.MainMonitor);
+        FollowAppSwitch.Click += (_, _) => SetFollowApp(FollowAppSwitch.IsChecked == true);
+        FollowAppLabel.MouseLeftButtonUp += (_, _) => SetFollowApp(!_edit.FollowApp);
+        UltraLowLatencySwitch.Click += (_, _) => SetUltraLowLatency(UltraLowLatencySwitch.IsChecked == true);
+        UltraLowLatencyLabel.MouseLeftButtonUp += (_, _) => SetUltraLowLatency(!_edit.UltraLowLatency);
         MinimizeButton.Click += (_, _) => WindowState = Wpf.WindowState.Minimized;
         CloseButton.Click += (_, _) => CloseOrHide();
         QuitButton.Click += (_, _) => Exit();
@@ -214,6 +218,12 @@ internal partial class MainWindow : Wpf.Window
         MainMonitorLabel.Text = Texts.Get("MainMonitor");
         MainMonitorLabel.ToolTip = Texts.Get("MainMonitorTip");
         MainMonitorSwitch.ToolTip = Texts.Get("MainMonitorTip");
+        FollowAppLabel.Text = Texts.Get("FollowApp");
+        FollowAppLabel.ToolTip = Texts.Get("FollowAppTip");
+        FollowAppSwitch.ToolTip = Texts.Get("FollowAppTip");
+        UltraLowLatencyLabel.Text = Texts.Get("UltraLowLatency");
+        UltraLowLatencyLabel.ToolTip = Texts.Get("UltraLowLatencyTip");
+        UltraLowLatencySwitch.ToolTip = Texts.Get("UltraLowLatencyTip");
         FillWindowSizes();
         AppTitle.Text = Texts.Get("App");
         SendWindowText.Text = Texts.Get("SendNow");
@@ -303,6 +313,10 @@ internal partial class MainWindow : Wpf.Window
 
         FloatingSwitch.IsChecked = _edit.Floating;
         MainMonitorSwitch.IsChecked = _edit.MainMonitor;
+        FollowAppSwitch.IsChecked = _edit.FollowApp;
+        FollowAppSwitch.IsEnabled = _edit.Floating;
+        FollowAppLabel.Opacity = _edit.Floating ? 1 : 0.4;
+        UltraLowLatencySwitch.IsChecked = _edit.UltraLowLatency;
         WindowSizeBox.IsEnabled = _edit.Floating;
         WindowSizeBox.Opacity = _edit.Floating ? 1 : 0.4;
         WindowSizeBox.SelectedItem = WindowSizeBox.Items.OfType<WpfControls.ComboBoxItem>().FirstOrDefault(item => (string?)item.Tag == _edit.WindowSize);
@@ -333,6 +347,23 @@ internal partial class MainWindow : Wpf.Window
     private void SetFloating(bool floating)
     {
         _edit.Floating = floating;
+        ShowWindowMode();
+        OnEdited();
+    }
+
+    private void SetFollowApp(bool followApp)
+    {
+        if (!_edit.Floating)
+            return;
+
+        _edit.FollowApp = followApp;
+        ShowWindowMode();
+        OnEdited();
+    }
+
+    private void SetUltraLowLatency(bool ultraLowLatency)
+    {
+        _edit.UltraLowLatency = ultraLowLatency;
         ShowWindowMode();
         OnEdited();
     }

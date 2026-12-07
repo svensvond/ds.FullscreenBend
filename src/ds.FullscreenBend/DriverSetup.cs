@@ -84,7 +84,7 @@ internal static class DriverSetup
             var height = int.Parse(args[2]);
             var refreshRate = args.Length > 3 && int.TryParse(args[3], out var rate) ? rate : 60;
 
-            DriverConfig.Write(width, height, refreshRate, Path.Combine(DriverDirectory, "vdd_settings.xml"));
+            DriverConfig.Write(width, height, refreshRate, true, Path.Combine(DriverDirectory, "vdd_settings.xml"));
 
             if (!IsInstalled())
                 Install();

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5.12.1-alpha
+
+### FIX
+
+1. FIX Program ended right after the start (0.5.12.0): the new error logging was switched on too late; now it comes first.
+
+## 0.5.12.0-alpha
+
+### FIX
+
+1. FIX Program ended without a word in the log (07.12., Borderlands in the movable window): errors outside the main window are now written into the log before the program ends.
+
+### NEW
+
+1. NEW "Auflösung folgt der Anwendung" (tab "Start", only with "Verschiebbares Fenster", off by default): off – the virtual display offers only the window size, a full-screen game cannot choose another resolution; on – the game chooses its resolution and the movable window takes that size (made smaller if it does not fit on the monitor), without reloading the driver.
+2. NEW "Ultra Low Latency" (tab "Start", off by default): the picture goes to the monitor at once without waiting for its next refresh – up to one refresh less delay, tears possible. The log says whether Windows allows it and how the picture is shown ("Composed" = Windows waits anyway, "Overlay"/"None" = straight to the monitor).
+
 ## 0.5.11.4-alpha
 
 ### FIX

@@ -113,33 +113,25 @@
                 <!-- Operation -->
                 <TabItem x:Name="UseTab">
                     <DockPanel>
-                        <Grid x:Name="SystemArea" DockPanel.Dock="Bottom" HorizontalAlignment="Center" Margin="0,6,8,58">
-                            <Border x:Name="SystemCard" Cursor="Hand" Background="Transparent" Padding="4">
-                                <StackPanel>
-                                    <Grid x:Name="PowerHost" Width="104" Height="104" HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5">
-                                        <Grid.RenderTransform>
-                                            <ScaleTransform />
-                                        </Grid.RenderTransform>
-                                        <Ellipse x:Name="PowerHalo" Width="88" Height="88" Fill="#FF22C55E" Opacity="0" IsHitTestVisible="False">
-                                            <Ellipse.Effect>
-                                                <BlurEffect Radius="26" />
-                                            </Ellipse.Effect>
-                                        </Ellipse>
-                                        <Ellipse x:Name="PowerFace" Width="82" Height="82" />
-                                        <Ellipse x:Name="PowerRing" Width="88" Height="88" StrokeThickness="4" />
-                                        <Ellipse x:Name="BusyLine" Width="88" Height="88" StrokeThickness="4" Stroke="{DynamicResource Accent}" StrokeDashCap="Round" StrokeDashArray="15 54" Visibility="Collapsed" IsHitTestVisible="False" RenderTransformOrigin="0.5,0.5">
-                                            <Ellipse.RenderTransform>
-                                                <RotateTransform />
-                                            </Ellipse.RenderTransform>
-                                        </Ellipse>
-                                        <Path x:Name="PowerIcon" Data="M9,2.5 L9,8.5 M5.2,4.8 A6,6 0 1 0 12.8,4.8" Width="30" Height="30" Stretch="Uniform" StrokeThickness="2.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                                    </Grid>
-                                    <TextBlock x:Name="SystemStateText" FontSize="17" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,2,0,0" />
-                                    <TextBlock x:Name="SystemDetailText" Style="{StaticResource MutedText}" FontSize="12" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                        <Border x:Name="SystemArea" DockPanel.Dock="Bottom" Margin="0,6,8,58" Padding="16,10" CornerRadius="14" Background="{StaticResource Glass}" BorderBrush="{StaticResource Edge}" BorderThickness="1">
+                            <DockPanel>
+                                <Border x:Name="SystemCard" DockPanel.Dock="Right" Cursor="Hand" CornerRadius="17" Padding="16,7" BorderThickness="1.5" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                                    <Border.RenderTransform>
+                                        <ScaleTransform />
+                                    </Border.RenderTransform>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock x:Name="PillGlyph" FontFamily="Segoe UI Symbol" FontSize="12" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                        <TextBlock x:Name="PillText" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+                                <Ellipse x:Name="StateDot" Width="10" Height="10" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock x:Name="SystemStateText" FontSize="14" FontWeight="Bold" />
+                                    <TextBlock x:Name="SystemDetailText" Style="{StaticResource MutedText}" FontSize="11.5" Margin="0,1,0,0" />
                                     <TextBlock x:Name="StatusText" Visibility="Collapsed" />
                                 </StackPanel>
-                            </Border>
-                        </Grid>
+                            </DockPanel>
+                        </Border>
                         <Grid x:Name="DriverCard" DockPanel.Dock="Bottom" HorizontalAlignment="Center" Width="460" Margin="0,12,8,58" Visibility="Collapsed">
                             <Rectangle RadiusX="14" RadiusY="14" Fill="#FF34363B" Stroke="{DynamicResource Accent}" StrokeThickness="2" StrokeDashArray="3 2" />
                             <StackPanel Margin="20,16">
@@ -165,17 +157,20 @@
                                                     <TextBlock x:Name="FloatingLabel" VerticalAlignment="Center" Cursor="Hand" />
                                                 </DockPanel>
                                                 <DockPanel MinHeight="34">
-                                                    <CheckBox x:Name="FollowAppSwitch" Style="{StaticResource Switch}" Margin="0,0,10,0" ToolTipService.ShowOnDisabled="True" />
-                                                    <TextBlock x:Name="FollowAppLabel" VerticalAlignment="Center" Cursor="Hand" />
-                                                </DockPanel>
-                                                <DockPanel MinHeight="34">
                                                     <CheckBox x:Name="MainMonitorSwitch" Style="{StaticResource Switch}" Margin="0,0,10,0" />
                                                     <TextBlock x:Name="MainMonitorLabel" VerticalAlignment="Center" Cursor="Hand" />
                                                 </DockPanel>
-                                                <DockPanel MinHeight="34">
-                                                    <CheckBox x:Name="UltraLowLatencySwitch" Style="{StaticResource Switch}" Margin="0,0,10,0" />
-                                                    <TextBlock x:Name="UltraLowLatencyLabel" VerticalAlignment="Center" Cursor="Hand" />
-                                                </DockPanel>
+                                                <TextBlock x:Name="AdvancedToggle" Cursor="Hand" Margin="0,4,0,6" FontSize="12" Foreground="{StaticResource Muted}" />
+                                                <StackPanel x:Name="AdvancedPanel" Visibility="Collapsed">
+                                                    <DockPanel MinHeight="34">
+                                                        <CheckBox x:Name="FollowAppSwitch" Style="{StaticResource Switch}" Margin="0,0,10,0" ToolTipService.ShowOnDisabled="True" />
+                                                        <TextBlock x:Name="FollowAppLabel" VerticalAlignment="Center" Cursor="Hand" />
+                                                    </DockPanel>
+                                                    <DockPanel MinHeight="34">
+                                                        <CheckBox x:Name="UltraLowLatencySwitch" Style="{StaticResource Switch}" Margin="0,0,10,0" />
+                                                        <TextBlock x:Name="UltraLowLatencyLabel" VerticalAlignment="Center" Cursor="Hand" />
+                                                    </DockPanel>
+                                                </StackPanel>
                                             </StackPanel>
                                         </Border>
                                     </StackPanel>
@@ -346,6 +341,10 @@
                                         <TextBlock x:Name="HotkeyShowText" Foreground="{StaticResource Soft}" VerticalAlignment="Center" Margin="0,0,24,0" />
                                         <Border Style="{StaticResource Keys}"><TextBlock Text="Strg+Alt+F12" x:Name="QuitKeys" FontFamily="Cascadia Mono, Consolas" FontSize="12" /></Border>
                                         <TextBlock x:Name="HotkeyQuitText" Foreground="{StaticResource Soft}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Row}">
+                                        <Border Style="{StaticResource Keys}"><TextBlock Text="Strg+Alt+F10" x:Name="ReleaseKeys" FontFamily="Cascadia Mono, Consolas" FontSize="12" /></Border>
+                                        <TextBlock x:Name="HotkeyReleaseText" Foreground="{StaticResource Soft}" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </StackPanel>
                             </Border>

@@ -228,9 +228,28 @@ internal sealed partial class BendController : IDisposable
     {
         var previous = _mirrorWindow != null ? _config : null;
         var generation = _generation;
+        List<IntPtr> carried = [];
+
+        // A change while the area runs does exactly what Stop and a fresh Start do: everything is put back, then set up
+        // and the app caught like at the first Start (the separate re-apply path broke apps too often).
+        if (previous != null && _layout is { } running)
+        {
+            Log.Write("Settings changed while running: stopping and starting again.");
+            carried = FindInArea(previous, running).Select(window => window.Handle).ToList();
+            HoldWindows();
+            StopWindows();
+            DisconnectVirtual();
+            ForgetWindows();
+            moveWindow = true;
+        }
 
         if (await TryApplyAsync(config, moveWindow) || generation != _generation)
+        {
+            if (generation == _generation && !(config.HasTarget && config.AutoMove))
+                CarryBack(carried);
+
             return;
+        }
 
         if (previous != null && !DriverStuck && !previous.SameGeometry(config))
         {
@@ -265,23 +284,11 @@ internal sealed partial class BendController : IDisposable
             _config = config;
             var wasRunning = _mirrorWindow != null;
 
-            // A new size reloads the driver: Windows removes the virtual display meanwhile and moves its windows to the
-            // main monitor; they are brought back afterwards.
-            var carried = wasRunning && _layout is { } oldLayout ? FindInArea(config, oldLayout).Select(window => window.Handle).ToList() : [];
             HoldWindows();
 
             // All sizes are worked out with the real primary monitor; the virtual display becomes primary again below.
             DisplaySetup.Remember();
 
-            if (DisplaySetup.IsSwitched && VirtualDisplay.FindDeviceName() is { } connected)
-            {
-                DisplaySetup.Arrange(connected, false);
-
-                // The monitor list of Windows Forms is only renewed when the display change message has been handled;
-                // until then the positions below would be worked out with the old main monitor.
-                await Task.Delay(300);
-                Log.Verbose($"Main monitor back to {Screen.PrimaryScreen?.DeviceName} at {Screen.PrimaryScreen?.Bounds} before the new size.");
-            }
 
             var physical = DisplayLayout.GetPhysicalBounds(config);
             var band = DisplayLayout.GetBand(physical);
@@ -358,9 +365,7 @@ internal sealed partial class BendController : IDisposable
             HideBusy();
             StartWatching();
 
-            if (CarryBack(carried))
-                ReportActive();
-            else if (config.HasTarget && config.AutoMove)
+            if (config.HasTarget && config.AutoMove)
                 _ = FetchWindowAsync(config, moveWindow ? 60 : 3);
             else
                 ReportActive();
@@ -377,6 +382,46 @@ internal sealed partial class BendController : IDisposable
         {
             HideBusy();
         }
+    }
+
+    // "Maus freigeben": the mouse leaves the area onto the real monitor just beside it, also while a game holds it (the
+    // game loses the focus to the desktop and its cursor clip is lifted).
+    public void ReleaseMouse()
+    {
+        if (_layout is not { } layout)
+        {
+            Log.Verbose("Release mouse: the area does not run.");
+            return;
+        }
+
+        var area = layout.MirrorArea;
+        var middle = area.Top + area.Height / 2;
+        var screens = DisplayLayout.GetHostScreens().Select(screen => screen.Bounds).ToList();
+        var candidates = new[]
+        {
+            new Point(area.Right + 40, middle),
+            new Point(area.Left - 40, middle),
+            new Point(area.Left + area.Width / 2, area.Bottom + 40),
+            new Point(area.Left + area.Width / 2, area.Top - 40)
+        };
+        var place = candidates.Cast<Point?>().FirstOrDefault(point => screens.Any(bounds => bounds.Contains(point!.Value)))
+            ?? (screens.Count > 0 ? new Point(screens[0].Left + 40, screens[0].Top + 40) : new Point(area.Right + 40, middle));
+
+        if (_mirrorWindow?.Router != null)
+            _mirrorWindow.Router.Suspended = true;
+
+        var shell = Native.GetShellWindow();
+
+        if (shell != IntPtr.Zero)
+            Native.SetForegroundWindow(shell);
+
+        Native.ClipCursor(IntPtr.Zero);
+        Native.SetCursorPos(place.X, place.Y);
+
+        if (_mirrorWindow?.Router != null)
+            _mirrorWindow.Router.Suspended = false;
+
+        Log.Write($"Release mouse: cursor put at {place.X},{place.Y} beside the area {area}.");
     }
 
     // Windows that ran in the area before the new size are placed on the new virtual display.
@@ -400,6 +445,9 @@ internal sealed partial class BendController : IDisposable
             _ = PlaceWindowAsync(handle, layout, true);
             any = true;
         }
+
+        if (any)
+            ReportActive();
 
         return any;
     }

@@ -388,6 +388,27 @@ a3) Refresh rate in the title bar (0.5.9, 0.5.10)
    - Checked by me: builds without errors; not started.
    Result:
 
+a11) Hotkey „Maus freigeben“ (0.5.13)
+   - Where: area running with a game that holds the mouse (Borderlands); Settings → Hotkeys.
+   - Do: press Ctrl+Alt+F10 while playing; then click into the window.
+   - Expected: the mouse is just beside the window/area on the real monitor and moves freely; the game stays in the area (in exclusive full screen it may minimize itself); the click brings it back. Settings → Hotkeys lists "Strg+Alt+F10 Maus freigeben". In the log "Release mouse: cursor put at …".
+   - Checked by me: builds without errors; not started.
+   Result:
+
+a10) Tab "Main": "Erweitert" and start row (0.5.13)
+   - Where: tab "Main", window at its usual size.
+   - Do: look at the tab stopped and running; open and close "Erweitert"; switch one of the two advanced switches on and fold it again; start and stop with the pill.
+   - Expected: no scroll bar, card "Target" fully visible (also with "Erweitert" open); folded: "▸ Erweitert · Ultra Low Latency an"; start row: grey dot "Gestoppt" with orange "▶ Start"; while setting up orange pulsing dot; running: green pulsing dot, "Aktiv" with the values, outlined "■ Stop" (red on mouse-over).
+   - Checked by me: builds without errors; not started.
+   Result:
+
+a9) Changing settings while running (0.5.13)
+   - Where: tab "Main", area running with Borderlands in the movable window.
+   - Do: change the window size, then switch "Ultra Low Latency", then "Auflösung folgt der Anwendung" while it runs.
+   - Expected: each time the same as Stop and Start: the virtual display goes away, comes back, the game is caught again in the window; in the log "Settings changed while running: stopping and starting again."
+   - Checked by me: builds without errors; not started.
+   Result:
+
 a8) Ultra Low Latency (0.5.12)
    - Where: tab "Start", switch "Ultra Low Latency"; once with "Verschiebbares Fenster", once without (area at the edge).
    - Do: switch it on, start the area, play for some seconds; look into the log.

@@ -2,7 +2,7 @@
 // saved and applied to the running area at once (when letting go after a drag); changes in the settings (colours,
 // language, close button, frame, Explorer option, dragging) take effect only with "OK" and can be discarded; close button (to the notification area or exit), exit, driver actions, .fb configurations
 // (recently used list), app card refreshed every 2 s, log tab (coloured parts, level chips with counts, search, clear),
-// window size remembered, hotkeys (Ctrl+Alt+F11 show, Ctrl+Alt+F12 exit), command line options from start and later starts.
+// window size remembered, hotkeys (Ctrl+Alt+F10 release mouse, Ctrl+Alt+F11 show, Ctrl+Alt+F12 exit), command line options from start and later starts.
 // Look (tabs, colours, icon) in MainWindow.Look.cs, logo wiggle in LogoAnimation.cs, monitor picture in MainWindow.Diagram.cs,
 // card "App" in MainWindow.AppCard.cs, system state with start/stop in MainWindow.SystemState.cs.
 // Depends on: AppSettings, BendConfig, BendController, CommandOptions, TrayIcon, AppPickerWindow, InfoWindows, Texts,
@@ -22,6 +22,7 @@ internal partial class MainWindow : Wpf.Window
 {
     private const int ShowHotkeyId = 911;
     private const int ExitHotkeyId = 912;
+    private const int ReleaseHotkeyId = 910;
 
     private readonly AppSettings _settings;
     private readonly BendController _controller;
@@ -100,6 +101,11 @@ internal partial class MainWindow : Wpf.Window
         WindowSizeBox.SelectionChanged += (_, _) => OnWindowSizePicked();
         MainMonitorSwitch.Click += (_, _) => SetMainMonitor(MainMonitorSwitch.IsChecked == true);
         MainMonitorLabel.MouseLeftButtonUp += (_, _) => SetMainMonitor(!_edit.MainMonitor);
+        AdvancedToggle.MouseLeftButtonUp += (_, _) =>
+        {
+            AdvancedPanel.Visibility = AdvancedPanel.Visibility == System.Windows.Visibility.Visible ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
+            ShowWindowMode();
+        };
         FollowAppSwitch.Click += (_, _) => SetFollowApp(FollowAppSwitch.IsChecked == true);
         FollowAppLabel.MouseLeftButtonUp += (_, _) => SetFollowApp(!_edit.FollowApp);
         UltraLowLatencySwitch.Click += (_, _) => SetUltraLowLatency(UltraLowLatencySwitch.IsChecked == true);
@@ -276,6 +282,8 @@ internal partial class MainWindow : Wpf.Window
         HotkeysTitle.Text = Texts.Get("Hotkeys");
         ShowKeys.Text = german ? "Strg+Alt+F11" : "Ctrl+Alt+F11";
         QuitKeys.Text = german ? "Strg+Alt+F12" : "Ctrl+Alt+F12";
+        ReleaseKeys.Text = german ? "Strg+Alt+F10" : "Ctrl+Alt+F10";
+        HotkeyReleaseText.Text = Texts.Get("HotkeyRelease");
         HotkeyShowText.Text = Texts.Get("HotkeyShow");
         HotkeyQuitText.Text = Texts.Get("HotkeyQuit");
 
@@ -317,6 +325,11 @@ internal partial class MainWindow : Wpf.Window
         FollowAppSwitch.IsEnabled = _edit.Floating;
         FollowAppLabel.Opacity = _edit.Floating ? 1 : 0.4;
         UltraLowLatencySwitch.IsChecked = _edit.UltraLowLatency;
+
+        // Folded: a hint which of the advanced switches is on.
+        var open = AdvancedPanel.Visibility == System.Windows.Visibility.Visible;
+        var on = new[] { (_edit.FollowsApp, "FollowApp"), (_edit.UltraLowLatency, "UltraLowLatency") }.Where(item => item.Item1).Select(item => Texts.Get(item.Item2)).ToList();
+        AdvancedToggle.Text = (open ? "▾ " : "▸ ") + Texts.Get("Advanced") + (!open && on.Count > 0 ? "  ·  " + string.Join(", ", on) + " " + Texts.Get("AdvancedOn") : "");
         WindowSizeBox.IsEnabled = _edit.Floating;
         WindowSizeBox.Opacity = _edit.Floating ? 1 : 0.4;
         WindowSizeBox.SelectedItem = WindowSizeBox.Items.OfType<WpfControls.ComboBoxItem>().FirstOrDefault(item => (string?)item.Tag == _edit.WindowSize);
@@ -1189,6 +1202,9 @@ internal partial class MainWindow : Wpf.Window
         var handle = new WindowInteropHelper(this).Handle;
         Native.RegisterHotKey(handle, ShowHotkeyId, Native.MOD_CONTROL | Native.MOD_ALT | Native.MOD_NOREPEAT, Native.VK_F11);
         Native.RegisterHotKey(handle, ExitHotkeyId, Native.MOD_CONTROL | Native.MOD_ALT | Native.MOD_NOREPEAT, Native.VK_F12);
+
+        if (!Native.RegisterHotKey(handle, ReleaseHotkeyId, Native.MOD_CONTROL | Native.MOD_ALT | Native.MOD_NOREPEAT, Native.VK_F10))
+            Log.Warning("Ctrl+Alt+F10 (release mouse) is already used by another program.");
     }
 
     protected override void OnContentRendered(EventArgs e)
@@ -1210,6 +1226,7 @@ internal partial class MainWindow : Wpf.Window
         var handle = new WindowInteropHelper(this).Handle;
         Native.UnregisterHotKey(handle, ShowHotkeyId);
         Native.UnregisterHotKey(handle, ExitHotkeyId);
+        Native.UnregisterHotKey(handle, ReleaseHotkeyId);
     }
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -1218,7 +1235,9 @@ internal partial class MainWindow : Wpf.Window
         {
             var id = wParam.ToInt32();
 
-            if (id == ShowHotkeyId)
+            if (id == ReleaseHotkeyId)
+                _controller.ReleaseMouse();
+            else if (id == ShowHotkeyId)
                 ShowFromTray();
             else if (id == ExitHotkeyId)
             {

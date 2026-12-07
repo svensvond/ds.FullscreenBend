@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.13.0-alpha
+
+### CHANGE
+
+1. CHANGE Changing a setting while the area runs (size, "Auflösung folgt der Anwendung", "Ultra Low Latency", main monitor …) now does exactly what Stop and a fresh Start do: everything is put back, then set up again and the app caught like at the first Start. Before, a separate path broke apps often.
+2. CHANGE Tab "Main" without scroll bar: "Auflösung folgt der Anwendung" and "Ultra Low Latency" lie under "Erweitert" (folded it says which one is on); the start area is one compact row – state dot, state and values, and a pill button "▶ Start" / "■ Stop" on the right.
+
+### NEW
+
+1. NEW Hotkey Ctrl+Alt+F10 „Maus freigeben“: puts the mouse just beside the area on the real monitor, also while a game holds it (the desktop gets the focus; a click into the window gives it back to the game). Shown under Settings → Hotkeys.
+
 ## 0.5.12.1-alpha
 
 ### FIX

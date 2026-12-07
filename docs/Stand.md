@@ -2,9 +2,10 @@
 
 ## Current state
 
-0.5.12.1-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
+0.5.13.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
 
-- 0.5.11.4 committed on dev; 0.5.12.1 built (no errors or warnings), in publish (07.12.); 0.5.12.0 ended right after the start, fixed in 0.5.12.1; not tested live.
+- 0.5.12.1 committed on dev; 0.5.13.0 built (no errors or warnings), in publish (07.12.); not tested live.
+- 0.5.13: a change while running = Stop + fresh Start; tab "Main" with "Erweitert" and a compact start row (pill A); hotkey Ctrl+Alt+F10 „Maus freigeben“.
 - 0.5.12: switches "Auflösung folgt der Anwendung" and "Ultra Low Latency" on tab "Start"; unexpected errors are logged before the program ends.
 - 0.5.11.4: movable window no longer jumps onto the virtual display after resizing with the main monitor switch.
 - 0.5.11.3: after resizing the movable window the apps of the area are brought back onto the new virtual display (variant C).
@@ -17,7 +18,7 @@
 - 0.5.5: log always English; game window jumping back stops after three times with a hint; movable window can be dragged while it is set up; new option "Virtuelle Anzeige als Hauptmonitor".
 
 Next:
-- Sven tests a7 (resolution follows the app), a8 (ultra low latency), a6 (resizing with a game), a5 (main monitor in one step), a4 (game resolution), a3 (refresh rate), a2 (Alt+Tab), a1 (monitor names), xx (main monitor and switched-off monitor, with Borderlands), ww, vv, yy; then tt, uu, ss, rr, ll, oo, pp, qq, mm, nn, m, ee, kk, u, gg, hh, jj (and the open older ones).
+- Sven tests a9 (changes while running), a10 (tab Main), a11 (Maus freigeben), a7 (resolution follows the app), a8 (ultra low latency), a6 (resizing with a game), a5 (main monitor in one step), a4 (game resolution), a3 (refresh rate), a2 (Alt+Tab), a1 (monitor names), xx (main monitor and switched-off monitor, with Borderlands), ww, vv, yy; then tt, uu, ss, rr, ll, oo, pp, qq, mm, nn, m, ee, kk, u, gg, hh, jj (and the open older ones).
 - README has an overview with Sven's pictures (not yet on GitHub: needs a push).
 - Open: own windows out of the captured picture, driver entry in the info, program file icon, configurable hotkeys, Explorer restart on resizing, automatic moving.
 
@@ -59,10 +60,6 @@ Next:
 
 20. FIX Exclusive full screen paused on Alt+Tab (point bk)
    - Should the program, for the game in the area, switch on the Windows compatibility setting "Vollbildoptimierungen" for its program file (Windows then runs exclusive full screen as a borderless window – no mode change, no black screens; a per-user setting, put back at Stop)? Works for many, not all games (Borderlands GOTY is DirectX 9 – to be tried).
-   Answer:
-
-29. CHANGE Start area: look of the button (point bu)
-   - Which look (http://127.0.0.1:8779/start-button.html): A status with pill button "Start"/"Stop" on the right, B wide bar as the button, C large switch, D square button with "LIVE" mark?
    Answer:
 
 ## Details (0.4.3)
@@ -110,24 +107,6 @@ bm) CHANGE "Take out" disabled for apps in exclusive full screen (Concept 2.1, P
 bt) FIX Driver stuck after reloading on a new window size (Concept 2.1, Plan 0.5.0 bi)
    - What: movable window resized (2048 × 1168 → 1680 × 930, 07.12., 17:12): after the driver reload Windows reported the driver device as failed (problem code 43), "Driver is stuck"; only "Restart driver" helps.
    - Note: since 0.5.10 every new size needs a reload (before, only sizes not offered yet); the more reloads, the more chances for this. Cause in the driver itself unknown.
-
-bu) FIX Tab "Main" needs a scroll bar; start area too large (Concept 2.1, Plan 0.5.0 bj)
-   - Mockup: http://127.0.0.1:8779/switches-layout.html (C), http://127.0.0.1:8779/start-button.html
-   - What: with the two new switches (0.5.12) the card "Target" lies behind the start button, only scrolling shows it; the start area (large round button, status below) takes too much room.
-   - Decided: tab "Main" never has a scroll bar.
-   - Decided: variant C – the two new switches under "Erweitert" to unfold (folded: a hint which one is on); start area as one compact row with a different-looking button.
-
-bv) NEW Hotkey „Maus freigeben“ / "Release mouse" (Concept 2.1, Plan 0.5.0 bk)
-   - Decided: name „Maus freigeben“ / "Release mouse".
-   - Decided: default Ctrl+Alt+F10; changeable like the other hotkeys (point m).
-   - Status: ready to build
-   - What: a further hotkey that brings the mouse cursor out of the movable window / area onto the real monitor, also while a game holds it.
-   - Assumption: the cursor lands just beside the window on the real monitor, the game keeps running (focus goes to the desktop).
-
-bw) FIX Changing settings while the area runs breaks the app (Concept 2.1, Plan 0.5.0 bl)
-   - Status: ready to build
-   - What: switching "Auflösung folgt der Anwendung", "Ultra Low Latency", the window size etc. while the area runs mostly breaks the app (07.12., 17:29: driver reloaded although the size stayed the same, positions worked out with the virtual display still as main monitor, game brought back from {-1000,0,3856×2176}).
-   - Decided: a change while running does exactly what Stop and a fresh Start do – everything put back, then set up and the app caught like at the first Start; no separate re-apply path any more.
 
 ai) NEW Releases on GitHub (Concept 2.2, Plan 0.5.0 ai)
    - Status: in progress – release workflow and pack script in branch dev; first real run only with a tag on main.

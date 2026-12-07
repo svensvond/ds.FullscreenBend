@@ -12,6 +12,7 @@ internal static class Native
     public const uint MOD_ALT = 0x0001;
     public const uint MOD_CONTROL = 0x0002;
     public const uint MOD_NOREPEAT = 0x4000;
+    public const uint VK_F10 = 0x79;
     public const uint VK_F11 = 0x7A;
     public const uint VK_F12 = 0x7B;
     public const int VK_CONTROL = 0x11;
@@ -163,6 +164,15 @@ internal static class Native
 
     [DllImport("user32.dll")]
     public static extern bool SetCursorPos(int x, int y);
+
+    [DllImport("user32.dll")]
+    public static extern bool ClipCursor(IntPtr rect);
+
+    [DllImport("user32.dll")]
+    public static extern bool GetClipCursor(out RECT rect);
+
+    [DllImport("user32.dll")]
+    public static extern IntPtr GetShellWindow();
 
     [DllImport("user32.dll")]
     public static extern bool GetCursorPos(out POINT lpPoint);

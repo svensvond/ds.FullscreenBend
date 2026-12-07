@@ -2,7 +2,7 @@
 // saved and applied to the running area at once (when letting go after a drag); changes in the settings (colours,
 // language, close button, frame, Explorer option, dragging) take effect only with "OK" and can be discarded; close button (to the notification area or exit), exit, driver actions, .fb configurations
 // (recently used list), app card refreshed every 2 s, log tab (coloured parts, level chips with counts, search, clear),
-// window size remembered, hotkeys (Ctrl+Alt+F10 release mouse, Ctrl+Alt+F11 show, Ctrl+Alt+F12 exit), command line options from start and later starts.
+// window size remembered, hotkeys (Ctrl+Alt+F9 release mouse, Ctrl+Alt+F11 show, Ctrl+Alt+F12 exit), command line options from start and later starts.
 // Look (tabs, colours, icon) in MainWindow.Look.cs, logo wiggle in LogoAnimation.cs, monitor picture in MainWindow.Diagram.cs,
 // card "App" in MainWindow.AppCard.cs, system state with start/stop in MainWindow.SystemState.cs.
 // Depends on: AppSettings, BendConfig, BendController, CommandOptions, TrayIcon, AppPickerWindow, InfoWindows, Texts,
@@ -282,7 +282,7 @@ internal partial class MainWindow : Wpf.Window
         HotkeysTitle.Text = Texts.Get("Hotkeys");
         ShowKeys.Text = german ? "Strg+Alt+F11" : "Ctrl+Alt+F11";
         QuitKeys.Text = german ? "Strg+Alt+F12" : "Ctrl+Alt+F12";
-        ReleaseKeys.Text = german ? "Strg+Alt+F10" : "Ctrl+Alt+F10";
+        ReleaseKeys.Text = german ? "Strg+Alt+F9" : "Ctrl+Alt+F9";
         HotkeyReleaseText.Text = Texts.Get("HotkeyRelease");
         HotkeyShowText.Text = Texts.Get("HotkeyShow");
         HotkeyQuitText.Text = Texts.Get("HotkeyQuit");
@@ -1203,8 +1203,8 @@ internal partial class MainWindow : Wpf.Window
         Native.RegisterHotKey(handle, ShowHotkeyId, Native.MOD_CONTROL | Native.MOD_ALT | Native.MOD_NOREPEAT, Native.VK_F11);
         Native.RegisterHotKey(handle, ExitHotkeyId, Native.MOD_CONTROL | Native.MOD_ALT | Native.MOD_NOREPEAT, Native.VK_F12);
 
-        if (!Native.RegisterHotKey(handle, ReleaseHotkeyId, Native.MOD_CONTROL | Native.MOD_ALT | Native.MOD_NOREPEAT, Native.VK_F10))
-            Log.Warning("Ctrl+Alt+F10 (release mouse) is already used by another program.");
+        if (!Native.RegisterHotKey(handle, ReleaseHotkeyId, Native.MOD_CONTROL | Native.MOD_ALT | Native.MOD_NOREPEAT, Native.VK_F9))
+            Log.Warning("Ctrl+Alt+F9 (release mouse) is already used by another program.");
     }
 
     protected override void OnContentRendered(EventArgs e)

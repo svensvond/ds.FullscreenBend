@@ -385,7 +385,7 @@ internal sealed class MouseRouter : IDisposable
 
     // A game that holds the mouse limits the cursor to the virtual display (cursor clip); a cursor put outside would be
     // pushed back by Windows to the opposite edge, and the game would pull it back again and again. Then the mouse stays
-    // in the game; "Maus freigeben" (Ctrl+Alt+F10) lets it out.
+    // in the game; "Maus freigeben" (Ctrl+Alt+F9) lets it out.
     private bool AppHoldsMouse()
     {
         var holds = Native.GetClipCursor(out var clip)
@@ -394,7 +394,7 @@ internal sealed class MouseRouter : IDisposable
             && _layout.VirtualBounds.Contains(rect);
 
         if (holds && !_holdLogged)
-            Log.Write("The app holds the mouse in the virtual display; it stays there – Ctrl+Alt+F10 releases it.");
+            Log.Write("The app holds the mouse in the virtual display; it stays there – Ctrl+Alt+F9 releases it.");
 
         _holdLogged = holds;
         return holds;

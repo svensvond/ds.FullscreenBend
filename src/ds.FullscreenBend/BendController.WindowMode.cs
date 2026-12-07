@@ -38,6 +38,7 @@ internal sealed partial class BendController
 
     private readonly HashSet<IntPtr> _hiddenTaskbars = [];
     private readonly HashSet<IntPtr> _windowsInArea = [];
+    private readonly Dictionary<IntPtr, int> _replaced = [];
     private readonly HashSet<IntPtr> _parked = [];
     private IntPtr _minimizeHook;
     private Native.WinEventProc? _minimizeProc;
@@ -162,15 +163,28 @@ internal sealed partial class BendController
                 continue;
 
             _windowsInArea.Add(window.Handle);
-            KeepMaximized(window.Handle);
+            KeepMaximized(window.Handle, bounds);
             CoverTaskbarPlace(window.Handle, bounds);
         }
     }
 
-    private static void KeepMaximized(IntPtr window)
+    private void KeepMaximized(IntPtr window, Rectangle bounds)
     {
-        if (Native.IsZoomed(window) || WindowFinder.IsBorderless(window) || MouseRouter.IsMoving(window))
+        if (WindowFinder.IsBorderless(window) || MouseRouter.IsMoving(window))
             return;
+
+        // Maximized at the wrong place (e.g. below a taskbar that was there a moment ago): placed again, at most three
+        // times per window so a window that insists on its place does not flicker.
+        if (Native.IsZoomed(window))
+        {
+            if (WindowFinder.Fills(window, bounds) || _replaced.GetValueOrDefault(window) >= 3)
+                return;
+
+            _replaced[window] = _replaced.GetValueOrDefault(window) + 1;
+            Log.Write($"Window 0x{window.ToInt64():X} in the movable window maximized at the wrong place ({DescribeWindow(window)}); placing it again.");
+            WindowFinder.MoveTo(window, bounds);
+            return;
+        }
 
         Native.ShowWindow(window, Native.SW_MAXIMIZE);
         Log.Write($"Window 0x{window.ToInt64():X} in the movable window maximized again.");

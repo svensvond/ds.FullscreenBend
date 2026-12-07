@@ -388,11 +388,18 @@ a3) Refresh rate in the title bar (0.5.9, 0.5.10)
    - Checked by me: builds without errors; not started.
    Result:
 
-a11) Hotkey „Maus freigeben“; mouse stays in the game (0.5.13, 0.5.13.1)
+a12) Game window placed exactly (0.5.13.2)
+   - Where: movable window; Borderlands in window mode (with title bar).
+   - Do: start the area so that the game is caught.
+   - Expected: the game fills the window from the top edge (not shifted down); if Windows maximizes it at the wrong place, in the log "maximized at the wrong place … placing it again" and then it fits.
+   - Checked by me: builds without errors; not started.
+   Result:
+
+a11) Hotkey „Maus freigeben“; mouse stays in the game (0.5.13 – 0.5.13.2)
    - Where: area running with a game that holds the mouse (Borderlands); Settings → Hotkeys.
-   - Do: press Ctrl+Alt+F10 while playing; then click into the window.
+   - Do: press Ctrl+Alt+F9 while playing; then click into the window.
    - Also: in the game move the mouse hard to the left and right edge – it stays in the game (no coming back in on the other side); in the log once "The app holds the mouse …".
-   - Expected: the mouse is just beside the window/area on the real monitor and moves freely; the game stays in the area (in exclusive full screen it may minimize itself); the click brings it back. Settings → Hotkeys lists "Strg+Alt+F10 Maus freigeben". In the log "Release mouse: cursor put at …".
+   - Expected: the mouse is just beside the window/area on the real monitor and moves freely; the game stays in the area (in exclusive full screen it may minimize itself); the click brings it back. Settings → Hotkeys lists "Strg+Alt+F9 Maus freigeben"; no warning "already used" in the log at the start. In the log "Release mouse: cursor put at …".
    - Checked by me: builds without errors; not started.
    Result:
 

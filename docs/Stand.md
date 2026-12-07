@@ -2,26 +2,18 @@
 
 ## Current state
 
-0.5.13.1-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
+0.5.13.2-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
 
-- 0.5.13 committed on dev; 0.5.13.1 built (no errors or warnings), in publish (07.12.); not tested live.
-- 0.5.13.1: mouse stays in a game that holds it (came back in on the other side); out with Ctrl+Alt+F10.
-- 0.5.13: a change while running = Stop + fresh Start; tab "Main" with "Erweitert" and a compact start row (pill A); hotkey Ctrl+Alt+F10 „Maus freigeben“.
-- 0.5.12: switches "Auflösung folgt der Anwendung" and "Ultra Low Latency" on tab "Start"; unexpected errors are logged before the program ends.
-- 0.5.11.4: movable window no longer jumps onto the virtual display after resizing with the main monitor switch.
-- 0.5.11.3: after resizing the movable window the apps of the area are brought back onto the new virtual display (variant C).
-- 0.5.11.2: frame no longer on the virtual display while it is set up; driver offers only the refresh rate of the monitor the window lies on (Windows chooses it itself in the one-step switch).
-- 0.5.11: fix for the movable window showing only its frame after the driver reload (0.5.10); main monitor switched in the same step as connecting (one flicker).
-- 0.5.10: virtual display offers only the area's resolution (game cannot switch to a higher one); delay measurement removed, Hz stays in the title bar.
-- 0.5.9: virtual display with the refresh rate of the real monitor, shorter picture queue.
-- 0.5.8: monitor names in the monitor picture; 0.5.8.1: movable window no longer jumps into the corner with the main monitor switch; 0.5.8.2: Alt+Tab out of a full-screen game in the movable window works; 0.5.8.3: main monitor switch stays while the area runs.
-- 0.5.7: monitor setup remembered before Start and put back at Stop (switched-off monitor stays off); main monitor switch with the newer Windows functions.
-- 0.5.5: log always English; game window jumping back stops after three times with a hint; movable window can be dragged while it is set up; new option "Virtuelle Anzeige als Hauptmonitor".
+- 0.5.13.2 committed on dev (07.12.); built without errors or warnings; not tested live.
+- 0.5.13: a change while running = Stop + fresh Start; tab "Main" with "Erweitert" and a compact start row; hotkey Ctrl+Alt+F9 „Maus freigeben“ (0.5.13.2, F10 was taken); mouse stays in a game that holds it (0.5.13.1); game window placed exactly (0.5.13.2).
+- 0.5.12: switches "Auflösung folgt der Anwendung" and "Ultra Low Latency"; unexpected errors logged before the program ends.
+- 0.5.9 – 0.5.11: refresh rate of the real monitor; virtual display offers only the area's resolution; main monitor switched in one step; apps brought back after resizing.
 
 Next:
-- Sven tests a9 (changes while running), a10 (tab Main), a11 (Maus freigeben), a7 (resolution follows the app), a8 (ultra low latency), a6 (resizing with a game), a5 (main monitor in one step), a4 (game resolution), a3 (refresh rate), a2 (Alt+Tab), a1 (monitor names), xx (main monitor and switched-off monitor, with Borderlands), ww, vv, yy; then tt, uu, ss, rr, ll, oo, pp, qq, mm, nn, m, ee, kk, u, gg, hh, jj (and the open older ones).
-- README has an overview with Sven's pictures (not yet on GitHub: needs a push).
-- Open: own windows out of the captured picture, driver entry in the info, program file icon, configurable hotkeys, Explorer restart on resizing, automatic moving.
+- Sven tests a12, a11, a10, a9, a8, a7 (newest first), then a6 – a1, xx, ww, vv, yy and the older open ones.
+- Open questions: hotkeys configurable (proposal, Start/Stop hotkey), main monitor mark, Vollbildoptimierungen for Alt+Tab, and the older ones.
+- Ready to build: program stays responsive during monitor changes (bh), "Take out" disabled for exclusive full screen (bm).
+- Unclear: driver stuck after reloading (bt); program ended about 18:43 (07.12.) without a log line – Sven ended it himself?
 
 ## Inbox
 
@@ -109,17 +101,8 @@ bt) FIX Driver stuck after reloading on a new window size (Concept 2.1, Plan 0.5
    - What: movable window resized (2048 × 1168 → 1680 × 930, 07.12., 17:12): after the driver reload Windows reported the driver device as failed (problem code 43), "Driver is stuck"; only "Restart driver" helps.
    - Note: since 0.5.10 every new size needs a reload (before, only sizes not offered yet); the more reloads, the more chances for this. Cause in the driver itself unknown.
 
-bx) FIX „Maus freigeben“ did nothing (Concept 2.1, Plan 0.5.0 bk)
-   - What: Ctrl+Alt+F10 did nothing (07.12.); in the log at the start: "Ctrl+Alt+F10 (release mouse) is already used by another program" – Windows gives the combination only to the first program that takes it.
-   - Status: ready to build
-   - Decided: default Ctrl+Alt+F9 instead of Ctrl+Alt+F10.
-   - Note: the settings should then show the hotkey as taken (point m).
-
-by) FIX Game window shifted in the movable window (Concept 2.1, Plan 0.5.0 bm)
-   - Status: ready to build
-   - Decided: the blur most likely comes from the game itself; the program only places the window exactly (maximized at the top edge, checked strictly), the frame of the game window stays.
-   - What: Borderlands in the movable window shifted down and blurry (07.12., 18:44).
-   - Cause (from the log, likely): before, the game lay borderless at 0,0 in 1920 × 1080 (sharp); this time it came as a normal window with title bar (after the program ended at about 18:43 without a log line) and was maximized at Y=39 instead of the top edge; the program accepted that as "fills the display". With a title bar the game's inner part is smaller than its picture, so Windows scales it.
+bk) FIX Exclusive full screen paused on Alt+Tab (Concept 2.1, Plan 0.5.0 bn)
+   - What: Alt+Tab or the Windows key in a game in exclusive full screen (Borderlands) makes all screens black for a moment; the game leaves its full screen.
 
 ai) NEW Releases on GitHub (Concept 2.2, Plan 0.5.0 ai)
    - Status: in progress – release workflow and pack script in branch dev; first real run only with a tag on main.
@@ -128,5 +111,5 @@ ai) NEW Releases on GitHub (Concept 2.2, Plan 0.5.0 ai)
    - Decided: ZIP as today (about 5 MB, needs the ".NET 8 Desktop Runtime").
 
 m) NEW Configurable hotkeys (Concept 2.1, Plan 0.4.7 h)
-   - What: the hotkeys (today fixed: Ctrl+Alt+F11 "Fenster holen", Ctrl+Alt+F12 "Beenden", new Ctrl+Alt+F10 „Maus freigeben“) can be changed in the settings.
+   - What: the hotkeys (today fixed: Ctrl+Alt+F11 "Fenster holen", Ctrl+Alt+F12 "Beenden", new Ctrl+Alt+F9 „Maus freigeben“) can be changed in the settings.
    - Decided: hotkeys configurable, „Maus freigeben“ included.

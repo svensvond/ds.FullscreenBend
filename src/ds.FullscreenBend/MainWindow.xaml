@@ -343,7 +343,7 @@
                                         <TextBlock x:Name="HotkeyQuitText" Foreground="{StaticResource Soft}" VerticalAlignment="Center" />
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource Row}">
-                                        <Border Style="{StaticResource Keys}"><TextBlock Text="Strg+Alt+F10" x:Name="ReleaseKeys" FontFamily="Cascadia Mono, Consolas" FontSize="12" /></Border>
+                                        <Border Style="{StaticResource Keys}"><TextBlock Text="Strg+Alt+F9" x:Name="ReleaseKeys" FontFamily="Cascadia Mono, Consolas" FontSize="12" /></Border>
                                         <TextBlock x:Name="HotkeyReleaseText" Foreground="{StaticResource Soft}" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </StackPanel>

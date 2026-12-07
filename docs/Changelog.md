@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.13.2-alpha
+
+### FIX
+
+1. FIX „Maus freigeben“ did nothing: Ctrl+Alt+F10 is taken by another program on this PC; the hotkey is now Ctrl+Alt+F9 (also under Settings → Hotkeys).
+2. FIX Game window shifted down in the movable window: a window maximized at the wrong place (47 px too low) counted as placed; now every edge of the virtual display must be covered, otherwise the window is placed again (at most three times).
+
 ## 0.5.13.1-alpha
 
 ### FIX

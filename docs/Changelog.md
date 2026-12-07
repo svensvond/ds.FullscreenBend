@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.3.0-alpha
+
+### CHANGE
+
+1. CHANGE Info dialog: the button "Jetzt prüfen" is called "Updates prüfen" ("Check updates").
+
 ## 0.5.2.0-alpha
 
 ### CHANGE

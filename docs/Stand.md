@@ -2,13 +2,13 @@
 
 ## Current state
 
-0.5.2.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
+0.5.3.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
 
-- 0.5.1 committed locally on dev; 0.5.2.0 built (no errors or warnings), in publish (07.12.); not tested live. GitHub repository public, the API lists the releases.
-- 0.5.0/0.5.1: update from inside the program ("Update <version>" in the footer bar, dialog, install with one click, switch "Nach Updates suchen", "Jetzt prüfen" in the info dialog).
+- 0.5.2 committed locally on dev; 0.5.3.0 built (no errors or warnings), in publish (07.12.); not tested live. GitHub repository public, the API lists the releases.
+- 0.5.0/0.5.1: update from inside the program ("Update <version>" in the footer bar, dialog, install with one click, switch "Nach Updates suchen", "Updates prüfen" in the info dialog).
 
 Next:
-- Sven tests rr (needs a release newer than the installed version: e.g. tag v0.5.2.0-alpha on main, install it, later a higher one); ll first (caught mouse), then oo, pp, qq, mm, nn, m, ee, kk, u, gg, hh, jj (and the open older ones).
+- Sven tests rr (needs a release newer than the installed version: e.g. tag v0.5.3.0-alpha on main, install it, later a higher one); ll first (caught mouse), then oo, pp, qq, mm, nn, m, ee, kk, u, gg, hh, jj (and the open older ones).
 - Open: own windows out of the captured picture, driver entry in the info, program file icon, configurable hotkeys, Explorer restart on resizing, automatic moving.
 
 ## Inbox
@@ -68,9 +68,6 @@ ap) FIX Own windows out of the captured picture (Concept 2.1, Plan 0.4.7 aj)
    - Note: then they are also missing in screenshots and screen sharing (Teams, Snipping Tool) – a black or empty spot.
 
 ### NEW
-
-au) CHANGE Info dialog: name of the button "Jetzt prüfen" (Concept 2.2, Plan 0.5.0 ak)
-   - What: the button must contain "Update", at most two words; proposal "Updates prüfen" / "Check updates" (alternative "Update suchen" / "Find update").
 
 ai) NEW Releases on GitHub (Concept 2.2, Plan 0.5.0 ai)
    - Status: in progress – release workflow and pack script in branch dev; first real run only with a tag on main.

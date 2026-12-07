@@ -304,9 +304,9 @@ qq) Movable window: title bar names the app running in it (0.4.14)
    - Checked by me: builds without errors; not started, not live.
    Result:
 
-rr) Update from inside the program (0.5.0–0.5.2)
+rr) Update from inside the program (0.5.0–0.5.3)
    - Where: footer bar of the main window; info dialog (click on logo or version); tab "Einstellungen", card "Verhalten"; program folder.
-   - Do: publish a release with a higher version than the running one (tag on main); start the program, wait some seconds; click "Update …", look at the changes, "Jetzt aktualisieren". Switch "Nach Updates suchen" off and on (with "OK"). In the info dialog click "Jetzt prüfen" once with and once without a newer release.
-   - Expected: toast "Version … ist verfügbar" and an orange "Update …" next to the version; dialog with installed/new version and the changes; after the click the program ends, restarts after a few seconds with the new version (footer) and the toast "Auf Version … aktualisiert"; settings unchanged. Switch off: the hint disappears; on: it comes back. "Jetzt prüfen": "Prüfe …" next to the version, then "Neueste Version" or "Update …" (click → update dialog), plus the toast; in the settings only the switch, no button. Without internet: automatic check only a warning in the log, "Jetzt prüfen" shows "Prüfen fehlgeschlagen" and a toast.
+   - Do: publish a release with a higher version than the running one (tag on main); start the program, wait some seconds; click "Update …", look at the changes, "Jetzt aktualisieren". Switch "Nach Updates suchen" off and on (with "OK"). In the info dialog click "Updates prüfen" once with and once without a newer release.
+   - Expected: toast "Version … ist verfügbar" and an orange "Update …" next to the version; dialog with installed/new version and the changes; after the click the program ends, restarts after a few seconds with the new version (footer) and the toast "Auf Version … aktualisiert"; settings unchanged. Switch off: the hint disappears; on: it comes back. "Updates prüfen": "Prüfe …" next to the version, then "Neueste Version" or "Update …" (click → update dialog), plus the toast; in the settings only the switch, no button. Without internet: automatic check only a warning in the log, "Jetzt prüfen" shows "Prüfen fehlgeschlagen" and a toast.
    - Checked by me: builds without errors; the GitHub API now lists release v0.4.14.0-alpha with ZIP and checksum (names as expected); program not started.
    Result:

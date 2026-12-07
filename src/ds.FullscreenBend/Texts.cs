@@ -115,7 +115,7 @@ internal static class Texts
         ["RestartExplorer"] = ("Explorer neu starten", "Restart Explorer"),
         ["CheckUpdates"] = ("Nach Updates suchen", "Check for updates"),
         ["CheckUpdatesTip"] = ("Sucht beim Start und einmal am Tag auf GitHub nach einer neueren Version.", "Looks for a newer version on GitHub at start and once a day."),
-        ["CheckNow"] = ("Jetzt prüfen", "Check now"),
+        ["CheckNow"] = ("Updates prüfen", "Check updates"),
         ["CheckNowTip"] = ("Sucht sofort auf GitHub nach einer neueren Version.", "Looks for a newer version on GitHub at once."),
         ["InfoChecking"] = ("Prüfe …", "Checking …"),
         ["InfoLatest"] = ("Neueste Version", "Latest version"),

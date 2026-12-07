@@ -164,41 +164,79 @@ internal static class DisplaySetup
                 modes[i] = mode;
             }
 
-            var path = candidate.Path;
-            path.Flags |= Api.PathActive;
-            path.Source.ModeInfoIdx = (uint)modes.Count;
-            path.Target.ModeInfoIdx = Api.InvalidModeIndex;
+            var found = candidate.Path;
+            Log.Verbose($"Main monitor in one step: path of {virtualDevice} flags {found.Flags:X}, rotation {found.Target.Rotation}, "
+                + $"scaling {found.Target.Scaling}, refresh {found.Target.RefreshNumerator}/{found.Target.RefreshDenominator}, "
+                + $"scan line {found.Target.ScanLineOrdering}, {active.Count} active path(s), {modes.Count} mode(s).");
 
-            if (refreshRate > 0)
+            // Windows leaves some fields of a path that is off empty; the variants go from exact to letting Windows choose.
+            var variants = new (string Name, bool Fix, bool Rate, bool SourceMode)[]
             {
-                path.Target.RefreshNumerator = (uint)refreshRate;
-                path.Target.RefreshDenominator = 1;
+                ("exact", false, true, true),
+                ("rotation and scaling set", true, true, true),
+                ("without refresh rate", true, false, true),
+                ("size chosen by Windows", true, false, false)
+            };
+
+            foreach (var (name, fix, rate, sourceMode) in variants)
+            {
+                var path = found;
+                path.Flags |= Api.PathActive;
+                path.Target.ModeInfoIdx = Api.InvalidModeIndex;
+                path.Source.ModeInfoIdx = sourceMode ? (uint)modes.Count : Api.InvalidModeIndex;
+
+                if (fix)
+                {
+                    path.Target.Rotation = 1;
+                    path.Target.Scaling = 1;
+                    path.Target.ScanLineOrdering = 0;
+                    path.Source.StatusFlags = 0;
+                    path.Target.StatusFlags = 0;
+                }
+
+                (path.Target.RefreshNumerator, path.Target.RefreshDenominator) = rate && refreshRate > 0 ? ((uint)refreshRate, 1u) : (0u, 0u);
+
+                var tryModes = modes.ToList();
+
+                if (sourceMode)
+                {
+                    tryModes.Add(new Api.ModeInfo
+                    {
+                        InfoType = Api.ModeTypeSource,
+                        Id = path.Source.Id,
+                        AdapterId = path.Source.AdapterId,
+                        Width = (uint)target.Width,
+                        Height = (uint)target.Height,
+                        PixelFormat = Api.PixelFormat32Bpp,
+                        PositionX = 0,
+                        PositionY = 0
+                    });
+                }
+
+                var tryPaths = active.Append(path).ToArray();
+                var check = Api.Validate(tryPaths, tryModes.ToArray());
+
+                if (check != 0)
+                {
+                    Log.Verbose($"Main monitor in one step, variant \"{name}\": refused (code {check}).");
+                    continue;
+                }
+
+                var result = Api.Apply(tryPaths, tryModes.ToArray(), true);
+
+                if (result != 0)
+                {
+                    Log.Warning($"Main monitor in one step, variant \"{name}\": accepted on check but failed (code {result}); connecting in two steps.");
+                    return false;
+                }
+
+                Log.Write($"Virtual display {virtualDevice} connected as primary monitor in one step (variant \"{name}\", "
+                    + $"{VirtualDisplay.GetBounds(virtualDevice)}, {VirtualDisplay.GetRefreshRate(virtualDevice)} Hz, was {_saved?.Primary}).");
+                return true;
             }
 
-            modes.Add(new Api.ModeInfo
-            {
-                InfoType = Api.ModeTypeSource,
-                Id = path.Source.Id,
-                AdapterId = path.Source.AdapterId,
-                Width = (uint)target.Width,
-                Height = (uint)target.Height,
-                PixelFormat = Api.PixelFormat32Bpp,
-                PositionX = 0,
-                PositionY = 0
-            });
-
-            active.Add(path);
-            var result = Api.Apply(active.ToArray(), modes.ToArray(), true);
-
-            if (result != 0)
-            {
-                Log.Warning($"Main monitor in one step refused by Windows (code {result}); connecting in two steps.");
-                return false;
-            }
-
-            Log.Write($"Virtual display {virtualDevice} connected as primary monitor in one step ({target.Width}x{target.Height}, "
-                + $"{VirtualDisplay.GetRefreshRate(virtualDevice)} Hz, was {_saved?.Primary}).");
-            return true;
+            Log.Warning("Main monitor in one step refused by Windows in every variant; connecting in two steps.");
+            return false;
         }
         catch (Exception ex)
         {

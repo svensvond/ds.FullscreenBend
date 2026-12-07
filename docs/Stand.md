@@ -2,9 +2,10 @@
 
 ## Current state
 
-0.5.11.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
+0.5.11.1-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
 
-- 0.5.10 committed on dev; 0.5.11.0 built (no errors or warnings), in publish (07.12.); not tested live.
+- 0.5.11 committed on dev; 0.5.11.1 built (no errors or warnings), in publish (07.12.); not tested live.
+- 0.5.11.1: main monitor in one step was refused by Windows (code 87); now several variants are checked first.
 - 0.5.11: fix for the movable window showing only its frame after the driver reload (0.5.10); main monitor switched in the same step as connecting (one flicker).
 - 0.5.10: virtual display offers only the area's resolution (game cannot switch to a higher one); delay measurement removed, Hz stays in the title bar.
 - 0.5.9: virtual display with the refresh rate of the real monitor, shorter picture queue.
@@ -57,14 +58,6 @@ Next:
    - Should the program, for the game in the area, switch on the Windows compatibility setting "Vollbildoptimierungen" for its program file (Windows then runs exclusive full screen as a borderless window – no mode change, no black screens; a per-user setting, put back at Stop)? Works for many, not all games (Borderlands GOTY is DirectX 9 – to be tried).
    Answer:
 
-24. NEW Resolution: fixed or following the app (point bq)
-   - With "follows the app": should the area/window keep its size and the picture be scaled into it (A), or should the movable window take the app's size (B, larger window – made smaller if it does not fit on the monitor)?
-   Answer:
-
-25. NEW Resolution: fixed or following the app (point bq)
-   - Default: "fixed" (as in 0.5.10) or "follows the app"?
-   Answer:
-
 ## Details (0.4.3)
 
 ### FIX
@@ -108,8 +101,10 @@ bm) CHANGE "Take out" disabled for apps in exclusive full screen (Concept 2.1, P
    - Note: the program recognises exclusive full screen by what Windows reports ("Direct3D full screen running") plus the window covering the whole virtual display without border.
 
 bq) NEW Resolution: fixed or following the app (Concept 2.1, Plan 0.5.0 bf)
+   - Status: ready to build
    - What: a choice whether the resolution of the virtual display is fixed (the area's size, as in 0.5.10 – the app can only choose that one) or follows the app (the driver offers the usual resolutions again; when a game switches, the program takes the new resolution for picture, mouse and window places).
-   - Decided: both modes, selectable; the switch is on tab "Start" under "Verschiebbares Fenster".
+   - Decided: both modes, selectable; the switch is on tab "Start" under "Verschiebbares Fenster"; default "fixed".
+   - Decided: with "follows the app" the movable window grows (or shrinks) to the app's resolution; made smaller if it does not fit on the monitor.
 
 ai) NEW Releases on GitHub (Concept 2.2, Plan 0.5.0 ai)
    - Status: in progress – release workflow and pack script in branch dev; first real run only with a tag on main.

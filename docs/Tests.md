@@ -388,10 +388,10 @@ a3) Refresh rate in the title bar (0.5.9, 0.5.10)
    - Checked by me: builds without errors; not started.
    Result:
 
-a5) Main monitor in one step (0.5.11)
+a5) Main monitor in one step (0.5.11, 0.5.11.1)
    - Where: tab "Start", "Verschiebbares Fenster" and "Virtuelle Anzeige als Hauptmonitor" on.
    - Do: start the area; watch the screens; look into the log.
-   - Expected: the screen flickers once; the movable window shows the picture of the virtual display (not only its frame) and stays where it appeared; the virtual display is main monitor; in the log "connected as primary monitor in one step"; no "switching it off again".
+   - Expected: the screen flickers once; the movable window shows the picture of the virtual display (not only its frame) and stays where it appeared; the virtual display is main monitor; in the log "connected as primary monitor in one step (variant …)"; no "switching it off again". If it still flickers twice: the log lines "Main monitor in one step …" tell why.
    - Checked by me: builds without errors; not started.
    Result:
 

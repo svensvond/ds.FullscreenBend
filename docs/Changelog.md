@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.11.1-alpha
+
+### FIX
+
+1. FIX Main monitor in one step was refused by Windows (0.5.11, still two flickers): the program now checks several variants first and uses the first one Windows accepts; the log names it (or that every variant was refused).
+
 ## 0.5.11.0-alpha
 
 ### FIX

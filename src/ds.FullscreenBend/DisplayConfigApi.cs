@@ -13,6 +13,7 @@ internal static class DisplayConfigApi
     public const uint PathActive = 0x1;
     public const uint PixelFormat32Bpp = 4;
     public const uint SDC_USE_SUPPLIED_DISPLAY_CONFIG = 0x20;
+    public const uint SDC_VALIDATE = 0x40;
     public const uint SDC_APPLY = 0x80;
     public const uint SDC_SAVE_TO_DATABASE = 0x200;
     public const uint SDC_ALLOW_CHANGES = 0x400;
@@ -159,6 +160,13 @@ internal static class DisplayConfigApi
     public static int Apply(PathInfo[] paths, ModeInfo[] modes, bool save)
     {
         var flags = SDC_APPLY | SDC_USE_SUPPLIED_DISPLAY_CONFIG | SDC_ALLOW_CHANGES | (save ? SDC_SAVE_TO_DATABASE : 0);
+        return SetDisplayConfig((uint)paths.Length, paths, (uint)modes.Length, modes, flags);
+    }
+
+    // Checks a setup without applying it; 0 = Windows would accept it.
+    public static int Validate(PathInfo[] paths, ModeInfo[] modes)
+    {
+        var flags = SDC_VALIDATE | SDC_USE_SUPPLIED_DISPLAY_CONFIG | SDC_ALLOW_CHANGES;
         return SetDisplayConfig((uint)paths.Length, paths, (uint)modes.Length, modes, flags);
     }
 

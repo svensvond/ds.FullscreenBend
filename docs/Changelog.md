@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.8.2-alpha
+
+### FIX
+
+1. FIX Alt+Tab out of a full-screen game in the movable window: the game no longer comes back at once and jumps onto another monitor. It stays minimized while another program has the focus and comes back on the virtual display with a click into the movable window. A window minimized with its own button still comes back at once.
+
 ## 0.5.8.1-alpha
 
 ### FIX

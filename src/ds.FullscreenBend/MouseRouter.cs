@@ -68,6 +68,8 @@ internal sealed class MouseRouter : IDisposable
 
     public event Action<IntPtr>? WindowDraggedOut;
 
+    public event Action? AreaClicked;
+
     public void Install()
     {
         _hook = Native.SetWindowsHookEx(Native.WH_MOUSE_LL, _callback, Native.GetModuleHandle(null), 0);
@@ -139,6 +141,7 @@ internal sealed class MouseRouter : IDisposable
             return false;
 
         var target = Map(point, _layout.MirrorArea, _layout.VirtualBounds);
+        AreaClicked?.Invoke();
         _forwardUntil = Environment.TickCount64 + ForwardGraceMilliseconds;
         Jump(point, target, "click on the area without app focus, click repeated there");
 

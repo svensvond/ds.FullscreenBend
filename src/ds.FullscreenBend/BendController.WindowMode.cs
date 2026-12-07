@@ -1,6 +1,8 @@
 // Extras of the movable window: the taskbar of the virtual display is hidden and its work area set to the whole display,
-// every window there is kept maximized (over the taskbar's place) so the app fills the whole display, and a window that gets minimized comes back at
-// once. Checked again every second (Windows may show the taskbar again, e.g. after an Explorer restart); everything is
+// every window there is kept maximized (over the taskbar's place) so the app fills the whole display, and a window that is
+// minimized while it has the focus (its minimize button) comes back at once. A window that minimizes itself because
+// another program got the focus (a full-screen game on Alt+Tab) stays minimized until the next click into the movable
+// window. Before it comes back its place is set on the virtual display, so Windows never opens it on another monitor. Checked again every second (Windows may show the taskbar again, e.g. after an Explorer restart); everything is
 // given back when the area stops, switches to the strip or the program ends.
 // Depends on: Native, WindowFinder, DisplayLayout, Log.
 
@@ -36,6 +38,7 @@ internal sealed partial class BendController
 
     private readonly HashSet<IntPtr> _hiddenTaskbars = [];
     private readonly HashSet<IntPtr> _windowsInArea = [];
+    private readonly HashSet<IntPtr> _parked = [];
     private IntPtr _minimizeHook;
     private Native.WinEventProc? _minimizeProc;
 
@@ -63,6 +66,7 @@ internal sealed partial class BendController
         }
 
         _windowsInArea.Clear();
+        _parked.Clear();
 
         if (_savedWorkArea is { } saved)
         {
@@ -191,13 +195,57 @@ internal sealed partial class BendController
         if (objectId != 0 || !_windowsInArea.Contains(window) || _layout is not { Floating: true })
             return;
 
+        var foreground = Native.GetForegroundWindow();
+
+        if (foreground != window)
+        {
+            _parked.Add(window);
+            Log.Write($"Window 0x{window.ToInt64():X} on the virtual display minimized itself, \"{WindowFinder.GetTitle(foreground)}\" has the focus; it stays minimized until the next click into the movable window.");
+            return;
+        }
+
         Log.Write($"Window 0x{window.ToInt64():X} on the virtual display minimized; bringing it back (movable window).");
-        _ = RestoreSoonAsync(window);
+        _ = RestoreSoonAsync(window, 150);
     }
 
-    private static async Task RestoreSoonAsync(IntPtr window)
+    private void BringBackParked()
     {
-        await Task.Delay(150);
+        if (_parked.Count == 0 || _layout is not { Floating: true })
+            return;
+
+        foreach (var window in _parked)
+        {
+            if (!Native.IsIconic(window))
+                continue;
+
+            Log.Write($"Click into the movable window: window 0x{window.ToInt64():X} comes back.");
+            _ = RestoreSoonAsync(window, 0);
+        }
+
+        _parked.Clear();
+    }
+
+    private async Task RestoreSoonAsync(IntPtr window, int delay)
+    {
+        await Task.Delay(delay);
+
+        // Its restored place onto the virtual display first, so Windows does not open it on the monitor it came from.
+        if (_layout is { } layout)
+        {
+            var placement = new Native.WINDOWPLACEMENT { Length = System.Runtime.InteropServices.Marshal.SizeOf<Native.WINDOWPLACEMENT>() };
+
+            var bounds = layout.VirtualBounds;
+
+            if (Native.GetWindowPlacement(window, ref placement)
+                && !bounds.Contains((placement.NormalPosition.Left + placement.NormalPosition.Right) / 2, (placement.NormalPosition.Top + placement.NormalPosition.Bottom) / 2))
+            {
+                placement.NormalPosition = new Native.RECT { Left = bounds.Left, Top = bounds.Top, Right = bounds.Right, Bottom = bounds.Bottom };
+                placement.ShowCmd = Native.SW_SHOWMINIMIZED;
+                Native.SetWindowPlacement(window, ref placement);
+            }
+        }
+
         Native.ShowWindow(window, Native.SW_RESTORE);
+        Native.SetForegroundWindow(window);
     }
 }

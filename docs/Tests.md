@@ -373,3 +373,10 @@ a1) Monitor picture with monitor names (0.5.8)
    - Expected: each real monitor shows its name ("U32G4U", "E24q-30"), the virtual display "Virtuell" in the accent colour; on small monitors the name is smaller, never cut off; "4K" still bottom right.
    - Checked by me: builds without errors; names read on the PC (E24q-30, U32G4U); picture not looked at.
    Result:
+
+a2) Alt+Tab out of a full-screen game in the movable window (0.5.8.2)
+   - Where: tab "Start", "Verschiebbares Fenster" and "Virtuelle Anzeige als Hauptmonitor" on, target Borderlands in full screen.
+   - Do: start the area and the game; Alt+Tab to a local program, work there; click into the movable window; then minimize another app in the area with its own button.
+   - Expected: after Alt+Tab you are in the local program, the game stays minimized (the window shows the dark surface, no jumping onto the 4K monitor); the click into the window brings the game back in the area with focus; an app minimized with its button comes back at once.
+   - Checked by me: builds without errors; not live.
+   Result:

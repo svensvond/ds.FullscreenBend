@@ -336,6 +336,7 @@ internal sealed partial class BendController : IDisposable
 
             _mirrorWindow = new MirrorWindow(_layout);
             _mirrorWindow.WindowDraggedOut += OnWindowDraggedOut;
+            _mirrorWindow.AreaClicked += BringBackParked;
             _mirrorWindow.Show();
 
             if (config.Floating)

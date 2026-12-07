@@ -2,15 +2,15 @@
 
 ## Current state
 
-0.5.8.1-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
+0.5.8.2-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
 
-- 0.5.8 committed on dev; 0.5.8.1 built (no errors or warnings), in publish (07.12.); not tested live.
-- 0.5.8: monitor names in the monitor picture; 0.5.8.1: movable window no longer jumps into the corner with the main monitor switch.
+- 0.5.8.1 committed on dev; 0.5.8.2 built (no errors or warnings), in publish (07.12.); not tested live.
+- 0.5.8: monitor names in the monitor picture; 0.5.8.1: movable window no longer jumps into the corner with the main monitor switch; 0.5.8.2: Alt+Tab out of a full-screen game in the movable window works.
 - 0.5.7: monitor setup remembered before Start and put back at Stop (switched-off monitor stays off); main monitor switch with the newer Windows functions.
 - 0.5.5: log always English; game window jumping back stops after three times with a hint; movable window can be dragged while it is set up; new option "Virtuelle Anzeige als Hauptmonitor".
 
 Next:
-- Sven tests a1 (monitor names), xx (main monitor and switched-off monitor, with Borderlands), ww, vv, yy; then tt, uu, ss, rr, ll, oo, pp, qq, mm, nn, m, ee, kk, u, gg, hh, jj (and the open older ones).
+- Sven tests a2 (Alt+Tab), a1 (monitor names), xx (main monitor and switched-off monitor, with Borderlands), ww, vv, yy; then tt, uu, ss, rr, ll, oo, pp, qq, mm, nn, m, ee, kk, u, gg, hh, jj (and the open older ones).
 - README has an overview with Sven's pictures (not yet on GitHub: needs a push).
 - Open: own windows out of the captured picture, driver entry in the info, program file icon, configurable hotkeys, Explorer restart on resizing, automatic moving.
 
@@ -54,6 +54,14 @@ Next:
    - Is this what you mean: after a click that changes the monitors (Start, new size, "Virtuelle Anzeige als Hauptmonitor") the button stays pressed and the program does not react until the change is done, instead of showing the click and the busy animation at once?
    Answer:
 
+19. CHANGE Picture closer to real time (point bj)
+   - Build all three steps together – virtual display with the refresh rate of the monitor the area lies on, at most one picture waiting, delay measured in the log – or first only the measurement, to see where the time goes?
+   Answer:
+
+20. FIX Exclusive full screen paused on Alt+Tab (point bk)
+   - Should the program, for the game in the area, switch on the Windows compatibility setting "Vollbildoptimierungen" for its program file (Windows then runs exclusive full screen as a borderless window – no mode change, no black screens; a per-user setting, put back at Stop)? Works for many, not all games (Borderlands GOTY is DirectX 9 – to be tried).
+   Answer:
+
 ## Details (0.4.3)
 
 ### FIX
@@ -89,12 +97,24 @@ bh) FIX Button press freezes on monitor changes (Concept 2.1, Plan 0.5.0 aw)
    - Cause (likely): the program makes these monitor changes in the same step that draws the window, so it cannot draw anything until Windows is done.
    - Proposal: show the click and the busy animation first, then make the monitor changes in the background; the program stays movable and drawn meanwhile. Windows itself still freezes the screen briefly at each monitor change (the flicker) – that cannot be avoided.
 
-bi) FIX Alt+Tab out of a full-screen game: game jumps onto the 4K monitor (Concept 2.1, Plan 0.5.0 ax)
-   - What: with "Virtuelle Anzeige als Hauptmonitor" Borderlands runs in full screen in the area; after Alt+Tab out of it the game suddenly sits on the 4K monitor (no longer the main monitor); the movable window no longer reacts and shows the desktop and the taskbar of the virtual display (07.12., 0.5.8.1) – after the Alt+Tab nothing works any more.
-   - Wanted: Alt+Tab only leaves the game to get to a local program; the game stays in the area (full screen on the virtual display) and the movable window keeps showing it.
-   - Log (15:29): on Alt+Tab the game minimizes itself (full-screen games do that when they lose the focus). The movable window undoes every minimizing at once – so the game came back, took the focus again (Alt+Tab did not get out) and was maximized on the 4K monitor, where its old place was; then the program pulled it back three times for half a minute, the game hanging meanwhile.
+bj) CHANGE Picture closer to real time (Concept 2.1, Plan 0.5.0 ay)
+   - What: the mirrored picture lags behind (noticeable in games); it should come as close to real time as possible.
+   - Today (from the program): the virtual display runs at 60 Hz (fixed in the driver settings) – a new picture only every 16.7 ms, and games are held to 60 frames; the copy may wait behind up to three pictures; then Windows puts it on the real monitor with its next refresh. Estimate: about 2–3 pictures, i.e. 35–50 ms.
+   - Proposal: 1. virtual display with the refresh rate of the real monitor (e.g. 144 Hz) – the largest gain; 2. at most one picture waiting in the copy; 3. delay measured and written into the log (average per minute).
+   - Limit: real time exactly is not possible – the copy onto the real monitor always costs about one refresh of it (at 144 Hz about 7 ms). Estimate after the steps: about 10–15 ms.
+
+bl) FIX Old main monitor comes back while the area runs (Concept 2.1, Plan 0.5.0 ba)
    - Status: ready to build
-   - Proposal: a window that minimizes itself because another program got the focus (Alt+Tab, click outside) stays minimized and comes back on a click into the movable window; only a minimizing while it has the focus (its minimize button) is undone at once. When it comes back, its place is set on the virtual display first, so it never opens on the 4K monitor.
+   - What: with "Virtuelle Anzeige als Hauptmonitor" the U32G4U is main monitor again while the area still runs (07.12., 15:41, after the game paused its full screen); the virtual display is back at its old place left outside, the program does not notice – picture, mouse and windows then use wrong places.
+   - Cause: the program sets the switched layout only for the moment, not in the Windows monitor settings; at the next display mode change (the game leaving exclusive full screen) Windows brings back the layout it has saved – the old one.
+   - Proposal: while the area runs the switched layout is also saved in the Windows monitor settings (at Stop the remembered one is saved back, as today); and the program checks every second – if the old main monitor is back anyway, it switches again and logs it.
+
+bk) FIX Game holds the mouse, Alt+Tab blacks out all screens (Concept 2.1, Plan 0.5.0 az)
+   - What: Borderlands in the movable window with "Virtuelle Anzeige als Hauptmonitor" (07.12., 0.5.8.2): the mouse is caught in a spot Sven cannot see; Alt+Tab – and the Windows key just the same – turns all screens black for a moment; afterwards the window shows the desktop and the taskbar of the virtual display instead of the game.
+   - Log (15:35–15:36): the game kept the focus and held the mouse inside its picture; each time the mouse reached the edge of the virtual display the program put it onto the real monitor, and the game took it back at once – 669 times within a minute. The game did not minimize itself this time.
+   - Cause: the game runs in exclusive full screen; when it loses the focus it pauses that mode and Windows changes the display mode, which blanks all monitors.
+   - Decided: the program has to cope with exclusive full screen itself (not only advice for the game options).
+   - Proposal: 1. while the app in the area holds the mouse, the program no longer moves it out at the edge – out with Alt+Tab or the Windows key; 2. when the game pauses its full screen, the program puts everything right (mouse free, taskbar of the virtual display hidden, monitor setup checked) and the game waits; a click into the movable window brings it back in full screen; 3. black screens avoided only with the Windows setting in the open question.
 
 ai) NEW Releases on GitHub (Concept 2.2, Plan 0.5.0 ai)
    - Status: in progress – release workflow and pack script in branch dev; first real run only with a tag on main.

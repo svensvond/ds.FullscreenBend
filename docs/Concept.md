@@ -25,7 +25,7 @@ Any app (original case: a Citrix session in full screen) should only take a fixe
 ### 2.2 Releases and update
 
 - License: PolyForm Noncommercial 1.0.0, Copyright 2026 Deep Subsystem – free for private and non-profit use, nobody may earn money with the program; `LICENSE.txt` in the repository and next to the program. The driver keeps its MIT license (`driver\LICENSE.txt`).
-- Release: one ZIP per version (program, driver folder, license files) with a checksum file, as a release on GitHub (svensvond/ds.FullscreenBend, public); tag `v<version>`, release text from the changelog; alpha versions as pre-release.
+- Release: one ZIP per version (program, driver folder, license files) with a checksum file, as a release on GitHub (svensvond/ds.FullscreenBend, public); tag `v<version>`, release text from the changelog (all versions since the previous release); alpha versions as pre-release.
 - Update: the program asks GitHub for the newest release (no account, no token), compares it with its own version, shows the new version with its changes and installs it only after a click: download, check the checksum, stop the area, replace the program files, restart. Settings and log stay. The driver is not touched by the update. It looks at start and once a day ("Nach Updates suchen" in the settings, default on); a newer version shows "Update <version>" in the footer bar and a toast; pre-releases are always offered. ZIP as today (needs the .NET 8 Desktop Runtime), no installer: a small updater of our own replaces the files next to the exe.
 
 ## 3. Environment (found 03.12.2026)

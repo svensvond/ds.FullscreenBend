@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.3.1-alpha
+
+### FIX
+
+1. FIX Release text on GitHub: it lists the changes of every version since the previous release, not only those of its own version (versions never released, such as 0.5.0–0.5.2 in release 0.5.3, were missing – also in the update dialog).
+
 ## 0.5.3.0-alpha
 
 ### CHANGE

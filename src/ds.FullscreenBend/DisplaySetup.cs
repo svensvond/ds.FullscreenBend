@@ -64,8 +64,10 @@ internal static class DisplaySetup
         {
             var (paths, modes) = Api.QueryActive();
             var names = paths.Select(Api.SourceName).ToArray();
+            // A virtual display is never switched off here: after a driver reload Windows may give it a new name.
             var keep = Enumerable.Range(0, paths.Length)
-                .Where(i => saved.Targets.Contains(Api.TargetKey(paths[i])) || string.Equals(names[i], virtualDevice, StringComparison.OrdinalIgnoreCase))
+                .Where(i => saved.Targets.Contains(Api.TargetKey(paths[i])) || string.Equals(names[i], virtualDevice, StringComparison.OrdinalIgnoreCase)
+                    || VirtualDisplay.IsVirtual(names[i]))
                 .ToList();
 
             foreach (var dropped in Enumerable.Range(0, paths.Length).Except(keep))
@@ -128,6 +130,80 @@ internal static class DisplaySetup
         {
             Log.Error($"Changing the monitor setup failed: {ex}");
             return IsSwitched;
+        }
+    }
+
+    // Switches the virtual display on at 0,0 as primary monitor and moves the other monitors by its place, all in one
+    // change (one flicker). The main taskbar is handled by Arrange afterwards. Returns false if Windows refuses it.
+    public static bool ConnectAsPrimary(string virtualDevice, System.Drawing.Rectangle target, int refreshRate)
+    {
+        try
+        {
+            var (allPaths, allModes) = Api.QueryAll();
+            var active = allPaths.Where(path => (path.Flags & Api.PathActive) != 0).ToList();
+            var candidate = allPaths.Select(path => (Path: path, Found: true))
+                .FirstOrDefault(entry => (entry.Path.Flags & Api.PathActive) == 0 && entry.Path.Target.TargetAvailable != 0
+                    && string.Equals(Api.SourceName(entry.Path), virtualDevice, StringComparison.OrdinalIgnoreCase));
+
+            if (!candidate.Found)
+            {
+                Log.Verbose($"Main monitor in one step: no free path for {virtualDevice}; connecting in two steps.");
+                return false;
+            }
+
+            var modes = allModes.ToList();
+
+            for (var i = 0; i < modes.Count; i++)
+            {
+                if (modes[i].InfoType != Api.ModeTypeSource)
+                    continue;
+
+                var mode = modes[i];
+                mode.PositionX -= target.X;
+                mode.PositionY -= target.Y;
+                modes[i] = mode;
+            }
+
+            var path = candidate.Path;
+            path.Flags |= Api.PathActive;
+            path.Source.ModeInfoIdx = (uint)modes.Count;
+            path.Target.ModeInfoIdx = Api.InvalidModeIndex;
+
+            if (refreshRate > 0)
+            {
+                path.Target.RefreshNumerator = (uint)refreshRate;
+                path.Target.RefreshDenominator = 1;
+            }
+
+            modes.Add(new Api.ModeInfo
+            {
+                InfoType = Api.ModeTypeSource,
+                Id = path.Source.Id,
+                AdapterId = path.Source.AdapterId,
+                Width = (uint)target.Width,
+                Height = (uint)target.Height,
+                PixelFormat = Api.PixelFormat32Bpp,
+                PositionX = 0,
+                PositionY = 0
+            });
+
+            active.Add(path);
+            var result = Api.Apply(active.ToArray(), modes.ToArray(), true);
+
+            if (result != 0)
+            {
+                Log.Warning($"Main monitor in one step refused by Windows (code {result}); connecting in two steps.");
+                return false;
+            }
+
+            Log.Write($"Virtual display {virtualDevice} connected as primary monitor in one step ({target.Width}x{target.Height}, "
+                + $"{VirtualDisplay.GetRefreshRate(virtualDevice)} Hz, was {_saved?.Primary}).");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Log.Warning($"Main monitor in one step failed: {ex.Message}; connecting in two steps.");
+            return false;
         }
     }
 

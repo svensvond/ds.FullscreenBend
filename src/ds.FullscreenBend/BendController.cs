@@ -298,7 +298,15 @@ internal sealed partial class BendController : IDisposable
             if (DriverStuck)
                 SetDriverStuck(false);
 
-            VirtualDisplay.Connect(deviceName, DisplayLayout.GetVirtualTarget(physical, size, deviceName, config.MirrorOnLeft), _refreshRate);
+            var target = DisplayLayout.GetVirtualTarget(physical, size, deviceName, config.MirrorOnLeft);
+
+            // With "Hauptmonitor" connecting and the main monitor switch are one change (one flicker); the place of the
+            // movable window is taken before, since the switch moves all monitors.
+            if (config.MainMonitor && !DisplaySetup.IsSwitched)
+                TakeSetupPlace(config);
+
+            if (!config.MainMonitor || DisplaySetup.IsSwitched || !DisplaySetup.ConnectAsPrimary(deviceName, target, _refreshRate))
+                VirtualDisplay.Connect(deviceName, target, _refreshRate);
 
             var bounds = await WaitForBoundsAsync(deviceName, size);
 
@@ -428,7 +436,7 @@ internal sealed partial class BendController : IDisposable
 
     private void TakeSetupPlace(BendConfig config)
     {
-        if (_setupFrame == null)
+        if (_setupFrame == null || _setupFrame.Locked)
             return;
 
         _setupFrame.Locked = true;
@@ -595,7 +603,9 @@ internal sealed partial class BendController : IDisposable
                     break;
 
                 Report("StatusReload", size.Width, size.Height);
-                var reloaded = await WaitForModeAsync(size);
+                // The reload is done when the display offers only the new size (before that the old display is still
+                // there and goes away, possibly under another name).
+                var reloaded = await WaitForModeAsync(size, true) ?? await WaitForModeAsync(size);
 
                 if (reloaded != null)
                 {
@@ -661,15 +671,16 @@ internal sealed partial class BendController : IDisposable
         }
     }
 
-    private async Task<string?> WaitForModeAsync(Size size)
+    private async Task<string?> WaitForModeAsync(Size size, bool onlySize = false)
     {
-        for (var attempt = 0; attempt < 30; attempt++)
+        for (var attempt = 0; attempt < (onlySize ? 20 : 30); attempt++)
         {
             await Task.Delay(500);
 
             var deviceName = VirtualDisplay.FindDeviceName();
 
-            if (deviceName != null && VirtualDisplay.HasMode(deviceName, size.Width, size.Height, _refreshRate))
+            if (deviceName != null && VirtualDisplay.HasMode(deviceName, size.Width, size.Height, _refreshRate)
+                && (!onlySize || VirtualDisplay.OtherSizes(deviceName, size.Width, size.Height).Count == 0))
                 return deviceName;
         }
 

@@ -21,6 +21,12 @@ internal static class VirtualDisplay
         return null;
     }
 
+    public static bool IsVirtual(string deviceName)
+    {
+        return EnumerateDevices().Any(device => string.Equals(device.DeviceName, deviceName, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(device.DeviceString, AdapterName, StringComparison.OrdinalIgnoreCase));
+    }
+
     // refreshRate 0 = any.
     public static bool HasMode(string deviceName, int width, int height, int refreshRate = 0)
     {

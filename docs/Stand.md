@@ -2,9 +2,10 @@
 
 ## Current state
 
-0.5.10.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
+0.5.11.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
 
-- 0.5.9 committed on dev; 0.5.10.0 built (no errors or warnings), in publish (07.12.); not tested live.
+- 0.5.10 committed on dev; 0.5.11.0 built (no errors or warnings), in publish (07.12.); not tested live.
+- 0.5.11: fix for the movable window showing only its frame after the driver reload (0.5.10); main monitor switched in the same step as connecting (one flicker).
 - 0.5.10: virtual display offers only the area's resolution (game cannot switch to a higher one); delay measurement removed, Hz stays in the title bar.
 - 0.5.9: virtual display with the refresh rate of the real monitor, shorter picture queue.
 - 0.5.8: monitor names in the monitor picture; 0.5.8.1: movable window no longer jumps into the corner with the main monitor switch; 0.5.8.2: Alt+Tab out of a full-screen game in the movable window works; 0.5.8.3: main monitor switch stays while the area runs.
@@ -12,7 +13,7 @@
 - 0.5.5: log always English; game window jumping back stops after three times with a hint; movable window can be dragged while it is set up; new option "Virtuelle Anzeige als Hauptmonitor".
 
 Next:
-- Sven tests a4 (game resolution), a3 (refresh rate), a2 (Alt+Tab), a1 (monitor names), xx (main monitor and switched-off monitor, with Borderlands), ww, vv, yy; then tt, uu, ss, rr, ll, oo, pp, qq, mm, nn, m, ee, kk, u, gg, hh, jj (and the open older ones).
+- Sven tests a5 (main monitor in one step), a4 (game resolution), a3 (refresh rate), a2 (Alt+Tab), a1 (monitor names), xx (main monitor and switched-off monitor, with Borderlands), ww, vv, yy; then tt, uu, ss, rr, ll, oo, pp, qq, mm, nn, m, ee, kk, u, gg, hh, jj (and the open older ones).
 - README has an overview with Sven's pictures (not yet on GitHub: needs a push).
 - Open: own windows out of the captured picture, driver entry in the info, program file icon, configurable hotkeys, Explorer restart on resizing, automatic moving.
 
@@ -54,10 +55,6 @@ Next:
 
 20. FIX Exclusive full screen paused on Alt+Tab (point bk)
    - Should the program, for the game in the area, switch on the Windows compatibility setting "Vollbildoptimierungen" for its program file (Windows then runs exclusive full screen as a borderless window – no mode change, no black screens; a per-user setting, put back at Stop)? Works for many, not all games (Borderlands GOTY is DirectX 9 – to be tried).
-   Answer:
-
-23. NEW Resolution: fixed or following the app (point bq)
-   - Where does the choice go: A tab "Start" under "Verschiebbares Fenster" (switch "Auflösung folgt der Anwendung"), B tab "Einstellungen" (choice "Auflösung: fest / folgt der Anwendung")?
    Answer:
 
 24. NEW Resolution: fixed or following the app (point bq)
@@ -110,14 +107,9 @@ bm) CHANGE "Take out" disabled for apps in exclusive full screen (Concept 2.1, P
    - What: an app in exclusive full screen (e.g. Borderlands) cannot be taken out of the area – it puts itself back on its display; so the button "Take out" is greyed out while such an app runs in the area, the tooltip says why ("Vollbild-App – im Spiel auf Fenster stellen, um sie herauszulösen").
    - Note: the program recognises exclusive full screen by what Windows reports ("Direct3D full screen running") plus the window covering the whole virtual display without border.
 
-bn) CHANGE Main monitor set in the same step as the virtual display is connected (Concept 2.1, Plan 0.5.0 bc)
-   - Status: ready to build
-   - What: with "Virtuelle Anzeige als Hauptmonitor" the screen flickers twice at Start (connecting, then switching the main monitor); both in one step – it flickers only once.
-   - How: the virtual display is switched on, placed at the main monitor's place and made main monitor in one call of the newer Windows display functions, the other monitors moved along. If Windows refuses that, the two steps as today (log entry).
-
 bq) NEW Resolution: fixed or following the app (Concept 2.1, Plan 0.5.0 bf)
    - What: a choice whether the resolution of the virtual display is fixed (the area's size, as in 0.5.10 – the app can only choose that one) or follows the app (the driver offers the usual resolutions again; when a game switches, the program takes the new resolution for picture, mouse and window places).
-   - Decided: both modes, selectable by Sven.
+   - Decided: both modes, selectable; the switch is on tab "Start" under "Verschiebbares Fenster".
 
 ai) NEW Releases on GitHub (Concept 2.2, Plan 0.5.0 ai)
    - Status: in progress – release workflow and pack script in branch dev; first real run only with a tag on main.

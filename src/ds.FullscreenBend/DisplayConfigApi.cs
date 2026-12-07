@@ -8,7 +8,10 @@ namespace ds.FullscreenBend;
 
 internal static class DisplayConfigApi
 {
+    public const uint QDC_ALL_PATHS = 0x1;
     public const uint QDC_ONLY_ACTIVE_PATHS = 0x2;
+    public const uint PathActive = 0x1;
+    public const uint PixelFormat32Bpp = 4;
     public const uint SDC_USE_SUPPLIED_DISPLAY_CONFIG = 0x20;
     public const uint SDC_APPLY = 0x80;
     public const uint SDC_SAVE_TO_DATABASE = 0x200;
@@ -70,6 +73,7 @@ internal static class DisplayConfigApi
         [FieldOffset(8)] public LUID AdapterId;
         [FieldOffset(16)] public uint Width;
         [FieldOffset(20)] public uint Height;
+        [FieldOffset(24)] public uint PixelFormat;
         [FieldOffset(28)] public int PositionX;
         [FieldOffset(32)] public int PositionY;
     }
@@ -117,16 +121,27 @@ internal static class DisplayConfigApi
 
     public static (PathInfo[] Paths, ModeInfo[] Modes) QueryActive()
     {
+        return Query(QDC_ONLY_ACTIVE_PATHS);
+    }
+
+    // Also the possible paths of monitors that are off (not active).
+    public static (PathInfo[] Paths, ModeInfo[] Modes) QueryAll()
+    {
+        return Query(QDC_ALL_PATHS);
+    }
+
+    private static (PathInfo[] Paths, ModeInfo[] Modes) Query(uint queryFlags)
+    {
         for (var attempt = 0; attempt < 3; attempt++)
         {
-            var result = GetDisplayConfigBufferSizes(QDC_ONLY_ACTIVE_PATHS, out var pathCount, out var modeCount);
+            var result = GetDisplayConfigBufferSizes(queryFlags, out var pathCount, out var modeCount);
 
             if (result != 0)
                 throw new InvalidOperationException($"Reading the monitor setup failed (code {result}).");
 
             var paths = new PathInfo[pathCount];
             var modes = new ModeInfo[modeCount];
-            result = QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS, ref pathCount, paths, ref modeCount, modes, IntPtr.Zero);
+            result = QueryDisplayConfig(queryFlags, ref pathCount, paths, ref modeCount, modes, IntPtr.Zero);
 
             // 122 = buffer too small: the setup changed in between.
             if (result == 122)

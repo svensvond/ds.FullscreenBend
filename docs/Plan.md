@@ -248,7 +248,7 @@
 - ba) FIX Main monitor switch stays while the area runs (Concept 2.1) [built – test]
 - az) FIX Game that holds the mouse is no longer fought over at the edge (Concept 2.1) [waiting for decision]
 - bb) CHANGE "Take out" disabled for apps in exclusive full screen (Concept 2.1) [ready to build]
-- bc) CHANGE Main monitor switch together with connecting the virtual display – one flicker (Concept 2.1) [ready to build]
+- bc) CHANGE Main monitor switch together with connecting the virtual display – one flicker (Concept 2.1) [built – test]
 - bd) FIX Game with a higher resolution than the virtual display no longer breaks the area (Concept 2.1) [built – test]
 - be) CHANGE Delay measurement removed again (Concept 2.1) [built – test]
 - bf) NEW Resolution fixed or following the app, selectable (Concept 2.1) [waiting for decision]

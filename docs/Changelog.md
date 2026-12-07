@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.11.0-alpha
+
+### FIX
+
+1. FIX Movable window showed only its frame and the main monitor was not switched (0.5.10): after reloading the driver Windows creates the virtual display anew, sometimes under a new name; the program used the old one and switched the new one off as an unknown monitor. It now waits until the reload is done, and a virtual display is never switched off.
+
+### CHANGE
+
+1. CHANGE "Virtuelle Anzeige als Hauptmonitor": the virtual display is switched on and made main monitor in one step – the screen flickers once instead of twice. If Windows refuses that, the two steps as before (note in the log).
+
 ## 0.5.10.0-alpha
 
 ### FIX

@@ -1,5 +1,6 @@
 // Driver settings file (vdd_settings.xml) and reload through the driver's control pipe.
 // Writes the original resolutions plus exactly one resolution for the current share: the driver fails with long lists.
+// The refresh rate of the real monitor is added to the global refresh rates (the driver offers them for every resolution).
 // The original file is kept as vdd_settings.xml.before-fullscreenbend and is the base for every write.
 // Depends on: Log. Works without admin when the file is writable (default ACL of C:\ subfolders).
 
@@ -19,7 +20,7 @@ internal static class DriverConfig
 
     public static string FilePath => Path.Combine(GetDirectory(), FileName);
 
-    public static void Write(int width, int height, string defaultTemplate)
+    public static void Write(int width, int height, int refreshRate, string defaultTemplate)
     {
         var path = FilePath;
         var backup = path + BackupSuffix;
@@ -38,6 +39,17 @@ internal static class DriverConfig
             root.Add(resolutions);
         }
 
+        var global = root.Element("global");
+
+        if (global == null)
+        {
+            global = new XElement("global");
+            root.Add(global);
+        }
+
+        if (!global.Elements("g_refresh_rate").Any(rate => (int?)rate == refreshRate))
+            global.Add(new XElement("g_refresh_rate", refreshRate));
+
         var exists = resolutions.Elements("resolution")
             .Any(r => (int?)r.Element("width") == width && (int?)r.Element("height") == height);
 
@@ -46,11 +58,11 @@ internal static class DriverConfig
             resolutions.Add(new XElement("resolution",
                 new XElement("width", width),
                 new XElement("height", height),
-                new XElement("refresh_rate", 60)));
+                new XElement("refresh_rate", refreshRate)));
         }
 
         document.Save(path);
-        Log.Verbose($"{FileName}: original resolutions plus {width}x{height} ({path}).");
+        Log.Verbose($"{FileName}: original resolutions plus {width}x{height}, refresh rates plus {refreshRate} Hz ({path}).");
     }
 
     public static bool TryReload()

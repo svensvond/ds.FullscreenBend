@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.9.0-alpha
+
+### CHANGE
+
+1. CHANGE Picture closer to real time: the virtual display runs with the refresh rate of the real monitor the area lies on (e.g. 144 Hz instead of 60) – new pictures more often, games no longer held to 60 frames; at most one picture waits on the way to the screen. The delay is measured: the title bar of the movable window shows refresh rate and delay ("… · 144 Hz · 8 ms"), the log the average and maximum once a minute. If the driver does not offer the refresh rate, its own is used (warning in the log).
+
 ## 0.5.8.3-alpha
 
 ### FIX

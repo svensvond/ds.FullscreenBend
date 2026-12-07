@@ -1,7 +1,9 @@
 // Captures the virtual display with DXGI desktop duplication and draws it into the mirror window
 // through a flip-model swap chain. The frame stays on the GPU; only changed frames are presented. The buffers keep the
 // size the area had at start; a window resized meanwhile gets the picture stretched until the new size is applied.
-// The pointer is drawn as a separate alpha-blended quad.
+// The pointer is drawn as a separate alpha-blended quad. At most one picture waits for the screen (frame latency 1, two
+// buffers). The delay from the picture on the virtual display to its hand-over to the real monitor is measured: shown as
+// average per second (Stats, title bar of the movable window) and written into the log once a minute.
 // Depends on: Vortice.Direct3D11 / DXGI / D3DCompiler, DisplayLayout, PointerShape.
 
 using System.Runtime.InteropServices;
@@ -40,6 +42,15 @@ internal sealed class DesktopMirror : IDisposable
     private readonly Thread _thread;
     private volatile bool _running;
 
+    private long _framePresented;
+    private long _secondStart = System.Diagnostics.Stopwatch.GetTimestamp();
+    private double _secondDelay;
+    private int _secondFrames;
+    private long _minuteStart = System.Diagnostics.Stopwatch.GetTimestamp();
+    private double _minuteDelay;
+    private double _minuteMax;
+    private int _minuteFrames;
+
     private IDXGIFactory2? _factory;
     private IDXGIOutput1? _output;
     private ID3D11Device? _device;
@@ -74,6 +85,9 @@ internal sealed class DesktopMirror : IDisposable
         _windowHandle = windowHandle;
         _thread = new Thread(Run) { IsBackground = true, Name = "FullscreenBend capture", Priority = ThreadPriority.AboveNormal };
     }
+
+    // Average delay in ms and pictures per second over the last second; 0 while nothing changes.
+    public (double DelayMs, int Fps) Stats { get; private set; }
 
     public void Start()
     {
@@ -115,6 +129,9 @@ internal sealed class DesktopMirror : IDisposable
             [FeatureLevel.Level_11_0], out _device, out _context).CheckError();
         adapter.Dispose();
 
+        using (var dxgiDevice = _device!.QueryInterface<IDXGIDevice1>())
+            dxgiDevice.MaximumFrameLatency = 1;
+
         // Full size of the virtual display: a smaller window (smaller monitor, resizing) only scales the picture down.
         _bufferSize = _layout.VirtualBounds.Size;
         _swapChain = _factory!.CreateSwapChainForHwnd(_device, _windowHandle, new SwapChainDescription1
@@ -122,7 +139,7 @@ internal sealed class DesktopMirror : IDisposable
             Width = (uint)_bufferSize.Width,
             Height = (uint)_bufferSize.Height,
             Format = Format.B8G8R8A8_UNorm,
-            BufferCount = 3,
+            BufferCount = 2,
             BufferUsage = Usage.RenderTargetOutput,
             SampleDescription = new SampleDescription(1, 0),
             SwapEffect = SwapEffect.FlipDiscard,
@@ -245,6 +262,7 @@ internal sealed class DesktopMirror : IDisposable
                     {
                         using var frame = resource.QueryInterface<ID3D11Texture2D>();
                         CopyDesktop(frame);
+                        _framePresented = info.LastPresentTime;
                         changed = true;
                     }
 
@@ -394,6 +412,47 @@ internal sealed class DesktopMirror : IDisposable
         }
 
         _swapChain!.Present(0, PresentFlags.None);
+        Measure();
+    }
+
+    private void Measure()
+    {
+        var now = System.Diagnostics.Stopwatch.GetTimestamp();
+        var frequency = (double)System.Diagnostics.Stopwatch.Frequency;
+
+        if (_framePresented != 0)
+        {
+            var delay = (now - _framePresented) * 1000 / frequency;
+            _framePresented = 0;
+
+            if (delay is >= 0 and < 1000)
+            {
+                _secondDelay += delay;
+                _secondFrames++;
+                _minuteDelay += delay;
+                _minuteFrames++;
+                _minuteMax = Math.Max(_minuteMax, delay);
+            }
+        }
+
+        if (now - _secondStart >= frequency)
+        {
+            Stats = _secondFrames > 0 ? (_secondDelay / _secondFrames, (int)Math.Round(_secondFrames * frequency / (now - _secondStart))) : (0, 0);
+            _secondStart = now;
+            _secondDelay = 0;
+            _secondFrames = 0;
+        }
+
+        if (now - _minuteStart >= 60 * frequency)
+        {
+            if (_minuteFrames > 0)
+                Log.Write($"Picture delay last minute: average {_minuteDelay / _minuteFrames:0.0} ms, max {_minuteMax:0.0} ms, {_minuteFrames * frequency / (now - _minuteStart):0} pictures/s (virtual display {_layout.VirtualDeviceName}).");
+
+            _minuteStart = now;
+            _minuteDelay = 0;
+            _minuteMax = 0;
+            _minuteFrames = 0;
+        }
     }
 
     private unsafe void SetQuad(float left, float top, float right, float bottom)

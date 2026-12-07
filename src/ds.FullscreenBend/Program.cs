@@ -12,7 +12,7 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
-        if ((args.Length == 3 && args[0] == "--setup") || (args.Length == 1 && args[0] == "--uninstall"))
+        if ((args.Length is 3 or 4 && args[0] == "--setup") || (args.Length == 1 && args[0] == "--uninstall"))
             return DriverSetup.Run(args);
 
         using var instance = new Mutex(true, @"Local\ds.FullscreenBend", out var first);

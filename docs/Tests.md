@@ -380,3 +380,10 @@ a2) Alt+Tab out of a full-screen game in the movable window (0.5.8.2)
    - Expected: after Alt+Tab you are in the local program, the game stays minimized (the window shows the dark surface, no jumping onto the 4K monitor); the click into the window brings the game back in the area with focus; an app minimized with its button comes back at once.
    - Checked by me: builds without errors; not live.
    Result:
+
+a3) Refresh rate and picture delay (0.5.9)
+   - Where: tab "Start", "Verschiebbares Fenster" on; tab "Log".
+   - Do: start the area (the first start may reload the driver once); look at the title bar of the movable window; play a game or move a window in the area for a minute; look into the log.
+   - Expected: the title bar shows e.g. "FullscreenBend: 1920 × 1080 (Borderlands) · 144 Hz · 8 ms" – the refresh rate of the monitor the window lies on; the picture feels more direct than before; in the log "connected at …, 144 Hz" and once a minute "Picture delay last minute: average … ms, max … ms, … pictures/s".
+   - Checked by me: builds without errors; not started.
+   Result:

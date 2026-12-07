@@ -247,7 +247,11 @@
 - ax) FIX Alt+Tab out of a full-screen game in the area keeps the game there (Concept 2.1) [built – test]
 - ba) FIX Main monitor switch stays while the area runs (Concept 2.1) [built – test]
 - az) FIX Game that holds the mouse is no longer fought over at the edge (Concept 2.1) [waiting for decision]
-- ay) CHANGE Picture closer to real time: refresh rate of the real monitor, shorter queue, delay in the log (Concept 2.1) [waiting for decision]
+- bb) CHANGE "Take out" disabled for apps in exclusive full screen (Concept 2.1) [ready to build]
+- bc) CHANGE Main monitor switch together with connecting the virtual display – one flicker (Concept 2.1) [ready to build]
+- bd) FIX Game with a higher resolution than the virtual display no longer breaks the area (Concept 2.1) [waiting for decision]
+- be) CHANGE Picture delay measured end to end (Concept 2.1) [waiting for decision]
+- ay) CHANGE Picture closer to real time: refresh rate of the real monitor, shorter queue, delay in the log and the title bar (Concept 2.1) [built – test]
 - at) FIX A monitor switched off in Windows no longer turns on again (Concept 2.1) [built – test]
 
 

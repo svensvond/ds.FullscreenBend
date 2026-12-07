@@ -19,6 +19,7 @@ internal sealed class MirrorWindow : Form
     private static readonly int TaskbarCreatedMessage = (int)Native.RegisterWindowMessage("TaskbarCreated");
 
     private DesktopMirror? _mirror;
+
     private MouseRouter? _router;
     private WindowFade? _fade;
     private DropHighlightWindow? _highlight;
@@ -47,6 +48,8 @@ internal sealed class MirrorWindow : Form
     }
 
     public MouseRouter? Router => _router;
+
+    public (double DelayMs, int Fps) Stats => _mirror?.Stats ?? (0, 0);
 
     public event Action<IntPtr>? WindowDraggedOut;
 

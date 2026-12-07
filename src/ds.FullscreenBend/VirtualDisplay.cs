@@ -21,23 +21,25 @@ internal static class VirtualDisplay
         return null;
     }
 
-    public static bool HasMode(string deviceName, int width, int height)
+    // refreshRate 0 = any.
+    public static bool HasMode(string deviceName, int width, int height, int refreshRate = 0)
     {
         var mode = NewMode();
 
         for (var i = 0; Native.EnumDisplaySettings(deviceName, i, ref mode); i++)
         {
-            if (mode.PelsWidth == width && mode.PelsHeight == height)
+            if (mode.PelsWidth == width && mode.PelsHeight == height && (refreshRate == 0 || mode.DisplayFrequency == refreshRate))
                 return true;
         }
 
         return false;
     }
 
-    public static void Connect(string deviceName, Rectangle bounds)
+    public static void Connect(string deviceName, Rectangle bounds, int refreshRate = 0)
     {
         var mode = NewMode();
-        mode.Fields = Native.DM_POSITION | Native.DM_PELSWIDTH | Native.DM_PELSHEIGHT;
+        mode.Fields = Native.DM_POSITION | Native.DM_PELSWIDTH | Native.DM_PELSHEIGHT | (refreshRate > 0 ? Native.DM_DISPLAYFREQUENCY : 0);
+        mode.DisplayFrequency = refreshRate;
         mode.PositionX = bounds.X;
         mode.PositionY = bounds.Y;
         mode.PelsWidth = bounds.Width;
@@ -48,7 +50,7 @@ internal static class VirtualDisplay
         if (result != Native.DISP_CHANGE_SUCCESSFUL)
             throw new InvalidOperationException($"Connecting the virtual display failed (code {result}).");
 
-        Log.Write($"Virtual display {deviceName} connected at {bounds}.");
+        Log.Write($"Virtual display {deviceName} connected at {bounds}, {GetRefreshRate(deviceName)} Hz.");
     }
 
     public static void Disconnect(string deviceName)
@@ -68,6 +70,12 @@ internal static class VirtualDisplay
             return null;
 
         return new Rectangle(mode.PositionX, mode.PositionY, mode.PelsWidth, mode.PelsHeight);
+    }
+
+    public static int GetRefreshRate(string deviceName)
+    {
+        var mode = NewMode();
+        return Native.EnumDisplaySettings(deviceName, Native.ENUM_CURRENT_SETTINGS, ref mode) ? mode.DisplayFrequency : 0;
     }
 
     private static int ApplyMode(string deviceName, Native.DEVMODE mode)

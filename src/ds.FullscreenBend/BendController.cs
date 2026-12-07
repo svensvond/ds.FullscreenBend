@@ -39,6 +39,8 @@ internal sealed partial class BendController : IDisposable
     private bool _abandoned;
     private int _generation;
     private Size _lastSize;
+    private int _refreshRate;
+    private double _lastDelay;
     private BusyOverlay? _busyOverlay;
     private FloatingFrameWindow? _setupFrame;
 
@@ -189,7 +191,7 @@ internal sealed partial class BendController : IDisposable
         var size = GetVirtualSize(_config);
         Report("StatusRestart");
 
-        var ok = await Task.Run(() => DriverSetup.RunElevated(size.Width, size.Height));
+        var ok = await Task.Run(() => DriverSetup.RunElevated(size.Width, size.Height, _refreshRate));
 
         if (!ok)
         {
@@ -286,6 +288,9 @@ internal sealed partial class BendController : IDisposable
             if (config.Floating)
                 ShowSetupFrame(area, config, size);
 
+            // The virtual display runs with the refresh rate of the real monitor the area lies on: a new picture as often as
+            // that monitor can show one, and games are not held to 60 frames.
+            _refreshRate = DisplayLayout.GetRefreshRate(area);
             var deviceName = await EnsureDriverAsync(size);
 
             if (deviceName == null || generation != _generation)
@@ -294,7 +299,7 @@ internal sealed partial class BendController : IDisposable
             if (DriverStuck)
                 SetDriverStuck(false);
 
-            VirtualDisplay.Connect(deviceName, DisplayLayout.GetVirtualTarget(physical, size, deviceName, config.MirrorOnLeft));
+            VirtualDisplay.Connect(deviceName, DisplayLayout.GetVirtualTarget(physical, size, deviceName, config.MirrorOnLeft), _refreshRate);
 
             var bounds = await WaitForBoundsAsync(deviceName, size);
 
@@ -543,7 +548,7 @@ internal sealed partial class BendController : IDisposable
     {
         var wasActive = IsActive;
         var size = GetVirtualSize(_config);
-        var ok = await Task.Run(() => DriverSetup.RunElevated(size.Width, size.Height));
+        var ok = await Task.Run(() => DriverSetup.RunElevated(size.Width, size.Height, _refreshRate));
 
         Report(ok ? "StatusInstalled" : "StatusSetupFailed");
         DriverStateChanged?.Invoke();
@@ -578,7 +583,7 @@ internal sealed partial class BendController : IDisposable
     {
         var deviceName = VirtualDisplay.FindDeviceName();
 
-        if (deviceName != null && VirtualDisplay.HasMode(deviceName, size.Width, size.Height))
+        if (deviceName != null && VirtualDisplay.HasMode(deviceName, size.Width, size.Height, _refreshRate))
             return deviceName;
 
         if (deviceName != null && TryWriteConfig(size))
@@ -594,7 +599,15 @@ internal sealed partial class BendController : IDisposable
                 if (reloaded != null)
                     return reloaded;
 
-                Log.Warning($"Driver did not offer {size.Width}x{size.Height} after reload {attempt}: {DriverSetup.DescribeDevice()}.");
+                Log.Warning($"Driver did not offer {size.Width}x{size.Height} at {_refreshRate} Hz after reload {attempt}: {DriverSetup.DescribeDevice()}.");
+            }
+
+            // The size without the refresh rate is better than no area at all.
+            if (VirtualDisplay.FindDeviceName() is { } fallback && VirtualDisplay.HasMode(fallback, size.Width, size.Height))
+            {
+                Log.Warning($"Driver offers {size.Width}x{size.Height} but not {_refreshRate} Hz; using its own refresh rate.");
+                _refreshRate = 0;
+                return fallback;
             }
 
             SetDriverStuck(true);
@@ -612,7 +625,7 @@ internal sealed partial class BendController : IDisposable
 
         Report("StatusInstall");
 
-        var ok = await Task.Run(() => DriverSetup.RunElevated(size.Width, size.Height));
+        var ok = await Task.Run(() => DriverSetup.RunElevated(size.Width, size.Height, _refreshRate));
 
         if (!ok)
         {
@@ -628,11 +641,11 @@ internal sealed partial class BendController : IDisposable
         return deviceName;
     }
 
-    private static bool TryWriteConfig(Size size)
+    private bool TryWriteConfig(Size size)
     {
         try
         {
-            DriverConfig.Write(size.Width, size.Height, Path.Combine(AppContext.BaseDirectory, "driver", "vdd_settings.xml"));
+            DriverConfig.Write(size.Width, size.Height, _refreshRate, Path.Combine(AppContext.BaseDirectory, "driver", "vdd_settings.xml"));
             return true;
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
@@ -642,7 +655,7 @@ internal sealed partial class BendController : IDisposable
         }
     }
 
-    private static async Task<string?> WaitForModeAsync(Size size)
+    private async Task<string?> WaitForModeAsync(Size size)
     {
         for (var attempt = 0; attempt < 30; attempt++)
         {
@@ -650,7 +663,7 @@ internal sealed partial class BendController : IDisposable
 
             var deviceName = VirtualDisplay.FindDeviceName();
 
-            if (deviceName != null && VirtualDisplay.HasMode(deviceName, size.Width, size.Height))
+            if (deviceName != null && VirtualDisplay.HasMode(deviceName, size.Width, size.Height, _refreshRate))
                 return deviceName;
         }
 
@@ -706,7 +719,8 @@ internal sealed partial class BendController : IDisposable
         _floatingFrame.Show(_mirrorWindow);
     }
 
-    // "FullscreenBend: 1920 × 1080 (Notepad++)" – in brackets the app whose window really runs on the virtual display.
+    // "FullscreenBend: 1920 × 1080 (Notepad++) · 144 Hz · 8 ms" – in brackets the app whose window really runs on the
+    // virtual display, then its refresh rate and the picture delay (last measured value while nothing changes).
     private string FloatingCaption(BendConfig config)
     {
         if (_layout is not { } layout)
@@ -714,13 +728,22 @@ internal sealed partial class BendController : IDisposable
 
         var caption = $"FullscreenBend: {layout.VirtualBounds.Width} × {layout.VirtualBounds.Height}";
 
-        if (FindInArea(config, layout) is not { Count: > 0 } windows)
-            return caption;
+        if (FindInArea(config, layout) is { Count: > 0 } windows)
+        {
+            var (name, _) = WindowFinder.DescribeProgram(windows[0].Handle);
+            var app = name.Length > 0 ? name : windows[0].Process;
 
-        var (name, _) = WindowFinder.DescribeProgram(windows[0].Handle);
-        var app = name.Length > 0 ? name : windows[0].Process;
+            if (app.Length > 0)
+                caption += $" ({app})";
+        }
 
-        return app.Length > 0 ? $"{caption} ({app})" : caption;
+        if (VirtualDisplay.GetRefreshRate(layout.VirtualDeviceName) is > 0 and var rate)
+            caption += $"  ·  {rate} Hz";
+
+        if (_mirrorWindow?.Stats is { DelayMs: > 0 } stats)
+            _lastDelay = stats.DelayMs;
+
+        return _lastDelay > 0 ? $"{caption}  ·  {_lastDelay:0} ms" : caption;
     }
 
     private void UpdateFloatingCaption()

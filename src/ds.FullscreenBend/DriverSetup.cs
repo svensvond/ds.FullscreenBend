@@ -1,5 +1,5 @@
 // Elevated driver actions:
-// "--setup <width> <height>": writes the driver settings for this resolution, installs the Virtual Display Driver if missing,
+// "--setup <width> <height> [<refresh rate>]": writes the driver settings for this resolution, installs the Virtual Display Driver if missing,
 // otherwise restarts the device (also recovers a crashed driver whose control pipe does not answer).
 // "--uninstall": removes the device "Virtual Display Driver" (driver package and settings file stay).
 // Depends on: NativeSetup, DriverConfig, Log; driver files in <exe dir>\driver\.
@@ -16,9 +16,9 @@ internal static class DriverSetup
 
     // --- Called from the normal (non-elevated) program
 
-    public static bool RunElevated(int width, int height)
+    public static bool RunElevated(int width, int height, int refreshRate = 60)
     {
-        return RunElevated($"--setup {width} {height}");
+        return RunElevated($"--setup {width} {height} {(refreshRate > 0 ? refreshRate : 60)}");
     }
 
     public static bool RunUninstallElevated()
@@ -82,8 +82,9 @@ internal static class DriverSetup
 
             var width = int.Parse(args[1]);
             var height = int.Parse(args[2]);
+            var refreshRate = args.Length > 3 && int.TryParse(args[3], out var rate) ? rate : 60;
 
-            DriverConfig.Write(width, height, Path.Combine(DriverDirectory, "vdd_settings.xml"));
+            DriverConfig.Write(width, height, refreshRate, Path.Combine(DriverDirectory, "vdd_settings.xml"));
 
             if (!IsInstalled())
                 Install();

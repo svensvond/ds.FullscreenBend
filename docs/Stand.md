@@ -2,15 +2,16 @@
 
 ## Current state
 
-0.5.8.3-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
+0.5.9.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
 
-- 0.5.8.2 committed on dev; 0.5.8.3 built (no errors or warnings), in publish (07.12.); not tested live.
+- 0.5.8.3 committed on dev; 0.5.9.0 built (no errors or warnings), in publish (07.12.); not tested live.
+- 0.5.9: virtual display with the refresh rate of the real monitor, shorter picture queue, delay in the title bar and the log.
 - 0.5.8: monitor names in the monitor picture; 0.5.8.1: movable window no longer jumps into the corner with the main monitor switch; 0.5.8.2: Alt+Tab out of a full-screen game in the movable window works; 0.5.8.3: main monitor switch stays while the area runs.
 - 0.5.7: monitor setup remembered before Start and put back at Stop (switched-off monitor stays off); main monitor switch with the newer Windows functions.
 - 0.5.5: log always English; game window jumping back stops after three times with a hint; movable window can be dragged while it is set up; new option "Virtuelle Anzeige als Hauptmonitor".
 
 Next:
-- Sven tests a2 (Alt+Tab), a1 (monitor names), xx (main monitor and switched-off monitor, with Borderlands), ww, vv, yy; then tt, uu, ss, rr, ll, oo, pp, qq, mm, nn, m, ee, kk, u, gg, hh, jj (and the open older ones).
+- Sven tests a3 (refresh rate and delay), a2 (Alt+Tab), a1 (monitor names), xx (main monitor and switched-off monitor, with Borderlands), ww, vv, yy; then tt, uu, ss, rr, ll, oo, pp, qq, mm, nn, m, ee, kk, u, gg, hh, jj (and the open older ones).
 - README has an overview with Sven's pictures (not yet on GitHub: needs a push).
 - Open: own windows out of the captured picture, driver entry in the info, program file icon, configurable hotkeys, Explorer restart on resizing, automatic moving.
 
@@ -50,12 +51,16 @@ Next:
    - Which mark (http://127.0.0.1:8779/main-monitor.html): A taskbar strip at the bottom of the screen, B badge "Haupt" top left, C line "Hauptmonitor" under the name, D star top left, E Windows logo top left?
    Answer:
 
-19. CHANGE Picture closer to real time (point bj)
-   - Build all three steps together – virtual display with the refresh rate of the monitor the area lies on, at most one picture waiting, delay measured in the log – or first only the measurement, to see where the time goes?
-   Answer:
-
 20. FIX Exclusive full screen paused on Alt+Tab (point bk)
    - Should the program, for the game in the area, switch on the Windows compatibility setting "Vollbildoptimierungen" for its program file (Windows then runs exclusive full screen as a borderless window – no mode change, no black screens; a per-user setting, put back at Stop)? Works for many, not all games (Borderlands GOTY is DirectX 9 – to be tried).
+   Answer:
+
+21. FIX Game chooses a higher resolution than the virtual display (point bo)
+   - What should happen: A the program follows the game – the virtual display takes the game's resolution, the picture is scaled into the unchanged window (or area), the mouse fits again; B the game only gets the resolution of the virtual display to choose from (other resolutions no longer offered by the driver while the area runs)?
+   Answer:
+
+22. CHANGE Picture closer to real time – delay value (point bp)
+   - The delay measured so far is only the program's own part; for the real delay the program would put a tiny changing mark into the picture of the virtual display and time it until it appears in the window – may it do that (a few pixels in a corner, only while measuring)?
    Answer:
 
 ## Details (0.4.3)
@@ -95,18 +100,22 @@ bh) FIX Button press freezes on monitor changes (Concept 2.1, Plan 0.5.0 aw)
    - Decided: yes – window and buttons hang right on the activation (Start, main monitor switch, new size) until the monitor change is done.
    - Proposal: show the click and the busy animation first, then make the monitor changes in the background; the program stays movable and drawn meanwhile. Windows itself still freezes the screen briefly at each monitor change (the flicker) – that cannot be avoided.
 
-bj) CHANGE Picture closer to real time (Concept 2.1, Plan 0.5.0 ay)
-   - What: the mirrored picture lags behind (noticeable in games); it should come as close to real time as possible.
-   - Today (from the program): the virtual display runs at 60 Hz (fixed in the driver settings) – a new picture only every 16.7 ms, and games are held to 60 frames; the copy may wait behind up to three pictures; then Windows puts it on the real monitor with its next refresh. Estimate: about 2–3 pictures, i.e. 35–50 ms.
-   - Proposal: 1. virtual display with the refresh rate of the real monitor (e.g. 144 Hz) – the largest gain; 2. at most one picture waiting in the copy; 3. delay measured and written into the log (average per minute).
-   - Limit: real time exactly is not possible – the copy onto the real monitor always costs about one refresh of it (at 144 Hz about 7 ms). Estimate after the steps: about 10–15 ms.
+bm) CHANGE "Take out" disabled for apps in exclusive full screen (Concept 2.1, Plan 0.5.0 bb)
+   - Status: ready to build
+   - What: an app in exclusive full screen (e.g. Borderlands) cannot be taken out of the area – it puts itself back on its display; so the button "Take out" is greyed out while such an app runs in the area, the tooltip says why ("Vollbild-App – im Spiel auf Fenster stellen, um sie herauszulösen").
+   - Note: the program recognises exclusive full screen by what Windows reports ("Direct3D full screen running") plus the window covering the whole virtual display without border.
 
-bk) FIX Game holds the mouse, Alt+Tab blacks out all screens (Concept 2.1, Plan 0.5.0 az)
-   - What: Borderlands in the movable window with "Virtuelle Anzeige als Hauptmonitor" (07.12., 0.5.8.2): the mouse is caught in a spot Sven cannot see; Alt+Tab – and the Windows key just the same – turns all screens black for a moment; afterwards the window shows the desktop and the taskbar of the virtual display instead of the game.
-   - Log (15:35–15:36): the game kept the focus and held the mouse inside its picture; each time the mouse reached the edge of the virtual display the program put it onto the real monitor, and the game took it back at once – 669 times within a minute. The game did not minimize itself this time.
-   - Cause: the game runs in exclusive full screen; when it loses the focus it pauses that mode and Windows changes the display mode, which blanks all monitors.
-   - Decided: the program has to cope with exclusive full screen itself (not only advice for the game options).
-   - Proposal: 1. while the app in the area holds the mouse, the program no longer moves it out at the edge – out with Alt+Tab or the Windows key; 2. when the game pauses its full screen, the program puts everything right (mouse free, taskbar of the virtual display hidden, monitor setup checked) and the game waits; a click into the movable window brings it back in full screen; 3. black screens avoided only with the Windows setting in the open question.
+bn) CHANGE Main monitor set in the same step as the virtual display is connected (Concept 2.1, Plan 0.5.0 bc)
+   - Status: ready to build
+   - What: with "Virtuelle Anzeige als Hauptmonitor" the screen flickers twice at Start (connecting, then switching the main monitor); both in one step – it flickers only once.
+   - How: the virtual display is switched on, placed at the main monitor's place and made main monitor in one call of the newer Windows display functions, the other monitors moved along. If Windows refuses that, the two steps as today (log entry).
+
+bo) FIX Game in exclusive full screen with a higher resolution than the virtual display (Concept 2.1, Plan 0.5.0 bd)
+   - What: with Borderlands in exclusive full screen, choosing a higher resolution in the game than the virtual display has (07.12., 16:05: virtual display 1600 × 900) breaks the area.
+   - Cause (from the log, likely): in exclusive full screen the game switches the virtual display to its own resolution (the driver offers the usual ones, e.g. 1920 × 1080); the program keeps working with 1600 × 900 – picture, mouse and window places no longer fit; the program does not notice the change.
+
+bp) CHANGE Picture delay measured end to end (Concept 2.1, Plan 0.5.0 be)
+   - What: the delay in the title bar (0.5.9) shows only the program's own part – in the log 0.3–0.6 ms on average (07.12.); the wait of Windows before and after is missing, so the value says little.
 
 ai) NEW Releases on GitHub (Concept 2.2, Plan 0.5.0 ai)
    - Status: in progress – release workflow and pack script in branch dev; first real run only with a tag on main.

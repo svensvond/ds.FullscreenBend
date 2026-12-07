@@ -240,6 +240,8 @@
 - ap) NEW Option: virtual display as main monitor while the area runs (Concept 2.1) [built – test]
 - aq) CHANGE Movable window: frame and moving already while it is set up (Concept 2.1) [built – test]
 - ar) CHANGE Message "Neueste Version installiert" without full stop and with the version online (Concept 2.2) [built – test]
+- as) FIX Monitor picture shows the monitor names instead of numbers (Concept 2.1) [ready to build]
+- at) FIX A monitor switched off in Windows no longer turns on again (Concept 2.1) [built – test]
 
 
 ## Later

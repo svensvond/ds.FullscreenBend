@@ -266,8 +266,10 @@ internal sealed partial class BendController : IDisposable
             HoldWindows();
 
             // All sizes are worked out with the real primary monitor; the virtual display becomes primary again below.
-            if (PrimaryDisplay.IsSwitched)
-                PrimaryDisplay.Restore();
+            DisplaySetup.Remember();
+
+            if (DisplaySetup.IsSwitched && VirtualDisplay.FindDeviceName() is { } connected)
+                DisplaySetup.Arrange(connected, false);
 
             var physical = DisplayLayout.GetPhysicalBounds(config);
             var band = DisplayLayout.GetBand(physical);
@@ -316,12 +318,11 @@ internal sealed partial class BendController : IDisposable
 
             _lastSize = size;
 
-            if (config.MainMonitor && PrimaryDisplay.MakePrimary(deviceName))
-            {
-                physical = DisplayLayout.GetPhysicalBounds(config);
-                band = DisplayLayout.GetBand(physical);
-                bounds = VirtualDisplay.GetBounds(deviceName) ?? bounds;
-            }
+            // Connecting may have switched on a monitor that was off; with "Hauptmonitor" the virtual display becomes primary.
+            DisplaySetup.Arrange(deviceName, config.MainMonitor);
+            physical = DisplayLayout.GetPhysicalBounds(config);
+            band = DisplayLayout.GetBand(physical);
+            bounds = VirtualDisplay.GetBounds(deviceName) ?? bounds;
 
             StopWindows();
 
@@ -874,7 +875,7 @@ internal sealed partial class BendController : IDisposable
 
     private static void DisconnectVirtual()
     {
-        PrimaryDisplay.Restore();
+        DisplaySetup.Restore();
         VirtualWallpaper.Restore();
 
         var deviceName = VirtualDisplay.FindDeviceName();

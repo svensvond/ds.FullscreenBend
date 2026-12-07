@@ -85,7 +85,7 @@ internal sealed partial class BendController
 
     private async Task WatchAsync()
     {
-        PrimaryDisplay.KeepTaskbarHidden();
+        DisplaySetup.KeepTaskbarHidden();
 
         if (IsRunning && _layout is { Floating: true } floating)
         {

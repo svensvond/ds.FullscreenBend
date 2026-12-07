@@ -1,0 +1,286 @@
+// Monitor setup while the area runs. Before the first Start the setup is remembered (which monitors are on, their
+// positions, the main monitor) – also in a file, so it comes back at the next start after a crash. While the area runs
+// only the remembered monitors and the virtual display stay on (connecting the virtual display may switch on a monitor
+// that was off). With "Virtuelle Anzeige als Hauptmonitor" the virtual display becomes the primary monitor: the primary
+// monitor sits at 0,0, so all monitors are moved by its position; the main taskbar moves along and is hidden there.
+// At Stop exactly the remembered setup is put back.
+// Depends on: DisplayConfigApi, Native (FindWindow, ShowWindow, IsWindowVisible).
+
+using System.Runtime.InteropServices;
+using Api = ds.FullscreenBend.DisplayConfigApi;
+
+namespace ds.FullscreenBend;
+
+internal static class DisplaySetup
+{
+    private const int SW_HIDE = 0;
+    private const int SW_SHOWNA = 8;
+
+    private static readonly string StateFile = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ds.FullscreenBend", "monitors.txt");
+
+    private static Saved? _saved;
+    private static IntPtr _hiddenTaskbar;
+
+    private sealed record Saved(string Primary, Api.PathInfo[] Paths, Api.ModeInfo[] Modes, HashSet<string> Targets);
+
+    // The real primary monitor while the virtual display is primary; null otherwise.
+    public static string? HostDevice { get; private set; }
+
+    public static bool IsSwitched => HostDevice != null;
+
+    public static void Remember()
+    {
+        if (_saved != null)
+            return;
+
+        try
+        {
+            var (paths, modes) = Api.QueryActive();
+            var primary = paths.Select(path => (Path: path, Mode: SourceMode(path, modes)))
+                .FirstOrDefault(entry => entry.Mode is { PositionX: 0, PositionY: 0 }).Path;
+
+            _saved = new Saved(Api.SourceName(primary), paths, modes, paths.Select(Api.TargetKey).ToHashSet());
+            Write(_saved);
+            Log.Write($"Monitor setup remembered: {paths.Length} monitor(s) on, primary {_saved.Primary}.");
+        }
+        catch (Exception ex)
+        {
+            Log.Warning($"Remembering the monitor setup failed: {ex.Message}");
+        }
+    }
+
+    // Only the remembered monitors and the virtual display stay on; the primary monitor is the virtual display or the
+    // remembered one. Returns whether the virtual display is primary now.
+    public static bool Arrange(string virtualDevice, bool virtualPrimary)
+    {
+        if (_saved is not { } saved)
+            return false;
+
+        try
+        {
+            var (paths, modes) = Api.QueryActive();
+            var names = paths.Select(Api.SourceName).ToArray();
+            var keep = Enumerable.Range(0, paths.Length)
+                .Where(i => saved.Targets.Contains(Api.TargetKey(paths[i])) || string.Equals(names[i], virtualDevice, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            foreach (var dropped in Enumerable.Range(0, paths.Length).Except(keep))
+                Log.Warning($"Monitor {names[dropped]} was switched on by connecting the virtual display; switching it off again.");
+
+            var primaryName = virtualPrimary ? virtualDevice : saved.Primary;
+            var primary = keep.FirstOrDefault(i => string.Equals(names[i], primaryName, StringComparison.OrdinalIgnoreCase), -1);
+
+            if (primary < 0)
+            {
+                Log.Warning($"Main monitor: {primaryName} is not on.");
+                primary = keep.FirstOrDefault(i => string.Equals(names[i], saved.Primary, StringComparison.OrdinalIgnoreCase), -1);
+                virtualPrimary = false;
+            }
+
+            var (keptPaths, keptModes) = Select(paths, modes, keep);
+
+            if (primary >= 0 && SourceModeIndex(paths[primary]) is { } index && index < modes.Length)
+            {
+                var (dx, dy) = (modes[index].PositionX, modes[index].PositionY);
+
+                for (var i = 0; i < keptModes.Length; i++)
+                {
+                    if (keptModes[i].InfoType != Api.ModeTypeSource)
+                        continue;
+
+                    keptModes[i].PositionX -= dx;
+                    keptModes[i].PositionY -= dy;
+                }
+            }
+
+            var changed = keep.Count != paths.Length || !keptModes.SequenceEqual(modes);
+
+            if (changed)
+            {
+                var result = Api.Apply(keptPaths, keptModes, false);
+
+                if (result != 0)
+                {
+                    Log.Error($"Changing the monitor setup failed (code {result}).");
+                    return IsSwitched;
+                }
+            }
+
+            HostDevice = virtualPrimary ? saved.Primary : null;
+
+            if (virtualPrimary)
+            {
+                if (changed)
+                    Log.Write($"Virtual display {virtualDevice} is now the primary monitor (was {saved.Primary}).");
+
+                HideTaskbar();
+            }
+            else
+                ShowTaskbar();
+
+            return virtualPrimary;
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Changing the monitor setup failed: {ex}");
+            return IsSwitched;
+        }
+    }
+
+    // Puts back exactly the remembered setup (the virtual display is off then).
+    public static void Restore()
+    {
+        ShowTaskbar();
+        HostDevice = null;
+
+        var saved = _saved ?? Read();
+        _saved = null;
+
+        if (saved == null)
+            return;
+
+        var result = Api.Apply(saved.Paths, saved.Modes, true);
+
+        if (result == 0)
+            Log.Write($"Monitor setup put back ({saved.Paths.Length} monitor(s), primary {saved.Primary}).");
+        else
+            Log.Error($"Putting back the monitor setup failed (code {result}).");
+
+        TryDelete();
+    }
+
+    // The main taskbar sits on the primary monitor, now the virtual display; Explorer may show it again, so this is
+    // repeated while the area runs.
+    public static void KeepTaskbarHidden()
+    {
+        if (!IsSwitched)
+            return;
+
+        var taskbar = Native.FindWindow("Shell_TrayWnd", null);
+
+        if (taskbar != IntPtr.Zero && Native.IsWindowVisible(taskbar))
+            HideTaskbar();
+    }
+
+    private static void HideTaskbar()
+    {
+        var taskbar = Native.FindWindow("Shell_TrayWnd", null);
+
+        if (taskbar == IntPtr.Zero)
+            return;
+
+        Native.ShowWindow(taskbar, SW_HIDE);
+        _hiddenTaskbar = taskbar;
+    }
+
+    private static void ShowTaskbar()
+    {
+        if (_hiddenTaskbar == IntPtr.Zero)
+            return;
+
+        Native.ShowWindow(_hiddenTaskbar, SW_SHOWNA);
+        _hiddenTaskbar = IntPtr.Zero;
+    }
+
+
+    // --- Paths and modes
+
+    private static uint? SourceModeIndex(Api.PathInfo path)
+    {
+        return path.Source.ModeInfoIdx == Api.InvalidModeIndex ? null : path.Source.ModeInfoIdx;
+    }
+
+    private static Api.ModeInfo? SourceMode(Api.PathInfo path, Api.ModeInfo[] modes)
+    {
+        return SourceModeIndex(path) is { } index && index < modes.Length ? modes[index] : null;
+    }
+
+    // The chosen paths with only the modes they use, indexes renumbered.
+    private static (Api.PathInfo[] Paths, Api.ModeInfo[] Modes) Select(Api.PathInfo[] paths, Api.ModeInfo[] modes, List<int> keep)
+    {
+        if (keep.Count == paths.Length)
+            return (paths.ToArray(), modes.ToArray());
+
+        var newModes = new List<Api.ModeInfo>();
+        var mapped = new Dictionary<uint, uint>();
+
+        uint Map(uint index)
+        {
+            if (index == Api.InvalidModeIndex || index >= modes.Length)
+                return Api.InvalidModeIndex;
+
+            if (!mapped.TryGetValue(index, out var newIndex))
+            {
+                newIndex = (uint)newModes.Count;
+                newModes.Add(modes[index]);
+                mapped[index] = newIndex;
+            }
+
+            return newIndex;
+        }
+
+        var newPaths = keep.Select(i =>
+        {
+            var path = paths[i];
+            path.Source.ModeInfoIdx = Map(path.Source.ModeInfoIdx);
+            path.Target.ModeInfoIdx = Map(path.Target.ModeInfoIdx);
+            return path;
+        }).ToArray();
+
+        return (newPaths, newModes.ToArray());
+    }
+
+
+    // --- State file
+
+    private static void Write(Saved saved)
+    {
+        try
+        {
+            File.WriteAllLines(StateFile,
+            [
+                saved.Primary,
+                Convert.ToBase64String(MemoryMarshal.AsBytes(saved.Paths.AsSpan())),
+                Convert.ToBase64String(MemoryMarshal.AsBytes(saved.Modes.AsSpan()))
+            ]);
+        }
+        catch (Exception ex)
+        {
+            Log.Warning($"Writing {StateFile} failed: {ex.Message}");
+        }
+    }
+
+    private static Saved? Read()
+    {
+        try
+        {
+            if (!File.Exists(StateFile))
+                return null;
+
+            var lines = File.ReadAllLines(StateFile);
+            var paths = MemoryMarshal.Cast<byte, Api.PathInfo>(Convert.FromBase64String(lines[1])).ToArray();
+            var modes = MemoryMarshal.Cast<byte, Api.ModeInfo>(Convert.FromBase64String(lines[2])).ToArray();
+
+            Log.Write("Monitor setup from the last run found (the program did not stop normally); putting it back.");
+            return new Saved(lines[0], paths, modes, paths.Select(Api.TargetKey).ToHashSet());
+        }
+        catch (Exception ex)
+        {
+            Log.Warning($"Reading {StateFile} failed: {ex.Message}");
+            TryDelete();
+            return null;
+        }
+    }
+
+    private static void TryDelete()
+    {
+        try
+        {
+            File.Delete(StateFile);
+        }
+        catch
+        {
+        }
+    }
+}

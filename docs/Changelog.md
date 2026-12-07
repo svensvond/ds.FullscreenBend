@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.2.0-alpha
+
+### CHANGE
+
+1. CHANGE "Jetzt prüfen" is in the info dialog (click on the logo or the version) instead of the settings: next to "Changelog"; the result shows next to the version – "Neueste Version" or "Update <version>", a click on it opens the update dialog.
+
 ## 0.5.1.0-alpha
 
 ### NEW

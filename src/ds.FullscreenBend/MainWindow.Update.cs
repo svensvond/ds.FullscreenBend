@@ -1,9 +1,9 @@
-// Update from inside the program: with "Nach Updates suchen" on, it looks for a newer release at start and once a day,
-// "Jetzt prüfen" looks at once (also with the switch off) and tells the result;
-// a newer version shows "Update <version>" in the footer bar and a toast. A click opens the dialog with its changes;
+// Update from inside the program: with "Nach Updates suchen" on, it looks for a newer release at start and once a day;
+// "Jetzt prüfen" in the info dialog looks at once (also with the switch off) and shows the result there; a newer
+// version shows "Update <version>" in the footer bar and a toast. A click opens the dialog with its changes;
 // "Jetzt aktualisieren" downloads and checks it, stops the area, exits and lets the updater replace the files and
 // restart. After the restart a toast tells whether the update worked.
-// Depends on: Updater, UpdateWindow, AppSettings, Texts, MainWindow.xaml (UpdateButton, UpdateText).
+// Depends on: Updater, UpdateWindow, InfoWindows, AppSettings, Texts, MainWindow.xaml (UpdateButton, UpdateText).
 
 using Wpf = System.Windows;
 using WpfThreading = System.Windows.Threading;
@@ -21,7 +21,6 @@ internal partial class MainWindow
     private void WireUpdates()
     {
         UpdateButton.Click += async (_, _) => await OfferUpdateAsync();
-        CheckNowButton.Click += async (_, _) => await CheckForUpdateAsync(true);
         _updateTimer.Tick += async (_, _) => await CheckForUpdateAsync();
         _updateTimer.Start();
 
@@ -51,12 +50,15 @@ internal partial class MainWindow
         await CheckForUpdateAsync();
     }
 
-    private async Task CheckForUpdateAsync(bool manual = false)
+    private void ShowInfo()
+    {
+        InfoWindows.ShowInfo(this, _version, _update, () => CheckForUpdateAsync(true), () => _ = OfferUpdateAsync());
+    }
+
+    private async Task<(UpdateInfo? Update, bool Failed)> CheckForUpdateAsync(bool manual = false)
     {
         if (!manual && !_settings.CheckUpdates || _updating)
-            return;
-
-        CheckNowButton.IsEnabled = false;
+            return (_update, false);
 
         try
         {
@@ -67,11 +69,11 @@ internal partial class MainWindow
                 if (manual)
                     ShowStatus(Texts.Get("UpdateNone", Updater.CurrentVersion));
 
-                return;
+                return (null, false);
             }
 
             if (!manual && !_settings.CheckUpdates)
-                return;
+                return (null, false);
 
             var isNew = _update?.Version != update.Version;
             _update = update;
@@ -83,6 +85,8 @@ internal partial class MainWindow
                 Log.Write($"Newer version found: {update.Tag}.");
                 ShowStatus(Texts.Get("UpdateAvailable", update.Version));
             }
+
+            return (update, false);
         }
         catch (Exception ex)
         {
@@ -90,10 +94,8 @@ internal partial class MainWindow
 
             if (manual)
                 ShowStatus(Texts.Get("UpdateCheckFailed", ex.Message));
-        }
-        finally
-        {
-            CheckNowButton.IsEnabled = true;
+
+            return (null, true);
         }
     }
 

@@ -103,8 +103,8 @@ internal partial class MainWindow : Wpf.Window
         QuitButton.Click += (_, _) => Exit();
         ApplyButton.Click += (_, _) => ApplyChanges();
         ResetButton.Click += (_, _) => ResetChanges();
-        LogoImage.MouseLeftButtonUp += (_, _) => InfoWindows.ShowInfo(this, _version);
-        VersionBadge.MouseLeftButtonUp += (_, _) => InfoWindows.ShowInfo(this, _version);
+        LogoImage.MouseLeftButtonUp += (_, _) => ShowInfo();
+        VersionBadge.MouseLeftButtonUp += (_, _) => ShowInfo();
         var (versionNumber, versionTag) = InfoWindows.SplitVersion(_version);
         VersionNumberText.Text = "v" + versionNumber;
         VersionTagText.Text = versionTag.ToLowerInvariant();
@@ -233,8 +233,6 @@ internal partial class MainWindow : Wpf.Window
         UpdatesLabel.Text = Texts.Get("CheckUpdates");
         UpdatesLabel.ToolTip = Texts.Get("CheckUpdatesTip");
         UpdatesSwitch.ToolTip = Texts.Get("CheckUpdatesTip");
-        CheckNowButton.Content = Texts.Get("CheckNow");
-        CheckNowButton.ToolTip = Texts.Get("CheckNowTip");
         UpdateButton.ToolTip = Texts.Get("UpdateBadgeTip");
 
         if (_update is { } update)

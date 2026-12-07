@@ -2,9 +2,10 @@
 
 ## Current state
 
-0.5.11.3-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
+0.5.11.4-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
 
-- 0.5.11.2 committed on dev; 0.5.11.3 built (no errors or warnings), in publish (07.12.); not tested live.
+- 0.5.11.3 committed on dev (game comes back after resizing, tested by Sven); 0.5.11.4 built (no errors or warnings), in publish (07.12.); not tested live.
+- 0.5.11.4: movable window no longer jumps onto the virtual display after resizing with the main monitor switch.
 - 0.5.11.3: after resizing the movable window the apps of the area are brought back onto the new virtual display (variant C).
 - 0.5.11.2: frame no longer on the virtual display while it is set up; driver offers only the refresh rate of the monitor the window lies on (Windows chooses it itself in the one-step switch).
 - 0.5.11: fix for the movable window showing only its frame after the driver reload (0.5.10); main monitor switched in the same step as connecting (one flicker).

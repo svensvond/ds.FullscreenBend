@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.11.4-alpha
+
+### FIX
+
+1. FIX Movable window jumped mostly onto the virtual display after resizing with "Virtuelle Anzeige als Hauptmonitor": the place was worked out while Windows still reported the old monitor list; the program now waits for the new one.
+
 ## 0.5.11.3-alpha
 
 ### FIX

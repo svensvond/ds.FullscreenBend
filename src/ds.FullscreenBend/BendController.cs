@@ -274,7 +274,14 @@ internal sealed partial class BendController : IDisposable
             DisplaySetup.Remember();
 
             if (DisplaySetup.IsSwitched && VirtualDisplay.FindDeviceName() is { } connected)
+            {
                 DisplaySetup.Arrange(connected, false);
+
+                // The monitor list of Windows Forms is only renewed when the display change message has been handled;
+                // until then the positions below would be worked out with the old main monitor.
+                await Task.Delay(300);
+                Log.Verbose($"Main monitor back to {Screen.PrimaryScreen?.DeviceName} at {Screen.PrimaryScreen?.Bounds} before the new size.");
+            }
 
             var physical = DisplayLayout.GetPhysicalBounds(config);
             var band = DisplayLayout.GetBand(physical);

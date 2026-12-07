@@ -85,6 +85,9 @@ internal sealed partial class BendController
 
     private async Task WatchAsync()
     {
+        if (IsRunning && _layout is { } current)
+            DisplaySetup.KeepPrimary(current.VirtualDeviceName);
+
         DisplaySetup.KeepTaskbarHidden();
 
         if (IsRunning && _layout is { Floating: true } floating)

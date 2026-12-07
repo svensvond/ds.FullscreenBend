@@ -2,10 +2,10 @@
 
 ## Current state
 
-0.5.8.2-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
+0.5.8.3-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
 
-- 0.5.8.1 committed on dev; 0.5.8.2 built (no errors or warnings), in publish (07.12.); not tested live.
-- 0.5.8: monitor names in the monitor picture; 0.5.8.1: movable window no longer jumps into the corner with the main monitor switch; 0.5.8.2: Alt+Tab out of a full-screen game in the movable window works.
+- 0.5.8.2 committed on dev; 0.5.8.3 built (no errors or warnings), in publish (07.12.); not tested live.
+- 0.5.8: monitor names in the monitor picture; 0.5.8.1: movable window no longer jumps into the corner with the main monitor switch; 0.5.8.2: Alt+Tab out of a full-screen game in the movable window works; 0.5.8.3: main monitor switch stays while the area runs.
 - 0.5.7: monitor setup remembered before Start and put back at Stop (switched-off monitor stays off); main monitor switch with the newer Windows functions.
 - 0.5.5: log always English; game window jumping back stops after three times with a hint; movable window can be dragged while it is set up; new option "Virtuelle Anzeige als Hauptmonitor".
 
@@ -50,10 +50,6 @@ Next:
    - Which mark (http://127.0.0.1:8779/main-monitor.html): A taskbar strip at the bottom of the screen, B badge "Haupt" top left, C line "Hauptmonitor" under the name, D star top left, E Windows logo top left?
    Answer:
 
-18. FIX Button press freezes on monitor changes (point bh)
-   - Is this what you mean: after a click that changes the monitors (Start, new size, "Virtuelle Anzeige als Hauptmonitor") the button stays pressed and the program does not react until the change is done, instead of showing the click and the busy animation at once?
-   Answer:
-
 19. CHANGE Picture closer to real time (point bj)
    - Build all three steps together – virtual display with the refresh rate of the monitor the area lies on, at most one picture waiting, delay measured in the log – or first only the measurement, to see where the time goes?
    Answer:
@@ -95,6 +91,8 @@ bg) NEW Monitor picture: mark the main monitor (Concept 2.1, Plan 0.5.0 av)
 bh) FIX Button press freezes on monitor changes (Concept 2.1, Plan 0.5.0 aw)
    - What: on changes that make the system hang for a moment (connecting the virtual display, main monitor switch) the button feels stuck right on the click.
    - Cause (likely): the program makes these monitor changes in the same step that draws the window, so it cannot draw anything until Windows is done.
+   - Status: ready to build
+   - Decided: yes – window and buttons hang right on the activation (Start, main monitor switch, new size) until the monitor change is done.
    - Proposal: show the click and the busy animation first, then make the monitor changes in the background; the program stays movable and drawn meanwhile. Windows itself still freezes the screen briefly at each monitor change (the flicker) – that cannot be avoided.
 
 bj) CHANGE Picture closer to real time (Concept 2.1, Plan 0.5.0 ay)
@@ -102,12 +100,6 @@ bj) CHANGE Picture closer to real time (Concept 2.1, Plan 0.5.0 ay)
    - Today (from the program): the virtual display runs at 60 Hz (fixed in the driver settings) – a new picture only every 16.7 ms, and games are held to 60 frames; the copy may wait behind up to three pictures; then Windows puts it on the real monitor with its next refresh. Estimate: about 2–3 pictures, i.e. 35–50 ms.
    - Proposal: 1. virtual display with the refresh rate of the real monitor (e.g. 144 Hz) – the largest gain; 2. at most one picture waiting in the copy; 3. delay measured and written into the log (average per minute).
    - Limit: real time exactly is not possible – the copy onto the real monitor always costs about one refresh of it (at 144 Hz about 7 ms). Estimate after the steps: about 10–15 ms.
-
-bl) FIX Old main monitor comes back while the area runs (Concept 2.1, Plan 0.5.0 ba)
-   - Status: ready to build
-   - What: with "Virtuelle Anzeige als Hauptmonitor" the U32G4U is main monitor again while the area still runs (07.12., 15:41, after the game paused its full screen); the virtual display is back at its old place left outside, the program does not notice – picture, mouse and windows then use wrong places.
-   - Cause: the program sets the switched layout only for the moment, not in the Windows monitor settings; at the next display mode change (the game leaving exclusive full screen) Windows brings back the layout it has saved – the old one.
-   - Proposal: while the area runs the switched layout is also saved in the Windows monitor settings (at Stop the remembered one is saved back, as today); and the program checks every second – if the old main monitor is back anyway, it switches again and logs it.
 
 bk) FIX Game holds the mouse, Alt+Tab blacks out all screens (Concept 2.1, Plan 0.5.0 az)
    - What: Borderlands in the movable window with "Virtuelle Anzeige als Hauptmonitor" (07.12., 0.5.8.2): the mouse is caught in a spot Sven cannot see; Alt+Tab – and the Windows key just the same – turns all screens black for a moment; afterwards the window shows the desktop and the taskbar of the virtual display instead of the game.

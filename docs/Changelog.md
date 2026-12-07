@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.8.3-alpha
+
+### FIX
+
+1. FIX "Virtuelle Anzeige als Hauptmonitor": Windows no longer brings back the old main monitor while the area runs (e.g. when a game leaves its full screen) – the switched layout is now also saved in the Windows monitor settings, and if the old main monitor comes back anyway the program switches again within seconds. At Stop the old layout is saved back as before.
+
 ## 0.5.8.2-alpha
 
 ### FIX

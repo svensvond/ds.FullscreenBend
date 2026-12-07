@@ -346,10 +346,10 @@ ww) Game window jumping back (0.5.5)
    - Checked by me: builds without errors; not live.
    Result:
 
-xx) Virtual display as main monitor, monitor setup kept (0.5.5, 0.5.7, 0.5.8.1)
+xx) Virtual display as main monitor, monitor setup kept (0.5.5, 0.5.7, 0.5.8.1, 0.5.8.3)
    - Where: tab "Start", switch "Virtuelle Anzeige als Hauptmonitor" (below "Verschiebbares Fenster"); one monitor switched off in the Windows display settings.
    - Do: switch it on, start the area (once at the side, once as movable window); start Borderlands in full screen; look at the Windows display settings; move the movable window; stop; switch off while running; save as .fb and load again.
-   - Expected: while running the virtual display is monitor "main display" in the Windows settings, the game opens in the area, no taskbar in the area; the movable window appears where it belongs and stays there (no jump into a corner; two flickers while setting up are normal), the monitor picture shows the same place; after Stop (and after switching off) the 4K monitor is the main monitor again with its taskbar, all monitors at their old places; the switched-off monitor stays off the whole time (in the log at most "switched on by connecting … switching it off again"); the switch is stored in the .fb.
+   - Expected: while running the virtual display is monitor "main display" in the Windows settings, the game opens in the area, no taskbar in the area; the movable window appears where it belongs and stays there (no jump into a corner; two flickers while setting up are normal), the monitor picture shows the same place; after Stop (and after switching off) the 4K monitor is the main monitor again with its taskbar, all monitors at their old places; the virtual display stays main monitor the whole run, also after Alt+Tab out of a full-screen game (if Windows switches back, the log shows "switching back" and it is main monitor again within seconds); the switched-off monitor stays off the whole time (in the log at most "switched on by connecting … switching it off again"); the switch is stored in the .fb.
    - Checked by me: builds without errors; reading the monitor setup checked on the PC (layout of the data matches); switching not live (changes the Windows monitor layout).
    Result:
 

@@ -3,7 +3,9 @@
 // only the remembered monitors and the virtual display stay on (connecting the virtual display may switch on a monitor
 // that was off). With "Virtuelle Anzeige als Hauptmonitor" the virtual display becomes the primary monitor: the primary
 // monitor sits at 0,0, so all monitors are moved by its position; the main taskbar moves along and is hidden there.
-// At Stop exactly the remembered setup is put back.
+// The switched layout is also saved in the Windows monitor settings, since Windows brings back its saved layout at the
+// next display mode change (a game leaving exclusive full screen); if the old main monitor is back anyway, it is
+// switched again. At Stop exactly the remembered setup is put back and saved.
 // Depends on: DisplayConfigApi, Native (FindWindow, ShowWindow, IsWindowVisible).
 
 using System.Runtime.InteropServices;
@@ -21,6 +23,7 @@ internal static class DisplaySetup
 
     private static Saved? _saved;
     private static IntPtr _hiddenTaskbar;
+    private static DateTime _lastSwitchBack;
 
     private sealed record Saved(string Primary, Api.PathInfo[] Paths, Api.ModeInfo[] Modes, HashSet<string> Targets);
 
@@ -98,7 +101,7 @@ internal static class DisplaySetup
 
             if (changed)
             {
-                var result = Api.Apply(keptPaths, keptModes, false);
+                var result = Api.Apply(keptPaths, keptModes, true);
 
                 if (result != 0)
                 {
@@ -126,6 +129,20 @@ internal static class DisplaySetup
             Log.Error($"Changing the monitor setup failed: {ex}");
             return IsSwitched;
         }
+    }
+
+    // Checked every second while the area runs: Windows may have brought back the old main monitor.
+    public static void KeepPrimary(string virtualDevice)
+    {
+        if (!IsSwitched || VirtualDisplay.GetBounds(virtualDevice) is not { } bounds || bounds.Location == System.Drawing.Point.Empty)
+            return;
+
+        if (DateTime.UtcNow - _lastSwitchBack < TimeSpan.FromSeconds(5))
+            return;
+
+        _lastSwitchBack = DateTime.UtcNow;
+        Log.Warning($"Windows made {HostDevice} the primary monitor again (virtual display now at {bounds.X},{bounds.Y}); switching back.");
+        Arrange(virtualDevice, true);
     }
 
     // Puts back exactly the remembered setup (the virtual display is off then).

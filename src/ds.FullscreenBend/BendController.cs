@@ -264,6 +264,10 @@ internal sealed partial class BendController : IDisposable
         {
             _config = config;
             var wasRunning = _mirrorWindow != null;
+
+            // A new size reloads the driver: Windows removes the virtual display meanwhile and moves its windows to the
+            // main monitor; they are brought back afterwards.
+            var carried = wasRunning && _layout is { } oldLayout ? FindInArea(config, oldLayout).Select(window => window.Handle).ToList() : [];
             HoldWindows();
 
             // All sizes are worked out with the real primary monitor; the virtual display becomes primary again below.
@@ -371,7 +375,9 @@ internal sealed partial class BendController : IDisposable
             HideBusy();
             StartWatching();
 
-            if (config.HasTarget && config.AutoMove)
+            if (CarryBack(carried))
+                ReportActive();
+            else if (config.HasTarget && config.AutoMove)
                 _ = FetchWindowAsync(config, moveWindow ? 60 : 3);
             else
                 ReportActive();
@@ -388,6 +394,31 @@ internal sealed partial class BendController : IDisposable
         {
             HideBusy();
         }
+    }
+
+    // Windows that ran in the area before the new size are placed on the new virtual display.
+    private bool CarryBack(List<IntPtr> handles)
+    {
+        if (_layout is not { } layout || handles.Count == 0)
+            return false;
+
+        var any = false;
+
+        foreach (var handle in handles)
+        {
+            if (!Native.IsWindow(handle))
+            {
+                Log.Warning($"Window 0x{handle.ToInt64():X} from the area is gone after the new size (app closed or crashed).");
+                continue;
+            }
+
+            Log.Write($"Bringing window 0x{handle.ToInt64():X} back onto the new virtual display (now at {DescribeWindow(handle)}, "
+                + $"visible {Native.IsWindowVisible(handle)}, minimized {Native.IsIconic(handle)}).");
+            _ = PlaceWindowAsync(handle, layout, true);
+            any = true;
+        }
+
+        return any;
     }
 
     private void HoldWindows()

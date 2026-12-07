@@ -388,6 +388,13 @@ a3) Refresh rate in the title bar (0.5.9, 0.5.10)
    - Checked by me: builds without errors; not started.
    Result:
 
+a6) Resizing the movable window with a game in it (0.5.11.3)
+   - Where: tab "Start", "Verschiebbares Fenster" on; Borderlands running in the area (once in exclusive full screen, once windowed).
+   - Do: drag the window larger and let go; wait until it is set up again.
+   - Expected: the game comes back into the window at the new size; in the log "Bringing window … back onto the new virtual display" with its place and state. If it does not come back: the log line tells whether the game was gone (crashed) or where it was.
+   - Checked by me: builds without errors; not started.
+   Result:
+
 a5) Main monitor in one step (0.5.11 – 0.5.11.2)
    - Where: tab "Start", "Verschiebbares Fenster" and "Virtuelle Anzeige als Hauptmonitor" on.
    - Do: start the area; watch the screens; look into the log.

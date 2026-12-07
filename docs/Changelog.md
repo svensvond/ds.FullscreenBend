@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.11.3-alpha
+
+### FIX
+
+1. FIX Resizing the movable window threw the app out: a new size reloads the driver, and Windows moves the windows of the virtual display to the main monitor meanwhile. The program now remembers the windows in the area and brings exactly these back onto the new virtual display (before, it searched by name and did not find the game again). The log says where each window was and whether it still exists. A game in exclusive full screen may still not survive the change.
+
 ## 0.5.11.2-alpha
 
 ### FIX

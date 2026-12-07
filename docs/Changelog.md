@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.8.0-alpha
+
+### FIX
+
+1. FIX Monitor picture: instead of numbers that did not match the Windows numbering, each monitor shows its name (e.g. "U32G4U", "E24q-30"), the virtual display "Virtuell"; the name is made smaller on small monitors.
+
 ## 0.5.7.0-alpha
 
 ### FIX

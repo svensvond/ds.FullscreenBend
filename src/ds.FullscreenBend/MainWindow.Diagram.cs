@@ -1,13 +1,13 @@
 // Monitor picture on the "Operation" tab: the real monitors and the virtual one (outside on the chosen side) as monitors
-// with frame and stand on a desk edge, each in its real aspect ratio at one common scale, the number big in the middle
-// (hidden when it does not fit); the virtual monitor orange and dashed, a cable runs from it to the area.
+// with frame and stand on a desk edge, each in its real aspect ratio at one common scale, the monitor name in the middle
+// ("U32G4U", the virtual one "Virtuell"; smaller or hidden when it does not fit); the virtual monitor orange and dashed, a cable runs from it to the area.
 // Strip: drag the white handle = share of the width (arrow keys after a click on it, or the mouse wheel: 1 %); drag the
 // area onto a half of any real monitor = that monitor and side. Movable window: the window is drawn where it lies, on
 // any real monitor; dragging it sets a new position (it stays inside the monitor and follows the mouse back at once;
 // over another monitor it moves there, made smaller if it does not fit); while the movable window runs, the real window
 // follows at once. Every change is saved and applied when letting go.
 // The real monitors stay put while the share changes.
-// Depends on: DisplayLayout, VirtualDisplay, BendController, AppTheme, Theme.xaml.
+// Depends on: DisplayLayout, DisplayConfigApi (monitor names), VirtualDisplay, BendController, AppTheme, Theme.xaml.
 
 using Wpf = System.Windows;
 using WpfControls = System.Windows.Controls;
@@ -300,13 +300,13 @@ internal partial class MainWindow
         double Outer(Size size) => size.Width * scale + 2 * FrameSide;
 
         var x = realsLeft;
-        var number = 2;
+        var names = DisplayConfigApi.MonitorNames();
         _picScreens.Clear();
 
         foreach (var (name, screen) in hostScreens)
         {
             var outer = new Wpf.Rect(x, bottom - (screen.Height * scale + FrameSide + FrameBottom), Outer(screen.Size), screen.Height * scale + FrameSide + FrameBottom);
-            var label = screen == primary ? "1" : (number++).ToString();
+            var label = names.TryGetValue(name, out var model) ? model : "Monitor";
             AddMonitor(outer, label, false, screen.Width >= 3840 ? "4K" : null);
 
             var inner = new Wpf.Rect(outer.Left + FrameSide, outer.Top + FrameSide, outer.Width - 2 * FrameSide, outer.Height - FrameSide - FrameBottom);
@@ -318,7 +318,7 @@ internal partial class MainWindow
         var virtualHeight = virtualSize.Height * scale + FrameSide + FrameBottom;
         var virtualLeft = _edit.MirrorOnLeft ? realsLeft - Gap - virtualOuterWidth : x;
         var virtualOuter = new Wpf.Rect(virtualLeft, bottom - virtualHeight, virtualOuterWidth, virtualHeight);
-        AddMonitor(virtualOuter, number.ToString(), true, null);
+        AddMonitor(virtualOuter, Texts.Get("VirtualName"), true, null);
 
         _picScale = scale;
 
@@ -434,7 +434,7 @@ internal partial class MainWindow
         AddShape(desk, -10, deskTop);
     }
 
-    private void AddMonitor(Wpf.Rect outer, string number, bool isVirtual, string? sub)
+    private void AddMonitor(Wpf.Rect outer, string name, bool isVirtual, string? sub)
     {
         var screen = new WpfMedia.LinearGradientBrush
         {
@@ -482,12 +482,15 @@ internal partial class MainWindow
         var innerWidth = outer.Width - 2 * FrameSide;
         var innerHeight = outer.Height - FrameSide - FrameBottom;
 
-        if (innerWidth >= 30 && innerHeight >= 40)
+        // The name as large as it fits across the screen (at most 24, below 10 it is left out).
+        var fontSize = Math.Min(24, (innerWidth - 8) / Math.Max(1, name.Length * 0.62));
+
+        if (fontSize >= 10 && innerHeight >= 30)
         {
             var text = new WpfControls.TextBlock
             {
-                Text = number,
-                FontSize = 40,
+                Text = name,
+                FontSize = fontSize,
                 FontWeight = Wpf.FontWeights.Bold,
                 Foreground = isVirtual ? Accent() : Brush("#66FFFFFF"),
                 Width = innerWidth,
@@ -496,7 +499,7 @@ internal partial class MainWindow
             };
 
             WpfControls.Panel.SetZIndex(text, 20);
-            AddShape(text, outer.Left + FrameSide, outer.Top + FrameSide + (innerHeight - 53) / 2);
+            AddShape(text, outer.Left + FrameSide, outer.Top + FrameSide + (innerHeight - fontSize * 1.33) / 2);
         }
 
         if (sub != null)

@@ -366,3 +366,10 @@ zz) "Neueste Version installiert" with the version online (0.5.6)
    - Expected: message "Neueste Version installiert (0.5.6.0) – online: 0.5.3.0" without full stop at the end; in the info dialog next to the version "Neueste Version – online: 0.5.3.0".
    - Checked by me: builds without errors; not started.
    Result:
+
+a1) Monitor picture with monitor names (0.5.8)
+   - Where: tab "Start", monitor picture.
+   - Do: look at the picture, stopped and running; switch "Verschiebbares Fenster" on and off.
+   - Expected: each real monitor shows its name ("U32G4U", "E24q-30"), the virtual display "Virtuell" in the accent colour; on small monitors the name is smaller, never cut off; "4K" still bottom right.
+   - Checked by me: builds without errors; names read on the PC (E24q-30, U32G4U); picture not looked at.
+   Result:

@@ -1,6 +1,6 @@
 // Windows display configuration (QueryDisplayConfig / SetDisplayConfig): the active monitors with their positions,
 // changed together in one step without touching monitors that are switched off.
-// Depends on: nothing.
+// Depends on: Log.
 
 using System.Runtime.InteropServices;
 
@@ -17,6 +17,9 @@ internal static class DisplayConfigApi
     public const uint InvalidModeIndex = 0xFFFFFFFF;
 
     private const uint GetSourceName = 1;
+    private const uint GetTargetName = 2;
+
+    private static (DateTime Time, Dictionary<string, string> Names) _names = (DateTime.MinValue, []);
 
     [StructLayout(LayoutKind.Sequential)]
     public struct LUID
@@ -81,6 +84,22 @@ internal static class DisplayConfigApi
         [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string ViewGdiDeviceName;
     }
 
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct TargetDeviceName
+    {
+        public uint Type;
+        public uint Size;
+        public LUID AdapterId;
+        public uint Id;
+        public uint Flags;
+        public uint OutputTechnology;
+        public ushort ManufactureId;
+        public ushort ProductCodeId;
+        public uint ConnectorInstance;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)] public string MonitorFriendlyDeviceName;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string MonitorDevicePath;
+    }
+
     [DllImport("user32.dll")]
     private static extern int GetDisplayConfigBufferSizes(uint flags, out uint pathCount, out uint modeCount);
 
@@ -92,6 +111,9 @@ internal static class DisplayConfigApi
 
     [DllImport("user32.dll")]
     private static extern int DisplayConfigGetDeviceInfo(ref SourceDeviceName request);
+
+    [DllImport("user32.dll")]
+    private static extern int DisplayConfigGetDeviceInfo(ref TargetDeviceName request);
 
     public static (PathInfo[] Paths, ModeInfo[] Modes) QueryActive()
     {
@@ -137,6 +159,39 @@ internal static class DisplayConfigApi
         };
 
         return DisplayConfigGetDeviceInfo(ref request) == 0 ? request.ViewGdiDeviceName ?? "" : "";
+    }
+
+    // Monitor name ("U32G4U") per device ("\\.\DISPLAY2"), read again at most every 2 s (the monitor picture is drawn often).
+    public static Dictionary<string, string> MonitorNames()
+    {
+        if (DateTime.UtcNow - _names.Time < TimeSpan.FromSeconds(2))
+            return _names.Names;
+
+        var names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        try
+        {
+            foreach (var path in QueryActive().Paths)
+            {
+                var request = new TargetDeviceName
+                {
+                    Type = GetTargetName,
+                    Size = (uint)Marshal.SizeOf<TargetDeviceName>(),
+                    AdapterId = path.Target.AdapterId,
+                    Id = path.Target.Id
+                };
+
+                if (DisplayConfigGetDeviceInfo(ref request) == 0 && !string.IsNullOrWhiteSpace(request.MonitorFriendlyDeviceName))
+                    names.TryAdd(SourceName(path), request.MonitorFriendlyDeviceName.Trim());
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Verbose($"Reading the monitor names failed: {ex.Message}");
+        }
+
+        _names = (DateTime.UtcNow, names);
+        return names;
     }
 
     public static string TargetKey(PathInfo path)

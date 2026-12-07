@@ -1,4 +1,5 @@
-# Packs publish\ into a release ZIP with checksum and release notes (from docs\Changelog.md).
+# Packs publish\ into a release ZIP with checksum and release notes (from docs\Changelog.md: every version since the
+# previous release tag, so versions never released are not lost).
 # Output: tmp\release\ds.FullscreenBend-<version>.zip, .zip.sha256, notes.md
 # Run build.cmd first. Used by .github\workflows\release.yml, also runs locally.
 
@@ -28,20 +29,56 @@ if (-not (Test-Path (Join-Path $publish 'ds.FullscreenBend.exe'))) {
 }
 
 
-# --- Release notes: section "## <version>" of the changelog
+# --- Release notes: all changelog sections since the previous release tag (versions never released are included)
+
+function Get-Number([string]$text) {
+    $parsed = $null
+    if ([version]::TryParse(($text.Trim().TrimStart('v') -replace '-.*$', ''), [ref]$parsed)) { return $parsed }
+    return $null
+}
+
+$current = Get-Number $version
+$previous = $null
+
+foreach ($tag in (git -C $root tag -l 'v*')) {
+    $number = Get-Number $tag
+    if ($number -and $number -lt $current -and (-not $previous -or $number -gt $previous)) { $previous = $number }
+}
 
 $changelog = Get-Content (Join-Path $root 'docs\Changelog.md') -Encoding UTF8
-$start = [Array]::IndexOf($changelog, "## $version")
-if ($start -lt 0) { throw "Section '## $version' not found in docs\Changelog.md." }
+$sections = New-Object System.Collections.Generic.List[object]
+$section = $null
+
+foreach ($line in $changelog) {
+    if ($line -match '^## (.+)$') {
+        $number = Get-Number $Matches[1]
+        $wanted = $number -and $number -le $current -and ($(if ($previous) { $number -gt $previous } else { $number -eq $current }))
+        $section = if ($wanted) { [pscustomobject]@{ Title = $Matches[1].Trim(); Lines = New-Object System.Collections.Generic.List[string] } } else { $null }
+        if ($section) { $sections.Add($section) }
+        continue
+    }
+
+    if ($section) { $section.Lines.Add($line) }
+}
+
+if ($sections.Count -eq 0 -or $sections[0].Title -ne $version) { throw "Section '## $version' not found at the top of docs\Changelog.md." }
 
 $notes = New-Object System.Collections.Generic.List[string]
-for ($i = $start + 1; $i -lt $changelog.Count; $i++) {
-    if ($changelog[$i] -match '^## ') { break }
-    $notes.Add($changelog[$i])
+
+foreach ($entry in $sections) {
+    if ($sections.Count -gt 1) {
+        $notes.Add("## $($entry.Title)")
+        foreach ($line in $entry.Lines) { $notes.Add(($line -replace '^### ', '#### ')) }
+    }
+    else {
+        foreach ($line in $entry.Lines) { $notes.Add($line) }
+    }
 }
 
 $notesText = ($notes -join "`n").Trim()
 if (-not $notesText) { throw "Section '## $version' in docs\Changelog.md is empty." }
+
+if ($previous) { Write-Host "Release notes: versions after $previous up to $current ($($sections.Count) sections)." }
 
 
 # --- ZIP without debug symbols, checksum

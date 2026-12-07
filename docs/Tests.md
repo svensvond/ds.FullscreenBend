@@ -310,3 +310,10 @@ rr) Update from inside the program (0.5.0–0.5.3)
    - Expected: toast "Version … ist verfügbar" and an orange "Update …" next to the version; dialog with installed/new version and the changes; after the click the program ends, restarts after a few seconds with the new version (footer) and the toast "Auf Version … aktualisiert"; settings unchanged. Switch off: the hint disappears; on: it comes back. "Updates prüfen": "Prüfe …" next to the version, then "Neueste Version" or "Update …" (click → update dialog), plus the toast; in the settings only the switch, no button. Without internet: automatic check only a warning in the log, "Jetzt prüfen" shows "Prüfen fehlgeschlagen" and a toast.
    - Checked by me: builds without errors; the GitHub API now lists release v0.4.14.0-alpha with ZIP and checksum (names as expected); program not started.
    Result:
+
+ss) Release text with all versions since the previous release (0.5.3.1)
+   - Where: GitHub → Releases; update dialog in the program.
+   - Do: replace the text of release 0.5.3 with `tmpelease-notes-0.5.3.0.md`; at the next release look at its text.
+   - Expected: release 0.5.3 shows 0.5.3, 0.5.2, 0.5.1 and 0.5.0 each with its heading; the next release shows every version since 0.5.3; a single version keeps the old form without a version heading. The update dialog shows the same text.
+   - Checked by me: ran the pack script locally – the notes contain 0.5.3 down to 0.5.0 with headings.
+   Result:

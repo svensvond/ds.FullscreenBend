@@ -2,10 +2,10 @@
 
 ## Current state
 
-0.5.8.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
+0.5.8.1-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
 
-- 0.5.7 committed on dev; 0.5.8.0 built (no errors or warnings), in publish (07.12.); not tested live.
-- 0.5.8: monitor picture shows the monitor names instead of numbers.
+- 0.5.8 committed on dev; 0.5.8.1 built (no errors or warnings), in publish (07.12.); not tested live.
+- 0.5.8: monitor names in the monitor picture; 0.5.8.1: movable window no longer jumps into the corner with the main monitor switch.
 - 0.5.7: monitor setup remembered before Start and put back at Stop (switched-off monitor stays off); main monitor switch with the newer Windows functions.
 - 0.5.5: log always English; game window jumping back stops after three times with a hint; movable window can be dragged while it is set up; new option "Virtuelle Anzeige als Hauptmonitor".
 
@@ -46,6 +46,14 @@ Next:
    - Since 0.4.13 the movable window can no longer land on the virtual display. Mark our windows anyway as "not to be captured" (safe against any self-mirroring, but missing in your screenshots and screen sharing), or leave it?
    Answer:
 
+17. NEW Monitor picture: mark the main monitor (point bg)
+   - Which mark (http://127.0.0.1:8779/main-monitor.html): A taskbar strip at the bottom of the screen, B badge "Haupt" top left, C line "Hauptmonitor" under the name, D star top left, E Windows logo top left?
+   Answer:
+
+18. FIX Button press freezes on monitor changes (point bh)
+   - Is this what you mean: after a click that changes the monitors (Start, new size, "Virtuelle Anzeige als Hauptmonitor") the button stays pressed and the program does not react until the change is done, instead of showing the click and the busy animation at once?
+   Answer:
+
 ## Details (0.4.3)
 
 ### FIX
@@ -71,6 +79,22 @@ ap) FIX Own windows out of the captured picture (Concept 2.1, Plan 0.4.7 aj)
    - Note: then they are also missing in screenshots and screen sharing (Teams, Snipping Tool) – a black or empty spot.
 
 ### NEW
+
+bg) NEW Monitor picture: mark the main monitor (Concept 2.1, Plan 0.5.0 av)
+   - Mockup: http://127.0.0.1:8779/main-monitor.html
+   - What: the monitor picture on "Start" shows which monitor is the Windows main monitor; while "Virtuelle Anzeige als Hauptmonitor" runs, the mark is on the virtual display.
+
+bh) FIX Button press freezes on monitor changes (Concept 2.1, Plan 0.5.0 aw)
+   - What: on changes that make the system hang for a moment (connecting the virtual display, main monitor switch) the button feels stuck right on the click.
+   - Cause (likely): the program makes these monitor changes in the same step that draws the window, so it cannot draw anything until Windows is done.
+   - Proposal: show the click and the busy animation first, then make the monitor changes in the background; the program stays movable and drawn meanwhile. Windows itself still freezes the screen briefly at each monitor change (the flicker) – that cannot be avoided.
+
+bi) FIX Alt+Tab out of a full-screen game: game jumps onto the 4K monitor (Concept 2.1, Plan 0.5.0 ax)
+   - What: with "Virtuelle Anzeige als Hauptmonitor" Borderlands runs in full screen in the area; after Alt+Tab out of it the game suddenly sits on the 4K monitor (no longer the main monitor); the movable window no longer reacts and shows the desktop and the taskbar of the virtual display (07.12., 0.5.8.1) – after the Alt+Tab nothing works any more.
+   - Wanted: Alt+Tab only leaves the game to get to a local program; the game stays in the area (full screen on the virtual display) and the movable window keeps showing it.
+   - Log (15:29): on Alt+Tab the game minimizes itself (full-screen games do that when they lose the focus). The movable window undoes every minimizing at once – so the game came back, took the focus again (Alt+Tab did not get out) and was maximized on the 4K monitor, where its old place was; then the program pulled it back three times for half a minute, the game hanging meanwhile.
+   - Status: ready to build
+   - Proposal: a window that minimizes itself because another program got the focus (Alt+Tab, click outside) stays minimized and comes back on a click into the movable window; only a minimizing while it has the focus (its minimize button) is undone at once. When it comes back, its place is set on the virtual display first, so it never opens on the 4K monitor.
 
 ai) NEW Releases on GitHub (Concept 2.2, Plan 0.5.0 ai)
    - Status: in progress – release workflow and pack script in branch dev; first real run only with a tag on main.

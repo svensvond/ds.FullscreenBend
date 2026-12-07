@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.8.1-alpha
+
+### FIX
+
+1. FIX Movable window jumped into the corner of the screen with "Virtuelle Anzeige als Hauptmonitor": it now stays where it appears (or where it was let go during the setup). The screen still flickers twice (connecting the virtual display and the main monitor switch).
+
 ## 0.5.8.0-alpha
 
 ### FIX

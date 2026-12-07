@@ -318,6 +318,9 @@ internal sealed partial class BendController : IDisposable
 
             _lastSize = size;
 
+            // The place of the movable window is taken before the main monitor switch moves all monitors.
+            TakeSetupPlace(config);
+
             // Connecting may have switched on a monitor that was off; with "Hauptmonitor" the virtual display becomes primary.
             DisplaySetup.Arrange(deviceName, config.MainMonitor);
             physical = DisplayLayout.GetPhysicalBounds(config);
@@ -326,7 +329,6 @@ internal sealed partial class BendController : IDisposable
 
             StopWindows();
 
-            TakeSetupPlace(config);
             _layout = DisplayLayout.Create(physical, band, deviceName, bounds, config);
 
             _backdropWindow = new BackdropWindow(bounds);

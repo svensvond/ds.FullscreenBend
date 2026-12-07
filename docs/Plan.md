@@ -241,6 +241,10 @@
 - aq) CHANGE Movable window: frame and moving already while it is set up (Concept 2.1) [built – test]
 - ar) CHANGE Message "Neueste Version installiert" without full stop and with the version online (Concept 2.2) [built – test]
 - as) FIX Monitor picture shows the monitor names instead of numbers (Concept 2.1) [built – test]
+- au) FIX Movable window no longer jumps into the corner with the main monitor switch (Concept 2.1) [built – test]
+- av) NEW Monitor picture marks the main monitor (Concept 2.1) [waiting for decision]
+- aw) FIX Program stays responsive while the monitors change (Concept 2.1) [waiting for decision]
+- ax) FIX Alt+Tab out of a full-screen game in the area keeps the game there (Concept 2.1) [ready to build]
 - at) FIX A monitor switched off in Windows no longer turns on again (Concept 2.1) [built – test]
 
 

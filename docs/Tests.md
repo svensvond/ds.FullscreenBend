@@ -359,3 +359,10 @@ yy) Movable window: dragging while it is set up (0.5.5)
    - Expected: the frame with title bar is there from the start of the setup and can be moved, the busy area moves along; when the setup is done the window stays where it was let go, the monitor picture shows that place.
    - Checked by me: builds without errors; not live.
    Result:
+
+zz) "Neueste Version installiert" with the version online (0.5.6)
+   - Where: footer bar (click on the version) and info dialog ("Updates prüfen").
+   - Do: check for updates with no newer release online.
+   - Expected: message "Neueste Version installiert (0.5.6.0) – online: 0.5.3.0" without full stop at the end; in the info dialog next to the version "Neueste Version – online: 0.5.3.0".
+   - Checked by me: builds without errors; not started.
+   Result:

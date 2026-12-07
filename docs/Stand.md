@@ -2,14 +2,16 @@
 
 ## Current state
 
-0.5.5.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
+0.5.6.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
 
-- 0.5.4 committed on dev; 0.5.5.0 built (no errors or warnings), in publish (07.12.); not tested live.
+- 0.5.5 committed on dev; 0.5.6.0 built (no errors or warnings), in publish (07.12.); not tested live.
+- 0.5.6: "Neueste Version installiert" without full stop, with the version online.
 - 0.5.5: log always English; game window jumping back stops after three times with a hint; movable window can be dragged while it is set up; new option "Virtuelle Anzeige als Hauptmonitor".
 
 Next:
-- Sven tests xx (main monitor, with Borderlands), ww, vv, yy; then tt, uu, ss, rr, ll, oo, pp, qq, mm, nn, m, ee, kk, u, gg, hh, jj (and the open older ones).
-- Open: README with screenshots (Sven's pictures in docs/img), own windows out of the captured picture, driver entry in the info, program file icon, configurable hotkeys, Explorer restart on resizing, automatic moving.
+- Sven tests zz, xx (main monitor, with Borderlands), ww, vv, yy; then tt, uu, ss, rr, ll, oo, pp, qq, mm, nn, m, ee, kk, u, gg, hh, jj (and the open older ones).
+- README overview with Sven's pictures ready to build.
+- Open: own windows out of the captured picture, driver entry in the info, program file icon, configurable hotkeys, Explorer restart on resizing, automatic moving.
 
 ## Inbox
 
@@ -43,14 +45,6 @@ Next:
    - Since 0.4.13 the movable window can no longer land on the virtual display. Mark our windows anyway as "not to be captured" (safe against any self-mirroring, but missing in your screenshots and screen sharing), or leave it?
    Answer:
 
-16. NEW README with screenshots (point ax)
-   - Who takes the screenshots: A Sven takes them and puts them into docs\images under the names above (Claude writes the text around them); B Claude takes pictures of the program windows that are open at that moment (only with consent each time, Claude does not click in the program – Sven sets up each state)?
-   Answer:
-
-17. CHANGE Message "Neueste Version installiert" with the version online (point bc)
-   - Proposal: "Neueste Version installiert (0.5.5.0) – online: 0.5.3.0" / "Latest version installed (0.5.5.0) – online: 0.5.3.0", no full stop; in the info dialog next to the version the same: "Neueste Version – online: 0.5.3.0". Like that?
-   Answer:
-
 ## Details (0.4.3)
 
 ### FIX
@@ -75,16 +69,12 @@ ap) FIX Own windows out of the captured picture (Concept 2.1, Plan 0.4.7 aj)
    - What: rest of the fix against self-mirroring (0.4.13): Windows can mark our windows as "not to be captured", then they never show in the mirrored picture.
    - Note: then they are also missing in screenshots and screen sharing (Teams, Snipping Tool) – a black or empty spot.
 
-### CHANGE
-
-bc) CHANGE Message "Neueste Version installiert": no full stop, plus the version online (Concept 2.2, Plan 0.5.0 ar)
-   - What: the message after checking for updates ends with a full stop after the bracket and does not say which version is available online (GitHub); without full stop, and with the newest version online.
-
 ### NEW
 
 ax) NEW README with screenshots and a description of the functions (Concept 2.2, Plan 0.5.0 am)
-   - What: screenshots of the program in the README, each with a short description of what it shows; pictures in docs\images.
-   - Proposal for the pictures: start.png (tab "Start" running), area.png (area at the edge of a monitor, whole screen), window.png (movable window with an app), settings.png (tab "Einstellungen"), info.png (info dialog).
+   - Status: ready to build
+   - What: section "Overview" in the README: each picture with a short description of what it shows (no guide).
+   - Decided: Sven takes the pictures and puts them into docs\img: mode-region.jpg (area at the side of a monitor), mode-window.jpg (movable window), settings.jpg (tab "Settings"), log.jpg (tab "Log"); English program texts.
 
 ai) NEW Releases on GitHub (Concept 2.2, Plan 0.5.0 ai)
    - Status: in progress – release workflow and pack script in branch dev; first real run only with a tag on main.

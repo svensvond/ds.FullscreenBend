@@ -79,7 +79,7 @@ internal partial class MainWindow
             if (update == null)
             {
                 if (manual)
-                    ShowStatus(Texts.Get("UpdateNone", Updater.CurrentVersion), ToastKind.Done);
+                    ShowStatus(Updater.WithOnline(Texts.Get("UpdateNone", Updater.CurrentVersion)), ToastKind.Done);
 
                 return (null, false);
             }

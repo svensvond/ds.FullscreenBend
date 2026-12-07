@@ -62,7 +62,7 @@ internal static class InfoWindows
 
             if (update == null)
             {
-                result.Inlines.Add(new WpfDocuments.Run(Texts.Get(failed ? "InfoCheckFailed" : "InfoLatest")) { Foreground = Brush(owner, "Muted") });
+                result.Inlines.Add(new WpfDocuments.Run(failed ? Texts.Get("InfoCheckFailed") : Updater.WithOnline(Texts.Get("InfoLatest"))) { Foreground = Brush(owner, "Muted") });
                 return;
             }
 

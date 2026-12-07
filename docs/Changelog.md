@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.8.0-alpha
+
+### FIX
+
+1. FIX Monitor picture: instead of numbers that did not match the Windows numbering, each monitor shows its name (e.g. "U32G4U", "E24q-30"), the virtual display "Virtuell"; the name is made smaller on small monitors.
+
+## 0.5.7.0-alpha
+
+### FIX
+
+1. FIX Monitor switched off in Windows turned on again, and "Virtuelle Anzeige als Hauptmonitor" did not work (Windows refused the switch). Before Start the program now remembers the monitor setup (which monitors are on, their places, the main monitor); while the area runs only these monitors and the virtual display stay on, and at Stop exactly that setup comes back – also at the next start if the program did not end normally. The main monitor switch uses the newer Windows display functions.
+
 ## 0.5.6.0-alpha
 
 ### CHANGE

@@ -22,6 +22,7 @@ internal static class Texts
         ["Floating"] = ("Verschiebbares Fenster", "Movable window"),
         ["FloatingTip"] = ("Der Bereich wird ein verschiebbares Fenster mit eigener Titelleiste, statt am Rand des Monitors zu liegen. Gilt mit „Anwenden“.",
             "The area becomes a movable window with its own title bar instead of lying at the edge of the monitor. Takes effect with \"Apply\"."),
+        ["VirtualName"] = ("Virtuell", "Virtual"),
         ["MainMonitor"] = ("Virtuelle Anzeige als Hauptmonitor", "Virtual display as main monitor"),
         ["MainMonitorTip"] = ("Solange der Bereich läuft, ist die virtuelle Anzeige der Hauptmonitor – Spiele im Vollbild starten dann dort. Die Taskleiste ist so lange ausgeblendet.",
             "While the area runs, the virtual display is the main monitor – full-screen games then start there. The taskbar is hidden meanwhile."),

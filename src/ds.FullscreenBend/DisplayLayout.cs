@@ -8,10 +8,10 @@
 // The virtual display sits outside all real displays on the chosen side (top-aligned), so Citrix can combine it with its neighbour.
 // Without full height the band follows the monitor work area (keeps the taskbar space even while Explorer has pushed the
 // taskbar aside for a covering window); the taskbar position is only a fallback.
-// The main display is the primary monitor; while the virtual display is made primary (PrimaryDisplay), it is the
+// The main display is the primary monitor; while the virtual display is made primary (DisplaySetup), it is the
 // monitor that was primary before. Positions of the movable window are kept relative to the main display (Origin), so
 // they stay right while all monitors are moved by the switch.
-// Depends on: PrimaryDisplay, Native (taskbar position), VirtualDisplay (current bounds), WinForms Screen (primary display, work area, PerMonitorV2).
+// Depends on: DisplaySetup, Native (taskbar position), VirtualDisplay (current bounds), WinForms Screen (primary display, work area, PerMonitorV2).
 
 using System.Drawing;
 
@@ -33,7 +33,7 @@ internal sealed class DisplayLayout
 
     public static Rectangle GetPhysicalBounds()
     {
-        var primary = (PrimaryDisplay.HostDevice is { } host ? Screen.AllScreens.FirstOrDefault(screen => string.Equals(screen.DeviceName, host, StringComparison.OrdinalIgnoreCase)) : null)
+        var primary = (DisplaySetup.HostDevice is { } host ? Screen.AllScreens.FirstOrDefault(screen => string.Equals(screen.DeviceName, host, StringComparison.OrdinalIgnoreCase)) : null)
             ?? Screen.PrimaryScreen ?? throw new InvalidOperationException("No primary display found.");
 
         return GetScreenBounds(primary);

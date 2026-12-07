@@ -346,11 +346,11 @@ ww) Game window jumping back (0.5.5)
    - Checked by me: builds without errors; not live.
    Result:
 
-xx) Virtual display as main monitor (0.5.5)
-   - Where: tab "Start", switch "Virtuelle Anzeige als Hauptmonitor" (below "Verschiebbares Fenster").
+xx) Virtual display as main monitor, monitor setup kept (0.5.5, 0.5.7)
+   - Where: tab "Start", switch "Virtuelle Anzeige als Hauptmonitor" (below "Verschiebbares Fenster"); one monitor switched off in the Windows display settings.
    - Do: switch it on, start the area (once at the side, once as movable window); start Borderlands in full screen; look at the Windows display settings; move the movable window; stop; switch off while running; save as .fb and load again.
-   - Expected: while running the virtual display is monitor "main display" in the Windows settings, the game opens in the area, no taskbar in the area; the movable window and the monitor picture stay where they were; after Stop (and after switching off) the 4K monitor is the main monitor again with its taskbar, all monitors at their old places; the switch is stored in the .fb.
-   - Checked by me: builds without errors; not live (changes the Windows monitor layout).
+   - Expected: while running the virtual display is monitor "main display" in the Windows settings, the game opens in the area, no taskbar in the area; the movable window and the monitor picture stay where they were; after Stop (and after switching off) the 4K monitor is the main monitor again with its taskbar, all monitors at their old places; the switched-off monitor stays off the whole time (in the log at most "switched on by connecting … switching it off again"); the switch is stored in the .fb.
+   - Checked by me: builds without errors; reading the monitor setup checked on the PC (layout of the data matches); switching not live (changes the Windows monitor layout).
    Result:
 
 yy) Movable window: dragging while it is set up (0.5.5)
@@ -365,4 +365,11 @@ zz) "Neueste Version installiert" with the version online (0.5.6)
    - Do: check for updates with no newer release online.
    - Expected: message "Neueste Version installiert (0.5.6.0) – online: 0.5.3.0" without full stop at the end; in the info dialog next to the version "Neueste Version – online: 0.5.3.0".
    - Checked by me: builds without errors; not started.
+   Result:
+
+a1) Monitor picture with monitor names (0.5.8)
+   - Where: tab "Start", monitor picture.
+   - Do: look at the picture, stopped and running; switch "Verschiebbares Fenster" on and off.
+   - Expected: each real monitor shows its name ("U32G4U", "E24q-30"), the virtual display "Virtuell" in the accent colour; on small monitors the name is smaller, never cut off; "4K" still bottom right.
+   - Checked by me: builds without errors; names read on the PC (E24q-30, U32G4U); picture not looked at.
    Result:

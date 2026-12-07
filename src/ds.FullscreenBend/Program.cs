@@ -28,8 +28,8 @@ internal static class Program
         var settings = AppSettings.Load();
         Texts.Language = settings.Language;
 
-        // After a crash the virtual display may still be the primary monitor.
-        PrimaryDisplay.Restore();
+        // After a crash the monitor setup of the last run is put back.
+        DisplaySetup.Restore();
 
         using var controller = new BendController();
         using var channel = new InstanceChannel();

@@ -92,6 +92,7 @@ internal partial class MainWindow : Wpf.Window
     {
         WirePicture();
         WireAppCard();
+        WireUpdates();
         WireSystemState();
 
         FloatingSwitch.Click += (_, _) => SetFloating(FloatingSwitch.IsChecked == true);
@@ -114,6 +115,7 @@ internal partial class MainWindow : Wpf.Window
         LanguageEnglish.Checked += (_, _) => OnEdited();
         CloseSwitch.Click += (_, _) => OnEdited();
         ExplorerSwitch.Click += (_, _) => OnEdited();
+        UpdatesSwitch.Click += (_, _) => OnEdited();
         DragOff.Checked += (_, _) => OnEdited();
         DragWithCtrl.Checked += (_, _) => OnEdited();
         DragAutomatic.Checked += (_, _) => OnEdited();
@@ -228,6 +230,13 @@ internal partial class MainWindow : Wpf.Window
         ExplorerLabel.Text = Texts.Get("RestartExplorer");
         ExplorerLabel.ToolTip = Texts.Get("RestartExplorerTip");
         ExplorerSwitch.ToolTip = Texts.Get("RestartExplorerTip");
+        UpdatesLabel.Text = Texts.Get("CheckUpdates");
+        UpdatesLabel.ToolTip = Texts.Get("CheckUpdatesTip");
+        UpdatesSwitch.ToolTip = Texts.Get("CheckUpdatesTip");
+        UpdateButton.ToolTip = Texts.Get("UpdateBadgeTip");
+
+        if (_update is { } update)
+            UpdateText.Text = Texts.Get("UpdateBadge", update.Version);
         DragLabel.Text = Texts.Get("DragIntoArea");
         DragLabel.ToolTip = Texts.Get("DragIntoAreaTip");
         DragOff.Content = Texts.Get("DragOff");
@@ -357,6 +366,7 @@ internal partial class MainWindow : Wpf.Window
         LanguageEnglish.IsChecked = _settings.Language == AppLanguage.English;
         CloseSwitch.IsChecked = _settings.CloseMinimizesToTray;
         ExplorerSwitch.IsChecked = _settings.RestartExplorer;
+        UpdatesSwitch.IsChecked = _settings.CheckUpdates;
         DragOff.IsChecked = _settings.DragIntoArea == DragMode.Off;
         DragWithCtrl.IsChecked = _settings.DragIntoArea == DragMode.WithCtrl;
         DragAutomatic.IsChecked = _settings.DragIntoArea == DragMode.Automatic;
@@ -391,6 +401,7 @@ internal partial class MainWindow : Wpf.Window
     {
         return ReadLanguage() != _settings.Language || ReadFrame() != _settings.Frame
             || (CloseSwitch.IsChecked == true) != _settings.CloseMinimizesToTray || (ExplorerSwitch.IsChecked == true) != _settings.RestartExplorer
+            || (UpdatesSwitch.IsChecked == true) != _settings.CheckUpdates
             || ReadDragMode() != _settings.DragIntoArea
             || AppTheme.CurrentAccent != _settings.Accent || AppTheme.CurrentBase != _settings.Base;
     }
@@ -474,6 +485,8 @@ internal partial class MainWindow : Wpf.Window
         _settings.Language = ReadLanguage();
         _settings.CloseMinimizesToTray = CloseSwitch.IsChecked == true;
         _settings.RestartExplorer = ExplorerSwitch.IsChecked == true;
+        var updatesChanged = (UpdatesSwitch.IsChecked == true) != _settings.CheckUpdates;
+        _settings.CheckUpdates = UpdatesSwitch.IsChecked == true;
         _settings.DragIntoArea = ReadDragMode();
         _settings.Frame = ReadFrame();
         _settings.Accent = AppTheme.CurrentAccent;
@@ -489,6 +502,9 @@ internal partial class MainWindow : Wpf.Window
             Texts.Language = _settings.Language;
             ApplyTexts();
         }
+
+        if (updatesChanged)
+            ShowUpdateSetting();
     }
 
     private void ApplyChanges()
@@ -1091,6 +1107,7 @@ internal partial class MainWindow : Wpf.Window
 
         _exiting = true;
         _windowCheck.Stop();
+        _updateTimer.Stop();
         SavePlacement();
         UnregisterHotkeys();
         _controller.Dispose();

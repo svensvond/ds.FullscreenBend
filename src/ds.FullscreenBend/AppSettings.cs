@@ -1,4 +1,4 @@
-// Program settings: language, log line break, Explorer restart option, close button behaviour, dragging into the area, frame style, recently used .fb files and moved apps,
+// Program settings: language, log line break, Explorer restart option, looking for updates, close button behaviour, dragging into the area, frame style, recently used .fb files and moved apps,
 // the current bend setup and the main window size and position. Stored as JSON in %LOCALAPPDATA%\ds.FullscreenBend\settings.json.
 // Depends on: BendConfig, Texts (AppLanguage), Log.
 
@@ -25,6 +25,8 @@ internal sealed class AppSettings
     public bool CloseMinimizesToTray { get; set; } = true;
 
     public bool LogWrap { get; set; }
+
+    public bool CheckUpdates { get; set; } = true;
 
     public DragMode DragIntoArea { get; set; } = DragMode.WithCtrl;
 

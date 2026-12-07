@@ -102,6 +102,9 @@
                             <TextBlock x:Name="VersionTagText" FontSize="11.5" Foreground="{StaticResource Muted}" Margin="4,0,0,0" />
                         </StackPanel>
                     </Border>
+                    <Button x:Name="UpdateButton" Style="{StaticResource FooterUpdateButton}" Visibility="Collapsed" Margin="10,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <TextBlock x:Name="UpdateText" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </Button>
                 </DockPanel>
             </Border>
 
@@ -258,6 +261,10 @@
                                     <StackPanel Style="{StaticResource Row}">
                                         <TextBlock x:Name="ExplorerLabel" Style="{StaticResource RowLabel}" />
                                         <CheckBox x:Name="ExplorerSwitch" Style="{StaticResource Switch}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource Row}">
+                                        <TextBlock x:Name="UpdatesLabel" Style="{StaticResource RowLabel}" />
+                                        <CheckBox x:Name="UpdatesSwitch" Style="{StaticResource Switch}" />
                                     </StackPanel>
                                     <StackPanel Style="{StaticResource Row}">
                                         <TextBlock x:Name="DragLabel" Style="{StaticResource RowLabel}" />

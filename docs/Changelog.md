@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0.0-alpha
+
+### NEW
+
+1. NEW Update from inside the program: at start and once a day the program looks on GitHub for a newer version (pre-releases included). If there is one, "Update <version>" appears in the footer bar next to the version, with a toast. A click shows the changes; "Jetzt aktualisieren" downloads the new version, checks it, stops the area, replaces the program files and starts again – settings, log and driver stay. Switch "Nach Updates suchen" in the settings (default on).
+
 ## 0.4.14.0-alpha
 
 ### FIX

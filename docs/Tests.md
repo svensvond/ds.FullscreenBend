@@ -303,3 +303,10 @@ qq) Movable window: title bar names the app running in it (0.4.14)
    - Expected: "FullscreenBend: 1920 × 1080" without brackets, after about a second "FullscreenBend: 1920 × 1080 (<App>)", after taking it out again without brackets.
    - Checked by me: builds without errors; not started, not live.
    Result:
+
+rr) Update from inside the program (0.5.0)
+   - Where: footer bar of the main window; tab "Einstellungen", card "Verhalten"; program folder.
+   - Do: make the repository public, publish a release with a higher version than the running one (tag on main); start the program, wait some seconds; click "Update …", look at the changes, "Jetzt aktualisieren". Switch "Nach Updates suchen" off and on (with "OK").
+   - Expected: toast "Version … ist verfügbar" and an orange "Update …" next to the version; dialog with installed/new version and the changes; after the click the program ends, restarts after a few seconds with the new version (footer) and the toast "Auf Version … aktualisiert"; settings unchanged. Switch off: the hint disappears; on: it comes back. Without internet or with a private repository: no hint, only a warning in the log.
+   - Checked by me: builds without errors; the GitHub API answers 404 for the repository today (private), so finding a release was not tried; not started.
+   Result:

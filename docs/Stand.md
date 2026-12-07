@@ -2,14 +2,14 @@
 
 ## Current state
 
-0.4.14.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
+0.5.0.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
 
-- 0.4.13.1 committed locally (not pushed); 0.4.14.0 built (no errors or warnings), in publish (05.12.); not tested live.
-- 0.4.14: everything on "Start" acts at once ("Verwerfen"/"OK" only in the settings); pattern "notepad*" also matches the program name; title of the movable window names the app really running in it.
+- 0.4.14 committed and merged to main, tag v0.4.14.0-alpha set locally; 0.5.0.0 built on dev (no errors or warnings), in publish (05.12.); not started, not tested live.
+- 0.5.0: update from inside the program ("Update <version>" in the footer bar, dialog with the changes, install with one click, switch "Nach Updates suchen").
 
 Next:
-- Sven tests ll first (caught mouse), then oo, pp, qq, mm, nn, m, ee, kk, u, gg, hh, jj (and the open older ones).
-- Open: own windows out of the captured picture, driver entry in the info, program file icon, configurable hotkeys, Explorer restart on resizing, automatic moving; later releases and update.
+- GitHub repository is made public (decided 07.12.), then Sven tests rr; ll first (caught mouse), then oo, pp, qq, mm, nn, m, ee, kk, u, gg, hh, jj (and the open older ones).
+- Open: own windows out of the captured picture, driver entry in the info, program file icon, configurable hotkeys, Explorer restart on resizing, automatic moving.
 
 ## Inbox
 
@@ -37,22 +37,6 @@ Next:
 
 8. NEW License for FullscreenBend (Concept 1 Approach)
    - Correct the info window entry for the driver from "MikeTheTech, MIT" to "Copyright (c) 2024 Virtual Display, MIT"? (The license file itself is shipped since 0.4.10.)
-   Answer:
-
-10. NEW Releases on GitHub (point ai)
-   - What goes into the ZIP? A like today (about 5 MB, the PC needs the ".NET 8 Desktop Runtime", the program names it with a link if it is missing; recommended); B everything included (about 70 MB, nothing to install).
-   Answer:
-
-11. NEW Update from inside the program (point aj)
-   - How is it installed? A ZIP as today, the program unpacks itself next to its exe: small updater of our own, no installer, no new dependency (recommended); B installer with the library "Velopack": setup file, program in the user's folder, start menu entry, small delta updates – but a new dependency and a different way of installing.
-   Answer:
-
-12. NEW Update from inside the program (point aj)
-   - When does it look and what does it do? Proposal: at start and then once a day; if there is a newer version a hint "Update 0.5.1" in the footer bar next to the version plus a toast; click → dialog with the changes and "Jetzt aktualisieren" / "Später"; a switch "Nach Updates suchen" in the settings (default on). Like that, or install by itself at exit?
-   Answer:
-
-13. NEW Update from inside the program (point aj)
-   - All versions are "-alpha" today. Should the program offer pre-releases as updates (A always, recommended while everything is alpha; B only with a switch "Vorabversionen" in the settings)?
    Answer:
 
 14. FIX Own windows out of the captured picture (point ap)
@@ -85,14 +69,15 @@ ap) FIX Own windows out of the captured picture (Concept 2.1, Plan 0.4.7 aj)
 
 ### NEW
 
+as) NEW Button "Jetzt prüfen" for a new version (Concept 2.2, Plan 0.5.0 ak)
+   - Status: ready to build
+   - What: a button "Jetzt prüfen" in the row "Nach Updates suchen" (Einstellungen → Verhalten) looks at once; toast "Neueste Version installiert" or the hint "Update <version>" as with the automatic check; also works with the switch off.
+
 ai) NEW Releases on GitHub (Concept 2.2, Plan 0.5.0 ai)
    - Status: in progress – release workflow and pack script in branch dev; first real run only with a tag on main.
    - What: every version as a release on GitHub: ZIP with program, driver and license files, checksum, changes from the changelog; tag `v<version>` (e.g. `v0.4.12.0-alpha`).
    - Decided: GitHub builds the release itself (GitHub Actions) when Sven pushes a version tag, only for tags on main (a tag on another branch is refused, no release); pushing tags and publishing stay with Sven.
-
-aj) NEW Update from inside the program (Concept 2.2, Plan 0.5.0 aj)
-   - What: the program finds a newer release on GitHub, shows it with its changes and updates itself after a click (download, checksum, stop area, replace, restart); settings, log and driver stay untouched.
-   - Mockup: after the questions on releases and update are answered (hint in the footer bar, update dialog).
+   - Decided: ZIP as today (about 5 MB, needs the ".NET 8 Desktop Runtime").
 
 m) NEW Configurable hotkeys (Concept 2.1, Plan 0.4.7 h)
    - What: the hotkeys (today fixed: Ctrl+Alt+F11 "Fenster holen", Ctrl+Alt+F12 "Beenden") can be changed in the settings.

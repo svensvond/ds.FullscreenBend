@@ -2,13 +2,13 @@
 
 ## Current state
 
-0.5.3.1-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
+0.5.4.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
 
-- 0.5.3 merged to main, release v0.5.3.0-alpha on GitHub (07.12.); 0.5.3.1 on dev: release text lists every version since the previous release, README version updated (program unchanged, not built). GitHub repository public, the API lists the releases.
-- 0.5.0/0.5.1: update from inside the program ("Update <version>" in the footer bar, dialog, install with one click, switch "Nach Updates suchen", "Updates prüfen" in the info dialog).
+- 0.5.3 released on GitHub; 0.5.3.1 committed on dev; 0.5.4.0 built (no errors or warnings), in publish (07.12.); not tested live.
+- 0.5.4: click on the version checks for updates and asks at once (also in the info); messages fall in with a symbol per kind, below the tabs.
 
 Next:
-- Sven tests rr (needs a release newer than the installed version: e.g. tag v0.5.3.0-alpha, install it, later a higher one); ll first (caught mouse), then oo, pp, qq, mm, nn, m, ee, kk, u, gg, hh, jj (and the open older ones).
+- Sven tests tt, uu, ss, rr (needs a release newer than the installed version: e.g. tag v0.5.3.0-alpha, install it, later a higher one); ll first (caught mouse), then oo, pp, qq, mm, nn, m, ee, kk, u, gg, hh, jj (and the open older ones).
 - Open: own windows out of the captured picture, driver entry in the info, program file icon, configurable hotkeys, Explorer restart on resizing, automatic moving.
 
 ## Inbox
@@ -43,6 +43,10 @@ Next:
    - Since 0.4.13 the movable window can no longer land on the virtual display. Mark our windows anyway as "not to be captured" (safe against any self-mirroring, but missing in your screenshots and screen sharing), or leave it?
    Answer:
 
+16. NEW README with screenshots (point ax)
+   - Who takes the screenshots: A Sven takes them and puts them into docs\images under the names above (Claude writes the text around them); B Claude takes pictures of the program windows that are open at that moment (only with consent each time, Claude does not click in the program – Sven sets up each state)?
+   Answer:
+
 ## Details (0.4.3)
 
 ### FIX
@@ -68,6 +72,31 @@ ap) FIX Own windows out of the captured picture (Concept 2.1, Plan 0.4.7 aj)
    - Note: then they are also missing in screenshots and screen sharing (Teams, Snipping Tool) – a black or empty spot.
 
 ### NEW
+
+az) FIX Game window jumps back and forth (Concept 2.1, Plan 0.5.0 ao)
+   - Status: ready to build
+   - What: Borderlands (07.12.) sat in full screen on the 4K monitor (3840 × 2160); it was moved onto the virtual display, but each time the game put itself back on the main monitor within a fraction of a second, and the program pulled it back again – endlessly, every 5 s (on 04.12. it stayed, then the game ran in a window).
+   - Cause: the game keeps itself on the monitor set in its own options (full screen); it does not let others move it.
+   - Proposal: after the third jump back within a minute the program stops pulling it back, puts a warning in the log and a message ("„<App>“ springt immer wieder zurück – im Spiel auf Fenster oder randloses Fenster stellen"); the log says "moved" only when the window really stays.
+
+bb) CHANGE Movable window: frame and moving already while it is set up (Concept 2.1, Plan 0.5.0 aq)
+   - Status: ready to build
+   - What: while the movable window is being set up (busy animation after Start or a new size), it already shows its frame with the title bar and can be dragged; the place where it is let go is kept when the setup is done.
+
+ba) NEW Option: virtual display as main monitor (Concept 2.1, Plan 0.5.0 ap)
+   - What: while the area runs the virtual display becomes the Windows main monitor; games in full screen then open on it by themselves (they use the main monitor), e.g. Borderlands. At Stop the old main monitor comes back.
+   - Note: as long as it is on, the main taskbar with the start button, the desktop icons and new windows/dialogs of other programs open on the virtual display (i.e. in the area); with "Verschiebbares Fenster" that is only the window. Windows rearranges the monitor coordinates; switching takes a few seconds like Start.
+   - Together with az: the fix stays useful for games set to a certain monitor.
+   - Status: ready to build
+   - Decided: switch on "Start" next to "Verschiebbares Fenster", acts at once and is saved with the setup (.fb); the main taskbar is hidden on the virtual display (start menu via the Windows key).
+
+ay) FIX Log messages always in English (Concept 2.1, Plan 0.5.0 an)
+   - Status: ready to build
+   - What: the status messages are written into the log in the language of the interface, so the log is German or mixed; the log should always be English (the messages on screen stay in the chosen language).
+
+ax) NEW README with screenshots and a description of the functions (Concept 2.2, Plan 0.5.0 am)
+   - What: screenshots of the program in the README, each with a short description of what it shows; pictures in docs\images.
+   - Proposal for the pictures: start.png (tab "Start" running), area.png (area at the edge of a monitor, whole screen), window.png (movable window with an app), settings.png (tab "Einstellungen"), info.png (info dialog).
 
 ai) NEW Releases on GitHub (Concept 2.2, Plan 0.5.0 ai)
    - Status: in progress – release workflow and pack script in branch dev; first real run only with a tag on main.

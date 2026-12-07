@@ -74,7 +74,7 @@ internal partial class MainWindow : Wpf.Window
         _windowCheck.Tick += (_, _) => ShowApp();
         _windowCheck.Start();
 
-        _controller.StatusChanged += status => RunOnUi(() => ShowStatus(status));
+        _controller.StatusChanged += (status, kind) => RunOnUi(() => ShowStatus(status, kind));
         _controller.PercentChanged += percent => RunOnUi(() => OnPercentDragged(percent));
         _controller.WindowChanged += config => RunOnUi(() => OnWindowChanged(config));
         _controller.DriverStateChanged += () => RunOnUi(() =>
@@ -104,7 +104,7 @@ internal partial class MainWindow : Wpf.Window
         ApplyButton.Click += (_, _) => ApplyChanges();
         ResetButton.Click += (_, _) => ResetChanges();
         LogoImage.MouseLeftButtonUp += (_, _) => ShowInfo();
-        VersionBadge.MouseLeftButtonUp += (_, _) => ShowInfo();
+        VersionBadge.Click += async (_, _) => await CheckFromVersionAsync();
         var (versionNumber, versionTag) = InfoWindows.SplitVersion(_version);
         VersionNumberText.Text = "v" + versionNumber;
         VersionTagText.Text = versionTag.ToLowerInvariant();
@@ -234,6 +234,7 @@ internal partial class MainWindow : Wpf.Window
         UpdatesLabel.ToolTip = Texts.Get("CheckUpdatesTip");
         UpdatesSwitch.ToolTip = Texts.Get("CheckUpdatesTip");
         UpdateButton.ToolTip = Texts.Get("UpdateBadgeTip");
+        VersionBadge.ToolTip = Texts.Get("CheckNowTip");
 
         if (_update is { } update)
             UpdateText.Text = Texts.Get("UpdateBadge", update.Version);
@@ -658,7 +659,7 @@ internal partial class MainWindow : Wpf.Window
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             Log.Error($"Configuration could not be deleted: {path}: {ex.Message}");
-            ShowStatus(Texts.Get("StatusConfigDeleteFailed", path));
+            ShowStatus(Texts.Get("StatusConfigDeleteFailed", path), ToastKind.Warning);
             return;
         }
 
@@ -667,7 +668,7 @@ internal partial class MainWindow : Wpf.Window
         UpdateConfigList();
 
         Log.Write($"Configuration deleted: {path}");
-        ShowStatus(Texts.Get("StatusConfigDeleted", name));
+        ShowStatus(Texts.Get("StatusConfigDeleted", name), ToastKind.Done);
     }
 
 
@@ -718,12 +719,12 @@ internal partial class MainWindow : Wpf.Window
             {
                 config = BendConfig.Load(options.ConfigPath);
                 _settings.AddRecentConfig(options.ConfigPath);
-                ShowStatus(Texts.Get("StatusConfigLoaded", options.ConfigPath));
+                ShowStatus(Texts.Get("StatusConfigLoaded", options.ConfigPath), ToastKind.Done);
                 UpdateConfigList();
             }
             catch (Exception ex)
             {
-                ShowStatus(Texts.Get("StatusConfigError", ex.Message));
+                ShowStatus(Texts.Get("StatusConfigError", ex.Message), ToastKind.Warning);
                 return;
             }
         }
@@ -815,7 +816,7 @@ internal partial class MainWindow : Wpf.Window
         _settings.AddRecentConfig(dialog.FileName);
         _settings.Save();
         UpdateConfigList();
-        ShowStatus(Texts.Get("StatusConfigSaved", dialog.FileName));
+        ShowStatus(Texts.Get("StatusConfigSaved", dialog.FileName), ToastKind.Done);
     }
 
     private async Task UninstallAsync()
@@ -828,7 +829,7 @@ internal partial class MainWindow : Wpf.Window
 
     public void ReportError(string message)
     {
-        ShowStatus(Texts.Get("StatusError", message));
+        ShowStatus(Texts.Get("StatusError", message), ToastKind.Warning);
     }
 
     private void RunOnUi(Action action)
@@ -1154,7 +1155,7 @@ internal partial class MainWindow : Wpf.Window
         if (_startOptions.IsEmpty)
         {
             if (StartBlocked)
-                ShowStatus(Texts.Get("StatusDriverMissing"));
+                ShowStatus(Texts.Get("StatusDriverMissing"), ToastKind.Warning);
         }
         else
             HandleCommand(_startOptions);

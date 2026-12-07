@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.4.0-alpha
+
+### CHANGE
+
+1. CHANGE Version in the footer bar: lights up softly in the accent colour under the mouse; a click looks for updates at once – if there is a newer version the update dialog asks at once whether to install it, otherwise the message "Neueste Version installiert". The info opens on the logo.
+2. CHANGE "Updates prüfen" in the info dialog: a newer version closes the info and asks at once whether to install it.
+3. CHANGE Messages: they fall in from the top below the tabs (no longer covering "Log"), spring back briefly and leave upwards; a round symbol before the text shows the kind – "i" hint (accent colour), "✓" done (green), "!" warning or error (yellow).
+
 ## 0.5.3.1-alpha
 
 ### FIX

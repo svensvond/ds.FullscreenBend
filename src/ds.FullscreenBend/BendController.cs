@@ -41,7 +41,7 @@ internal sealed partial class BendController : IDisposable
     private Size _lastSize;
     private BusyOverlay? _busyOverlay;
 
-    public event Action<string>? StatusChanged;
+    public event Action<string, ToastKind>? StatusChanged;
 
     public event Action? ActiveChanged;
 
@@ -838,13 +838,18 @@ internal sealed partial class BendController : IDisposable
     private void Report(string key, params object[] args)
     {
         var status = Texts.Get(key, args);
-        Log.Write(status, key switch
+        var level = key switch
         {
             "StatusError" or "StatusSetupFailed" or "StatusNoMode" or "StatusDriverStuck" or "StatusUninstallFailed" => LogLevel.Error,
             "StatusWindowMissing" or "StatusFallback" => LogLevel.Warning,
             _ => LogLevel.Info
-        });
+        };
+        var kind = level >= LogLevel.Warning || key is "StatusFallbackWindow" or "StatusDriverMissing"
+            ? ToastKind.Warning
+            : key is "StatusActive" or "StatusActiveWindow" or "StatusWindowMoved" or "StatusWindowDetached" or "StatusStopped" ? ToastKind.Done : ToastKind.Info;
+
+        Log.Write(status, level);
         _busyOverlay?.SetDetail(status);
-        StatusChanged?.Invoke(status);
+        StatusChanged?.Invoke(status, kind);
     }
 }

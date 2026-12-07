@@ -317,3 +317,17 @@ ss) Release text with all versions since the previous release (0.5.3.1)
    - Expected: release 0.5.3 shows 0.5.3, 0.5.2, 0.5.1 and 0.5.0 each with its heading; the next release shows every version since 0.5.3; a single version keeps the old form without a version heading. The update dialog shows the same text.
    - Checked by me: ran the pack script locally – the notes contain 0.5.3 down to 0.5.0 with headings.
    Result:
+
+tt) Version in the footer bar checks for updates (0.5.4)
+   - Where: footer bar of the main window; info dialog (click on the logo).
+   - Do: move the mouse over the version, click it; open the info with the logo and click "Updates prüfen".
+   - Expected: under the mouse a soft box in the accent colour fades in and out; a click without a newer release shows the message "Neueste Version installiert (…)", with a newer one the update dialog opens at once. In the info a newer version closes the info and opens the update dialog.
+   - Checked by me: builds without errors; not started.
+   Result:
+
+uu) Messages fall in with a symbol (0.5.4)
+   - Where: main window, top centre.
+   - Do: start and stop the area, save a configuration, provoke a warning (e.g. a target that is not open with "Jetzt verschieben").
+   - Expected: each message falls in from above below the tabs, springs back briefly, leaves upwards after a few seconds; "Log" stays visible; symbol "✓" green for done (Aktiv, Gestoppt, saved), "i" in the accent colour for hints, "!" yellow for warnings and errors.
+   - Checked by me: builds without errors; not started.
+   Result:

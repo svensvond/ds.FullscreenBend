@@ -1,8 +1,9 @@
 // Update from inside the program: with "Nach Updates suchen" on, it looks for a newer release at start and once a day;
-// "Jetzt prüfen" in the info dialog looks at once (also with the switch off) and shows the result there; a newer
-// version shows "Update <version>" in the footer bar and a toast. A click opens the dialog with its changes;
-// "Jetzt aktualisieren" downloads and checks it, stops the area, exits and lets the updater replace the files and
-// restart. After the restart a toast tells whether the update worked.
+// a click on the version in the footer bar and "Updates prüfen" in the info dialog look at once (also with the switch
+// off) and, if there is a newer version, ask at once whether to install it; the automatic check shows
+// "Update <version>" in the footer bar and a toast, a click on it opens the dialog with the changes. "Jetzt
+// aktualisieren" downloads and checks it, stops the area, exits and lets the updater replace the files and restart.
+// After the restart a toast tells whether the update worked.
 // Depends on: Updater, UpdateWindow, InfoWindows, AppSettings, Texts, MainWindow.xaml (UpdateButton, UpdateText).
 
 using Wpf = System.Windows;
@@ -36,18 +37,29 @@ internal partial class MainWindow
         if (result == "ok")
         {
             Log.Write($"Update to {Updater.CurrentVersion} done.");
-            ShowStatus(Texts.Get("UpdateDone", Updater.CurrentVersion));
+            ShowStatus(Texts.Get("UpdateDone", Updater.CurrentVersion), ToastKind.Done);
             return;
         }
 
         Log.Error($"Update failed: {result}");
-        ShowStatus(Texts.Get("UpdateFailed", result));
+        ShowStatus(Texts.Get("UpdateFailed", result), ToastKind.Warning);
     }
 
     private async Task CheckForUpdateLaterAsync()
     {
         await Task.Delay(TimeSpan.FromSeconds(5));
         await CheckForUpdateAsync();
+    }
+
+    // Click on the version in the footer bar: look at once; a newer version asks at once whether to install it.
+    private async Task CheckFromVersionAsync()
+    {
+        VersionBadge.IsEnabled = false;
+        var (update, _) = await CheckForUpdateAsync(true);
+        VersionBadge.IsEnabled = true;
+
+        if (update != null)
+            await OfferUpdateAsync();
     }
 
     private void ShowInfo()
@@ -67,7 +79,7 @@ internal partial class MainWindow
             if (update == null)
             {
                 if (manual)
-                    ShowStatus(Texts.Get("UpdateNone", Updater.CurrentVersion));
+                    ShowStatus(Texts.Get("UpdateNone", Updater.CurrentVersion), ToastKind.Done);
 
                 return (null, false);
             }
@@ -81,10 +93,11 @@ internal partial class MainWindow
             UpdateButton.Visibility = Wpf.Visibility.Visible;
 
             if (isNew || manual)
-            {
                 Log.Write($"Newer version found: {update.Tag}.");
+
+            // A manual check asks at once instead of only hinting.
+            if (isNew && !manual)
                 ShowStatus(Texts.Get("UpdateAvailable", update.Version));
-            }
 
             return (update, false);
         }
@@ -93,7 +106,7 @@ internal partial class MainWindow
             Log.Warning($"Looking for updates failed: {ex.Message}");
 
             if (manual)
-                ShowStatus(Texts.Get("UpdateCheckFailed", ex.Message));
+                ShowStatus(Texts.Get("UpdateCheckFailed", ex.Message), ToastKind.Warning);
 
             return (null, true);
         }
@@ -129,7 +142,7 @@ internal partial class MainWindow
         catch (Exception ex)
         {
             Log.Error($"Update {update.Tag} failed: {ex}");
-            ShowStatus(Texts.Get("UpdateFailed", ex.Message));
+            ShowStatus(Texts.Get("UpdateFailed", ex.Message), ToastKind.Warning);
             _updating = false;
             UpdateButton.IsEnabled = true;
         }

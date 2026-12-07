@@ -2,9 +2,10 @@
 
 ## Current state
 
-0.5.13.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
+0.5.13.1-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
 
-- 0.5.12.1 committed on dev; 0.5.13.0 built (no errors or warnings), in publish (07.12.); not tested live.
+- 0.5.13 committed on dev; 0.5.13.1 built (no errors or warnings), in publish (07.12.); not tested live.
+- 0.5.13.1: mouse stays in a game that holds it (came back in on the other side); out with Ctrl+Alt+F10.
 - 0.5.13: a change while running = Stop + fresh Start; tab "Main" with "Erweitert" and a compact start row (pill A); hotkey Ctrl+Alt+F10 „Maus freigeben“.
 - 0.5.12: switches "Auflösung folgt der Anwendung" and "Ultra Low Latency" on tab "Start"; unexpected errors are logged before the program ends.
 - 0.5.11.4: movable window no longer jumps onto the virtual display after resizing with the main monitor switch.
@@ -107,6 +108,18 @@ bm) CHANGE "Take out" disabled for apps in exclusive full screen (Concept 2.1, P
 bt) FIX Driver stuck after reloading on a new window size (Concept 2.1, Plan 0.5.0 bi)
    - What: movable window resized (2048 × 1168 → 1680 × 930, 07.12., 17:12): after the driver reload Windows reported the driver device as failed (problem code 43), "Driver is stuck"; only "Restart driver" helps.
    - Note: since 0.5.10 every new size needs a reload (before, only sizes not offered yet); the more reloads, the more chances for this. Cause in the driver itself unknown.
+
+bx) FIX „Maus freigeben“ did nothing (Concept 2.1, Plan 0.5.0 bk)
+   - What: Ctrl+Alt+F10 did nothing (07.12.); in the log at the start: "Ctrl+Alt+F10 (release mouse) is already used by another program" – Windows gives the combination only to the first program that takes it.
+   - Status: ready to build
+   - Decided: default Ctrl+Alt+F9 instead of Ctrl+Alt+F10.
+   - Note: the settings should then show the hotkey as taken (point m).
+
+by) FIX Game window shifted in the movable window (Concept 2.1, Plan 0.5.0 bm)
+   - Status: ready to build
+   - Decided: the blur most likely comes from the game itself; the program only places the window exactly (maximized at the top edge, checked strictly), the frame of the game window stays.
+   - What: Borderlands in the movable window shifted down and blurry (07.12., 18:44).
+   - Cause (from the log, likely): before, the game lay borderless at 0,0 in 1920 × 1080 (sharp); this time it came as a normal window with title bar (after the program ended at about 18:43 without a log line) and was maximized at Y=39 instead of the top edge; the program accepted that as "fills the display". With a title bar the game's inner part is smaller than its picture, so Windows scales it.
 
 ai) NEW Releases on GitHub (Concept 2.2, Plan 0.5.0 ai)
    - Status: in progress – release workflow and pack script in branch dev; first real run only with a tag on main.

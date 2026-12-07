@@ -257,6 +257,7 @@
 - bj) FIX Tab "Main" without scroll bar, smaller start area (Concept 2.1) [built – test]
 - bk) NEW Hotkey „Maus freigeben“ / "Release mouse" (Concept 2.1) [built – test]
 - bl) FIX Change while running = Stop + fresh Start (Concept 2.1) [built – test]
+- bm) FIX Game window shifted in the movable window (Concept 2.1) [ready to build]
 - bh) FIX Resizing the movable window no longer throws a full-screen game out (Concept 2.1) [built – test]
 - ay) CHANGE Picture closer to real time: refresh rate of the real monitor, shorter queue, delay in the log and the title bar (Concept 2.1) [built – test]
 - at) FIX A monitor switched off in Windows no longer turns on again (Concept 2.1) [built – test]

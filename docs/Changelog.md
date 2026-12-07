@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.13.1-alpha
+
+### FIX
+
+1. FIX Mouse leaving a game at the left edge came back in at the right edge (and ran in circles at the edges): while a game holds the mouse in the virtual display, the program no longer pushes it out at the edge – it stays in the game; Ctrl+Alt+F10 „Maus freigeben“ lets it out. The log says once when a game holds the mouse.
+
 ## 0.5.13.0-alpha
 
 ### CHANGE

@@ -40,7 +40,6 @@ internal sealed partial class BendController : IDisposable
     private int _generation;
     private Size _lastSize;
     private int _refreshRate;
-    private double _lastDelay;
     private BusyOverlay? _busyOverlay;
     private FloatingFrameWindow? _setupFrame;
 
@@ -583,7 +582,9 @@ internal sealed partial class BendController : IDisposable
     {
         var deviceName = VirtualDisplay.FindDeviceName();
 
-        if (deviceName != null && VirtualDisplay.HasMode(deviceName, size.Width, size.Height, _refreshRate))
+        // Only the area's size may be offered, so a game in exclusive full screen cannot switch to another one.
+        if (deviceName != null && VirtualDisplay.HasMode(deviceName, size.Width, size.Height, _refreshRate)
+            && VirtualDisplay.OtherSizes(deviceName, size.Width, size.Height).Count == 0)
             return deviceName;
 
         if (deviceName != null && TryWriteConfig(size))
@@ -597,7 +598,12 @@ internal sealed partial class BendController : IDisposable
                 var reloaded = await WaitForModeAsync(size);
 
                 if (reloaded != null)
+                {
+                    if (VirtualDisplay.OtherSizes(reloaded, size.Width, size.Height) is { Count: > 0 } others)
+                        Log.Warning($"Driver still offers other sizes besides {size.Width}x{size.Height}: {string.Join(", ", others)}.");
+
                     return reloaded;
+                }
 
                 Log.Warning($"Driver did not offer {size.Width}x{size.Height} at {_refreshRate} Hz after reload {attempt}: {DriverSetup.DescribeDevice()}.");
             }
@@ -740,10 +746,7 @@ internal sealed partial class BendController : IDisposable
         if (VirtualDisplay.GetRefreshRate(layout.VirtualDeviceName) is > 0 and var rate)
             caption += $"  ·  {rate} Hz";
 
-        if (_mirrorWindow?.Stats is { DelayMs: > 0 } stats)
-            _lastDelay = stats.DelayMs;
-
-        return _lastDelay > 0 ? $"{caption}  ·  {_lastDelay:0} ms" : caption;
+        return caption;
     }
 
     private void UpdateFloatingCaption()

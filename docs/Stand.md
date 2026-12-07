@@ -2,16 +2,17 @@
 
 ## Current state
 
-0.5.9.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
+0.5.10.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
 
-- 0.5.8.3 committed on dev; 0.5.9.0 built (no errors or warnings), in publish (07.12.); not tested live.
-- 0.5.9: virtual display with the refresh rate of the real monitor, shorter picture queue, delay in the title bar and the log.
+- 0.5.9 committed on dev; 0.5.10.0 built (no errors or warnings), in publish (07.12.); not tested live.
+- 0.5.10: virtual display offers only the area's resolution (game cannot switch to a higher one); delay measurement removed, Hz stays in the title bar.
+- 0.5.9: virtual display with the refresh rate of the real monitor, shorter picture queue.
 - 0.5.8: monitor names in the monitor picture; 0.5.8.1: movable window no longer jumps into the corner with the main monitor switch; 0.5.8.2: Alt+Tab out of a full-screen game in the movable window works; 0.5.8.3: main monitor switch stays while the area runs.
 - 0.5.7: monitor setup remembered before Start and put back at Stop (switched-off monitor stays off); main monitor switch with the newer Windows functions.
 - 0.5.5: log always English; game window jumping back stops after three times with a hint; movable window can be dragged while it is set up; new option "Virtuelle Anzeige als Hauptmonitor".
 
 Next:
-- Sven tests a3 (refresh rate and delay), a2 (Alt+Tab), a1 (monitor names), xx (main monitor and switched-off monitor, with Borderlands), ww, vv, yy; then tt, uu, ss, rr, ll, oo, pp, qq, mm, nn, m, ee, kk, u, gg, hh, jj (and the open older ones).
+- Sven tests a4 (game resolution), a3 (refresh rate), a2 (Alt+Tab), a1 (monitor names), xx (main monitor and switched-off monitor, with Borderlands), ww, vv, yy; then tt, uu, ss, rr, ll, oo, pp, qq, mm, nn, m, ee, kk, u, gg, hh, jj (and the open older ones).
 - README has an overview with Sven's pictures (not yet on GitHub: needs a push).
 - Open: own windows out of the captured picture, driver entry in the info, program file icon, configurable hotkeys, Explorer restart on resizing, automatic moving.
 
@@ -55,12 +56,16 @@ Next:
    - Should the program, for the game in the area, switch on the Windows compatibility setting "Vollbildoptimierungen" for its program file (Windows then runs exclusive full screen as a borderless window – no mode change, no black screens; a per-user setting, put back at Stop)? Works for many, not all games (Borderlands GOTY is DirectX 9 – to be tried).
    Answer:
 
-21. FIX Game chooses a higher resolution than the virtual display (point bo)
-   - What should happen: A the program follows the game – the virtual display takes the game's resolution, the picture is scaled into the unchanged window (or area), the mouse fits again; B the game only gets the resolution of the virtual display to choose from (other resolutions no longer offered by the driver while the area runs)?
+23. NEW Resolution: fixed or following the app (point bq)
+   - Where does the choice go: A tab "Start" under "Verschiebbares Fenster" (switch "Auflösung folgt der Anwendung"), B tab "Einstellungen" (choice "Auflösung: fest / folgt der Anwendung")?
    Answer:
 
-22. CHANGE Picture closer to real time – delay value (point bp)
-   - The delay measured so far is only the program's own part; for the real delay the program would put a tiny changing mark into the picture of the virtual display and time it until it appears in the window – may it do that (a few pixels in a corner, only while measuring)?
+24. NEW Resolution: fixed or following the app (point bq)
+   - With "follows the app": should the area/window keep its size and the picture be scaled into it (A), or should the movable window take the app's size (B, larger window – made smaller if it does not fit on the monitor)?
+   Answer:
+
+25. NEW Resolution: fixed or following the app (point bq)
+   - Default: "fixed" (as in 0.5.10) or "follows the app"?
    Answer:
 
 ## Details (0.4.3)
@@ -110,12 +115,9 @@ bn) CHANGE Main monitor set in the same step as the virtual display is connected
    - What: with "Virtuelle Anzeige als Hauptmonitor" the screen flickers twice at Start (connecting, then switching the main monitor); both in one step – it flickers only once.
    - How: the virtual display is switched on, placed at the main monitor's place and made main monitor in one call of the newer Windows display functions, the other monitors moved along. If Windows refuses that, the two steps as today (log entry).
 
-bo) FIX Game in exclusive full screen with a higher resolution than the virtual display (Concept 2.1, Plan 0.5.0 bd)
-   - What: with Borderlands in exclusive full screen, choosing a higher resolution in the game than the virtual display has (07.12., 16:05: virtual display 1600 × 900) breaks the area.
-   - Cause (from the log, likely): in exclusive full screen the game switches the virtual display to its own resolution (the driver offers the usual ones, e.g. 1920 × 1080); the program keeps working with 1600 × 900 – picture, mouse and window places no longer fit; the program does not notice the change.
-
-bp) CHANGE Picture delay measured end to end (Concept 2.1, Plan 0.5.0 be)
-   - What: the delay in the title bar (0.5.9) shows only the program's own part – in the log 0.3–0.6 ms on average (07.12.); the wait of Windows before and after is missing, so the value says little.
+bq) NEW Resolution: fixed or following the app (Concept 2.1, Plan 0.5.0 bf)
+   - What: a choice whether the resolution of the virtual display is fixed (the area's size, as in 0.5.10 – the app can only choose that one) or follows the app (the driver offers the usual resolutions again; when a game switches, the program takes the new resolution for picture, mouse and window places).
+   - Decided: both modes, selectable by Sven.
 
 ai) NEW Releases on GitHub (Concept 2.2, Plan 0.5.0 ai)
    - Status: in progress – release workflow and pack script in branch dev; first real run only with a tag on main.

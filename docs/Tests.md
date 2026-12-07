@@ -381,9 +381,16 @@ a2) Alt+Tab out of a full-screen game in the movable window (0.5.8.2)
    - Checked by me: builds without errors; not live.
    Result:
 
-a3) Refresh rate and picture delay (0.5.9)
+a3) Refresh rate in the title bar (0.5.9, 0.5.10)
    - Where: tab "Start", "Verschiebbares Fenster" on; tab "Log".
-   - Do: start the area (the first start may reload the driver once); look at the title bar of the movable window; play a game or move a window in the area for a minute; look into the log.
-   - Expected: the title bar shows e.g. "FullscreenBend: 1920 × 1080 (Borderlands) · 144 Hz · 8 ms" – the refresh rate of the monitor the window lies on; the picture feels more direct than before; in the log "connected at …, 144 Hz" and once a minute "Picture delay last minute: average … ms, max … ms, … pictures/s".
+   - Do: start the area (the first start may reload the driver once); look at the title bar of the movable window.
+   - Expected: the title bar shows e.g. "FullscreenBend: 1920 × 1080 (Borderlands) · 144 Hz" – the refresh rate of the monitor the window lies on, no ms value; the picture feels more direct than before; in the log "connected at …, 144 Hz", no "Picture delay" lines.
+   - Checked by me: builds without errors; not started.
+   Result:
+
+a4) Game cannot choose another resolution (0.5.10)
+   - Where: tab "Start", area e.g. 1600 × 900; Borderlands in exclusive full screen.
+   - Do: start the area (the driver is reloaded once); open the game's video settings and look at the resolution list.
+   - Expected: the game offers only 1600 × 900 (or keeps it); picture, mouse and window place stay right; in the log no "still offers other sizes" warning.
    - Checked by me: builds without errors; not started.
    Result:

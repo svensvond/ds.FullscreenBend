@@ -35,6 +35,23 @@ internal static class VirtualDisplay
         return false;
     }
 
+    // Sizes the display offers besides width x height ("1920x1080, 1280x720").
+    public static List<string> OtherSizes(string deviceName, int width, int height)
+    {
+        var sizes = new List<string>();
+        var mode = NewMode();
+
+        for (var i = 0; Native.EnumDisplaySettings(deviceName, i, ref mode); i++)
+        {
+            var size = $"{mode.PelsWidth}x{mode.PelsHeight}";
+
+            if ((mode.PelsWidth != width || mode.PelsHeight != height) && !sizes.Contains(size))
+                sizes.Add(size);
+        }
+
+        return sizes;
+    }
+
     public static void Connect(string deviceName, Rectangle bounds, int refreshRate = 0)
     {
         var mode = NewMode();

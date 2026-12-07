@@ -49,8 +49,6 @@ internal sealed class MirrorWindow : Form
 
     public MouseRouter? Router => _router;
 
-    public (double DelayMs, int Fps) Stats => _mirror?.Stats ?? (0, 0);
-
     public event Action<IntPtr>? WindowDraggedOut;
 
     public event Action? AreaClicked;

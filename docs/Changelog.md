@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.10.0-alpha
+
+### FIX
+
+1. FIX Game in exclusive full screen with a higher resolution than the virtual display: while the area runs, the virtual display offers only its own resolution, so the game can no longer switch to another one and break picture, mouse and window places. (Games list just this one resolution in their settings.)
+
+### CHANGE
+
+1. CHANGE Delay measurement removed: it showed only the program's own part (below 1 ms) and said little. The title bar of the movable window keeps the refresh rate ("… · 144 Hz"); the once-a-minute delay line in the log is gone.
+
 ## 0.5.9.0-alpha
 
 ### CHANGE

@@ -1,8 +1,9 @@
 // Info dialog (click on the logo or the version badge): on top a dark band with the company logo "Deep Subsystem" (four
-// light squares, a tilted orange one, the name below), then program icon and name with the version as a badge, the
-// details and "Changelog". Changelog window, both in the glass dialog frame. The changelog is embedded at build time
+// light squares, a tilted orange one, the name below), then program icon and name with the version as a badge (next to
+// it the result of "Jetzt prüfen": "Neueste Version" or "Update <version>", a click opens the update dialog), the details,
+// "Jetzt prüfen" and "Changelog". Changelog window, both in the glass dialog frame. The changelog is embedded at build time
 // from docs\Changelog.md (resource "Changelog.md").
-// Depends on: DialogWindow, AppTheme, Texts, Log, Theme.xaml (through the owner's resources).
+// Depends on: DialogWindow, AppTheme, UpdateInfo, Texts, Log, Theme.xaml (through the owner's resources).
 
 using System.Reflection;
 using Wpf = System.Windows;
@@ -25,8 +26,9 @@ internal static class InfoWindows
 
     // --- Info
 
-    public static void ShowInfo(Wpf.Window owner, string version)
+    public static void ShowInfo(Wpf.Window owner, string version, UpdateInfo? known, Func<Task<(UpdateInfo? Update, bool Failed)>> check, Action offer)
     {
+        Wpf.Window? window = null;
         var folder = Path.GetDirectoryName(Log.FilePath)!;
         var content = new WpfControls.StackPanel { Margin = new Wpf.Thickness(22, 6, 22, 20) };
         content.Children.Add(CompanyBand());
@@ -48,7 +50,33 @@ internal static class InfoWindows
 
         var nameBlock = new WpfControls.StackPanel { VerticalAlignment = Wpf.VerticalAlignment.Center };
         nameBlock.Children.Add(name);
-        nameBlock.Children.Add(VersionBadge(owner, version));
+        var result = new WpfControls.TextBlock { FontSize = 12, Margin = new Wpf.Thickness(10, 5, 0, 0), VerticalAlignment = Wpf.VerticalAlignment.Center };
+        var versionRow = new WpfControls.StackPanel { Orientation = WpfControls.Orientation.Horizontal };
+        versionRow.Children.Add(VersionBadge(owner, version));
+        versionRow.Children.Add(result);
+        nameBlock.Children.Add(versionRow);
+
+        void ShowResult(UpdateInfo? update, bool failed)
+        {
+            result.Inlines.Clear();
+
+            if (update == null)
+            {
+                result.Inlines.Add(new WpfDocuments.Run(Texts.Get(failed ? "InfoCheckFailed" : "InfoLatest")) { Foreground = Brush(owner, "Muted") });
+                return;
+            }
+
+            var link = new WpfDocuments.Hyperlink(new WpfDocuments.Run(Texts.Get("UpdateBadge", update.Version))) { Foreground = Brush(owner, "Accent"), ToolTip = Texts.Get("UpdateBadgeTip") };
+            link.Click += (_, _) =>
+            {
+                window?.Close();
+                offer();
+            };
+            result.Inlines.Add(link);
+        }
+
+        if (known != null)
+            ShowResult(known, false);
         head.Children.Add(nameBlock);
 
         content.Children.Add(head);
@@ -66,13 +94,34 @@ internal static class InfoWindows
             Margin = new Wpf.Thickness(0)
         };
 
+        var checkNow = new WpfControls.Button
+        {
+            Content = Texts.Get("CheckNow"),
+            ToolTip = Texts.Get("CheckNowTip"),
+            VerticalAlignment = Wpf.VerticalAlignment.Center,
+            Margin = new Wpf.Thickness(0, 0, 10, 0)
+        };
+
+        checkNow.Click += async (_, _) =>
+        {
+            checkNow.IsEnabled = false;
+            result.Inlines.Clear();
+            result.Inlines.Add(new WpfDocuments.Run(Texts.Get("InfoChecking")) { Foreground = Brush(owner, "Muted") });
+
+            var (update, failed) = await check();
+            ShowResult(update, failed);
+            checkNow.IsEnabled = true;
+        };
+
         var bottom = new WpfControls.DockPanel { Margin = new Wpf.Thickness(0, 16, 0, 0) };
         WpfControls.DockPanel.SetDock(changelog, WpfControls.Dock.Right);
+        WpfControls.DockPanel.SetDock(checkNow, WpfControls.Dock.Right);
         bottom.Children.Add(changelog);
+        bottom.Children.Add(checkNow);
         bottom.Children.Add(new WpfControls.TextBlock { Text = Copyright, FontSize = 11.5, Foreground = Brush(owner, "Muted"), VerticalAlignment = Wpf.VerticalAlignment.Center });
         content.Children.Add(bottom);
 
-        var window = DialogWindow.Create(owner, Texts.Get("InfoTip"), content, 540);
+        window = DialogWindow.Create(owner, Texts.Get("InfoTip"), content, 540);
         changelog.Click += (_, _) => ShowChangelog(window);
         window.ShowDialog();
     }

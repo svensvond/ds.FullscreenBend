@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.5.3.0-alpha
+
+### CHANGE
+
+1. CHANGE Info dialog: the button "Jetzt prüfen" is called "Updates prüfen" ("Check updates").
+
+## 0.5.2.0-alpha
+
+### CHANGE
+
+1. CHANGE "Jetzt prüfen" is in the info dialog (click on the logo or the version) instead of the settings: next to "Changelog"; the result shows next to the version – "Neueste Version" or "Update <version>", a click on it opens the update dialog.
+
+## 0.5.1.0-alpha
+
+### NEW
+
+1. NEW Button "Jetzt prüfen" next to "Nach Updates suchen" (Einstellungen → Verhalten): looks for a newer version at once, also with the switch off; toast "Neueste Version installiert" or the hint "Update <version>" in the footer bar.
+
+## 0.5.0.0-alpha
+
+### NEW
+
+1. NEW Update from inside the program: at start and once a day the program looks on GitHub for a newer version (pre-releases included). If there is one, "Update <version>" appears in the footer bar next to the version, with a toast. A click shows the changes; "Jetzt aktualisieren" downloads the new version, checks it, stops the area, replaces the program files and starts again – settings, log and driver stay. Switch "Nach Updates suchen" in the settings (default on).
+
 ## 0.4.14.0-alpha
 
 ### FIX

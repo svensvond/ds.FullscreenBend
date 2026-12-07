@@ -231,7 +231,8 @@
 ## 0.5.0 (proposal)
 
 - ai) NEW Releases on GitHub: ZIP per version with checksum and changes (Concept 2.2) [in progress]
-- aj) NEW Update from inside the program: notice of a new version, install with one click (Concept 2.2) [waiting for decision]
+- aj) NEW Update from inside the program: notice of a new version, install with one click (Concept 2.2) [built – test]
+- ak) NEW Button "Updates prüfen" for a new version, in the info dialog (Concept 2.2) [built – test]
 
 
 ## Later

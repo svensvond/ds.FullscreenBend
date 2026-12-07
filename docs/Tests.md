@@ -317,3 +317,52 @@ ss) Release text with all versions since the previous release (0.5.3.1)
    - Expected: release 0.5.3 shows 0.5.3, 0.5.2, 0.5.1 and 0.5.0 each with its heading; the next release shows every version since 0.5.3; a single version keeps the old form without a version heading. The update dialog shows the same text.
    - Checked by me: ran the pack script locally – the notes contain 0.5.3 down to 0.5.0 with headings.
    Result:
+
+tt) Version in the footer bar checks for updates (0.5.4)
+   - Where: footer bar of the main window; info dialog (click on the logo).
+   - Do: move the mouse over the version, click it; open the info with the logo and click "Updates prüfen".
+   - Expected: under the mouse a soft box in the accent colour fades in and out; a click without a newer release shows the message "Neueste Version installiert (…)", with a newer one the update dialog opens at once. In the info a newer version closes the info and opens the update dialog.
+   - Checked by me: builds without errors; not started.
+   Result:
+
+uu) Messages fall in with a symbol (0.5.4)
+   - Where: main window, top centre.
+   - Do: start and stop the area, save a configuration, provoke a warning (e.g. a target that is not open with "Jetzt verschieben").
+   - Expected: each message falls in from above below the tabs, springs back briefly, leaves upwards after a few seconds; "Log" stays visible; symbol "✓" green for done (Aktiv, Gestoppt, saved), "i" in the accent colour for hints, "!" yellow for warnings and errors.
+   - Checked by me: builds without errors; not started.
+   Result:
+
+vv) Log always in English (0.5.5)
+   - Where: tab "Einstellungen" → language "Deutsch", then tab "Log".
+   - Do: start and stop the area, move a window in, take it out with "Herauslösen".
+   - Expected: all log lines are English (e.g. "Area active: 70 % left …", "Window … moved to the virtual display"); the messages on screen stay German.
+   - Checked by me: builds without errors; not started.
+   Result:
+
+ww) Game window jumping back (0.5.5)
+   - Where: tab "Start", target Borderlands, "Automatisch verschieben" on; in the game full screen on the main monitor.
+   - Do: start the area and the game.
+   - Expected: the game is pulled back at most three times, then stays on its monitor; message "„…“ springt immer wieder zurück – im Spiel auf Fenster oder randloses Fenster stellen" (yellow "!"), warning in the log, no endless jumping; no "moved" message while it does not stay.
+   - Checked by me: builds without errors; not live.
+   Result:
+
+xx) Virtual display as main monitor (0.5.5)
+   - Where: tab "Start", switch "Virtuelle Anzeige als Hauptmonitor" (below "Verschiebbares Fenster").
+   - Do: switch it on, start the area (once at the side, once as movable window); start Borderlands in full screen; look at the Windows display settings; move the movable window; stop; switch off while running; save as .fb and load again.
+   - Expected: while running the virtual display is monitor "main display" in the Windows settings, the game opens in the area, no taskbar in the area; the movable window and the monitor picture stay where they were; after Stop (and after switching off) the 4K monitor is the main monitor again with its taskbar, all monitors at their old places; the switch is stored in the .fb.
+   - Checked by me: builds without errors; not live (changes the Windows monitor layout).
+   Result:
+
+yy) Movable window: dragging while it is set up (0.5.5)
+   - Where: tab "Start", "Verschiebbares Fenster" on.
+   - Do: start the area; while the busy animation runs, drag the frame at its title bar; also after a new size (drag a corner).
+   - Expected: the frame with title bar is there from the start of the setup and can be moved, the busy area moves along; when the setup is done the window stays where it was let go, the monitor picture shows that place.
+   - Checked by me: builds without errors; not live.
+   Result:
+
+zz) "Neueste Version installiert" with the version online (0.5.6)
+   - Where: footer bar (click on the version) and info dialog ("Updates prüfen").
+   - Do: check for updates with no newer release online.
+   - Expected: message "Neueste Version installiert (0.5.6.0) – online: 0.5.3.0" without full stop at the end; in the info dialog next to the version "Neueste Version – online: 0.5.3.0".
+   - Checked by me: builds without errors; not started.
+   Result:

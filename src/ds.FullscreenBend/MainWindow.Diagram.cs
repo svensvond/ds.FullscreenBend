@@ -224,11 +224,12 @@ internal partial class MainWindow
         _picLast = point;
         _picHost = host;
 
-        if (left == _edit.WindowX && top == _edit.WindowY)
+        var origin = DisplayLayout.Origin;
+
+        if (left - origin.X == _edit.WindowX && top - origin.Y == _edit.WindowY)
             return;
 
-        _edit.WindowX = left;
-        _edit.WindowY = top;
+        DisplayLayout.SetWindowPlace(_edit, new System.Drawing.Point(left, top));
 
         // The running window only follows; its place is saved when letting go, so it never counts as an unsaved change.
         if (MovesLiveWindow)

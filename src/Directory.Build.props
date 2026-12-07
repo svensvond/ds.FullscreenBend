@@ -1,7 +1,7 @@
 ﻿<Project>
   <PropertyGroup>
-    <Version>0.5.3.1</Version>
-    <InformationalVersion>0.5.3.1-alpha</InformationalVersion>
+    <Version>0.5.6.0</Version>
+    <InformationalVersion>0.5.6.0-alpha</InformationalVersion>
     <Company>determ sense</Company>
     <Product>ds.FullscreenBend</Product>
   </PropertyGroup>

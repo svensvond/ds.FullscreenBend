@@ -1,7 +1,7 @@
 // Info dialog (click on the logo or the version badge): on top a dark band with the company logo "Deep Subsystem" (four
 // light squares, a tilted orange one, the name below), then program icon and name with the version as a badge (next to
-// it the result of "Jetzt prüfen": "Neueste Version" or "Update <version>", a click opens the update dialog), the details,
-// "Jetzt prüfen" and "Changelog". Changelog window, both in the glass dialog frame. The changelog is embedded at build time
+// it the result of "Updates prüfen": "Neueste Version" or "Update <version>", a click opens the update dialog), the
+// details, "Updates prüfen" (a newer version closes the info and asks at once) and "Changelog". Changelog window, both in the glass dialog frame. The changelog is embedded at build time
 // from docs\Changelog.md (resource "Changelog.md").
 // Depends on: DialogWindow, AppTheme, UpdateInfo, Texts, Log, Theme.xaml (through the owner's resources).
 
@@ -62,7 +62,7 @@ internal static class InfoWindows
 
             if (update == null)
             {
-                result.Inlines.Add(new WpfDocuments.Run(Texts.Get(failed ? "InfoCheckFailed" : "InfoLatest")) { Foreground = Brush(owner, "Muted") });
+                result.Inlines.Add(new WpfDocuments.Run(failed ? Texts.Get("InfoCheckFailed") : Updater.WithOnline(Texts.Get("InfoLatest"))) { Foreground = Brush(owner, "Muted") });
                 return;
             }
 
@@ -111,6 +111,12 @@ internal static class InfoWindows
             var (update, failed) = await check();
             ShowResult(update, failed);
             checkNow.IsEnabled = true;
+
+            if (update != null)
+            {
+                window?.Close();
+                offer();
+            }
         };
 
         var bottom = new WpfControls.DockPanel { Margin = new Wpf.Thickness(0, 16, 0, 0) };

@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.5.6.0-alpha
+
+### CHANGE
+
+1. CHANGE Message "Neueste Version installiert": no full stop after the bracket, and it names the newest version on GitHub – "Neueste Version installiert (0.5.6.0) – online: 0.5.3.0"; the info dialog shows the same next to the version ("Neueste Version – online: 0.5.3.0").
+
+### NEW
+
+1. NEW README: section "Overview" with pictures of the program (area at the side, movable window, settings, log), each with a short description.
+
+## 0.5.5.0-alpha
+
+### FIX
+
+1. FIX Log always in English: status messages are written into the log in English, whatever language the program shows (on screen they stay in the chosen language).
+2. FIX Game window jumping back and forth: a window that puts itself back on its monitor again and again (a game in full screen) is pulled back at most three times a minute; then it stays outside, with a warning in the log and the message "„<App>“ springt immer wieder zurück – im Spiel auf Fenster oder randloses Fenster stellen". "Moved" is only reported when the window really stays.
+
+### CHANGE
+
+1. CHANGE Movable window: while it is set up (busy animation after Start or a new size) it already shows its frame with the title bar and can be dragged; the place where it is let go is kept.
+
+### NEW
+
+1. NEW Option "Virtuelle Anzeige als Hauptmonitor" on "Start" (below "Verschiebbares Fenster"): while the area runs the virtual display is the Windows main monitor, so games in full screen open on it by themselves; at Stop the old main monitor comes back. The main taskbar is hidden meanwhile (start menu via the Windows key). Acts at once and is saved with the setup (.fb).
+
+## 0.5.4.0-alpha
+
+### CHANGE
+
+1. CHANGE Version in the footer bar: lights up softly in the accent colour under the mouse; a click looks for updates at once – if there is a newer version the update dialog asks at once whether to install it, otherwise the message "Neueste Version installiert". The info opens on the logo.
+2. CHANGE "Updates prüfen" in the info dialog: a newer version closes the info and asks at once whether to install it.
+3. CHANGE Messages: they fall in from the top below the tabs (no longer covering "Log"), spring back briefly and leave upwards; a round symbol before the text shows the kind – "i" hint (accent colour), "✓" done (green), "!" warning or error (yellow).
+
 ## 0.5.3.1-alpha
 
 ### FIX

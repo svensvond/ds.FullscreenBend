@@ -2,13 +2,15 @@
 
 ## Current state
 
-0.5.3.1-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
+0.5.6.0-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
 
-- 0.5.3 merged to main, release v0.5.3.0-alpha on GitHub (07.12.); 0.5.3.1 on dev: release text lists every version since the previous release, README version updated (program unchanged, not built). GitHub repository public, the API lists the releases.
-- 0.5.0/0.5.1: update from inside the program ("Update <version>" in the footer bar, dialog, install with one click, switch "Nach Updates suchen", "Updates prüfen" in the info dialog).
+- 0.5.5 committed on dev; 0.5.6.0 built (no errors or warnings), in publish (07.12.); not tested live.
+- 0.5.6: "Neueste Version installiert" without full stop, with the version online.
+- 0.5.5: log always English; game window jumping back stops after three times with a hint; movable window can be dragged while it is set up; new option "Virtuelle Anzeige als Hauptmonitor".
 
 Next:
-- Sven tests rr (needs a release newer than the installed version: e.g. tag v0.5.3.0-alpha, install it, later a higher one); ll first (caught mouse), then oo, pp, qq, mm, nn, m, ee, kk, u, gg, hh, jj (and the open older ones).
+- Sven tests zz, xx (main monitor, with Borderlands), ww, vv, yy; then tt, uu, ss, rr, ll, oo, pp, qq, mm, nn, m, ee, kk, u, gg, hh, jj (and the open older ones).
+- README has an overview with Sven's pictures (not yet on GitHub: needs a push).
 - Open: own windows out of the captured picture, driver entry in the info, program file icon, configurable hotkeys, Explorer restart on resizing, automatic moving.
 
 ## Inbox

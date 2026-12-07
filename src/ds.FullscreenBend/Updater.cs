@@ -34,6 +34,15 @@ internal static class Updater
         return client;
     }
 
+    // Newest release on GitHub with a download, also when it is not newer than this one; null before the first check.
+    public static Version? LatestOnline { get; private set; }
+
+    // "Neueste Version installiert (0.5.5.0) – online: 0.5.3.0"
+    public static string WithOnline(string text)
+    {
+        return LatestOnline is { } online ? $"{text} – {Texts.Get("OnlineVersion", online)}" : text;
+    }
+
     public static async Task<UpdateInfo?> FindNewerAsync()
     {
         var json = await Http.GetStringAsync($"https://api.github.com/repos/{Repository}/releases?per_page=30");
@@ -71,6 +80,7 @@ internal static class Updater
             newest = new UpdateInfo(version, tag, notes, zip, checksum);
         }
 
+        LatestOnline = newest?.Version;
         return newest != null && newest.Version > CurrentVersion ? newest : null;
     }
 

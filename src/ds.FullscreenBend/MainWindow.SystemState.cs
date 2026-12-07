@@ -86,10 +86,10 @@ internal partial class MainWindow
     }
 
     // The last status message appears as a toast (and stays in the tooltip of the button).
-    private void ShowStatus(string message)
+    private void ShowStatus(string message, ToastKind kind = ToastKind.Info)
     {
         StatusText.Text = message;
-        ShowToast(message);
+        ShowToast(message, kind);
         UpdateSystemState();
     }
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.14.1-alpha
+
+### FIX
+
+1. FIX Movable window with a fixed size ("Fenstergröße" e.g. 1920 × 1080) could not be maximized and had no button "Maximieren": now the button is always there; maximizing switches "Fenstergröße" to "frei" and the virtual display takes the monitor size.
+
 ## 0.5.14-alpha
 
 ### FIX

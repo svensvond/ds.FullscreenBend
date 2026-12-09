@@ -179,7 +179,7 @@ internal sealed class FloatingFrameWindow : Form
 
     private Rectangle MaximizeRectangle => new(CloseRectangle.Left - 30, 2, 30, TitleHeight - 4);
 
-    private Rectangle MinimizeRectangle => new((_fixedSize ? CloseRectangle : MaximizeRectangle).Left - 30, 2, 30, TitleHeight - 4);
+    private Rectangle MinimizeRectangle => new(MaximizeRectangle.Left - 30, 2, 30, TitleHeight - 4);
 
     protected override void OnPaint(PaintEventArgs e)
     {
@@ -243,8 +243,7 @@ internal sealed class FloatingFrameWindow : Form
 
         graphics.DrawLine(minimizeGlyph, minimize.Left + 10, middle + minimize.Top - 2, minimize.Right - 10, middle + minimize.Top - 2);
 
-        if (!_fixedSize)
-            PaintMaximize(graphics, minimizeGlyph);
+        PaintMaximize(graphics, minimizeGlyph);
 
         graphics.DrawLine(glyph, close.Left + 10, middle - 5 + close.Top - 2, close.Right - 10, middle + 5 + close.Top - 2);
         graphics.DrawLine(glyph, close.Left + 10, middle + 5 + close.Top - 2, close.Right - 10, middle - 5 + close.Top - 2);
@@ -293,7 +292,7 @@ internal sealed class FloatingFrameWindow : Form
     {
         return PinRectangle.Contains(point) ? TitleButton.Pin
             : MinimizeRectangle.Contains(point) ? TitleButton.Minimize
-            : !_fixedSize && MaximizeRectangle.Contains(point) ? TitleButton.Maximize
+            : MaximizeRectangle.Contains(point) ? TitleButton.Maximize
             : CloseRectangle.Contains(point) ? TitleButton.Close
             : TitleButton.None;
     }
@@ -377,11 +376,11 @@ internal sealed class FloatingFrameWindow : Form
         Invalidate();
     }
 
-    // Maximizing is done by the controller (new size of the virtual display); a request for the state the window is
-    // already in does nothing.
+    // Maximizing is done by the controller (new size of the virtual display, a fixed size becomes free); a request for
+    // the state the window is already in does nothing.
     private void RequestMaximize(bool maximize)
     {
-        if (_fixedSize || Locked || maximize == _maximized)
+        if (Locked || maximize == _maximized)
             return;
 
         MaximizeRequested?.Invoke();

@@ -945,6 +945,7 @@ internal sealed partial class BendController : IDisposable
     private async void OnFloatingResized(Rectangle area)
     {
         var config = _config.Clone();
+        config.WindowSize = BendConfig.FreeSize;
         DisplayLayout.SetWindowPlace(config, area.Location);
         config.WindowWidth = area.Width;
         config.WindowHeight = area.Height;

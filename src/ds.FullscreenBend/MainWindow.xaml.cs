@@ -406,10 +406,12 @@ internal partial class MainWindow : Wpf.Window
             target.WindowY = config.WindowY;
             target.WindowWidth = config.WindowWidth;
             target.WindowHeight = config.WindowHeight;
+            target.WindowSize = config.WindowSize;
             target.Topmost = config.Topmost;
         }
 
         _settings.Save();
+        ShowWindowMode();
         UpdatePicture();
         UpdateSystemState();
         UpdateEditState();

@@ -4,7 +4,7 @@
 
 0.5.14-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
 
-- 0.5.14 (09.12., not committed): movable window maximizes properly (double-click on the title, new button "Maximieren"), the picture follows; built into publish\ without errors or warnings; not tested live.
+- 0.5.14 committed on dev (09.12.): movable window maximizes properly (double-click on the title, new button "Maximieren"), the picture follows; built into publish\ without errors or warnings; not tested live.
 - 0.5.13.2 committed on dev (07.12.).
 - 0.5.13: a change while running = Stop + fresh Start; tab "Main" with "Erweitert" and a compact start row; hotkey Ctrl+Alt+F9 „Maus freigeben“ (0.5.13.2, F10 was taken); mouse stays in a game that holds it (0.5.13.1); game window placed exactly (0.5.13.2).
 - 0.5.12: switches "Auflösung folgt der Anwendung" and "Ultra Low Latency"; unexpected errors logged before the program ends.

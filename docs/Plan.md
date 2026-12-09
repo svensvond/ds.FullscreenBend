@@ -255,6 +255,7 @@
 - bf) NEW Resolution fixed or following the app, selectable (Concept 2.1) [built – test]
 - bg) NEW Ultra low latency mode, optional (Concept 2.1) [built – test]
 - bi) FIX Driver stuck after reloading on a new window size (Concept 2.1) [open]
+- bo) FIX Movable window: maximizing by double-click on the title enlarges only the frame; button "Maximieren" (Concept 2.1) [built – test]
 - bj) FIX Tab "Main" without scroll bar, smaller start area (Concept 2.1) [built – test]
 - bk) NEW Hotkey „Maus freigeben“ / "Release mouse" (Concept 2.1) [built – test]
 - bl) FIX Change while running = Stop + fresh Start (Concept 2.1) [built – test]

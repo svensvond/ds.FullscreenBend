@@ -2,15 +2,16 @@
 
 ## Current state
 
-0.5.13.2-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
+0.5.14-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
 
-- 0.5.13.2 committed on dev (07.12.); built without errors or warnings; not tested live.
+- 0.5.14 (09.12., not committed): movable window maximizes properly (double-click on the title, new button "Maximieren"), the picture follows; built into publish\ without errors or warnings; not tested live.
+- 0.5.13.2 committed on dev (07.12.).
 - 0.5.13: a change while running = Stop + fresh Start; tab "Main" with "Erweitert" and a compact start row; hotkey Ctrl+Alt+F9 „Maus freigeben“ (0.5.13.2, F10 was taken); mouse stays in a game that holds it (0.5.13.1); game window placed exactly (0.5.13.2).
 - 0.5.12: switches "Auflösung folgt der Anwendung" and "Ultra Low Latency"; unexpected errors logged before the program ends.
 - 0.5.9 – 0.5.11: refresh rate of the real monitor; virtual display offers only the area's resolution; main monitor switched in one step; apps brought back after resizing.
 
 Next:
-- Sven tests a12, a11, a10, a9, a8, a7 (newest first), then a6 – a1, xx, ww, vv, yy and the older open ones.
+- Sven tests a13, a12, a11, a10, a9, a8, a7 (newest first), then a6 – a1, xx, ww, vv, yy and the older open ones.
 - Open questions: hotkeys configurable (proposal, Start/Stop hotkey), main monitor mark, Vollbildoptimierungen for Alt+Tab, and the older ones.
 - Ready to build: program stays responsive during monitor changes (bh), "Take out" disabled for exclusive full screen (bm).
 - Unclear: driver stuck after reloading (bt); program ended about 18:43 (07.12.) without a log line – Sven ended it himself?

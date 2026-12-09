@@ -388,6 +388,13 @@ a3) Refresh rate in the title bar (0.5.9, 0.5.10)
    - Checked by me: builds without errors; not started.
    Result:
 
+a13) Movable window: maximize (0.5.14)
+   - Where: area running as "Verschiebbares Fenster" (free size), title bar.
+   - Do: double-click the title; double-click again. Click the new square button between "–" and "×", then the button again. Maximize, then drag the title bar or an edge. Once with the window on another monitor. Once with a fixed size.
+   - Expected: maximizing fills the work area of the monitor the window is on (taskbar stays free) and the picture inside follows – the virtual display takes the new size like after dragging an edge (some seconds, busy animation); the button shows two squares; double-click or button again returns to the size and place before. Dragging after maximizing ends the maximized state (button back to one square). With a fixed size there is no button and a double-click does nothing.
+   - Checked by me: builds without errors and warnings; not started.
+   Result:
+
 a12) Game window placed exactly (0.5.13.2)
    - Where: movable window; Borderlands in window mode (with title bar).
    - Do: start the area so that the game is caught.

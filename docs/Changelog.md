@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.14-alpha
+
+### FIX
+
+1. FIX Double-click on the title of the movable window enlarged only the frame, the picture kept its old size: now the window is maximized properly – it fills the monitor (taskbar left free) and the virtual display takes the new size; double-click again goes back to the size before.
+
+### NEW
+
+1. NEW Button "Maximieren" in the title bar of the movable window (between "–" and "×"), with the usual square symbol; while maximized it shows two squares and restores. Not shown with a fixed size.
+
 ## 0.5.13.2-alpha
 
 ### FIX

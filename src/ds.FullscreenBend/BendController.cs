@@ -35,6 +35,8 @@ internal sealed partial class BendController : IDisposable
     private BendConfig _config = new();
     private BendConfig? _pending;
     private bool _pendingMove;
+    private Rectangle? _restoreArea;
+    private Rectangle _maximizedArea;
     private bool _busy;
     private bool _abandoned;
     private int _generation;
@@ -150,6 +152,10 @@ internal sealed partial class BendController : IDisposable
 
         _abandoned = false;
 
+        // Another size from outside (main window, .fb file): the window is no longer maximized.
+        if (_restoreArea != null && (!config.Floating || config.WindowWidth != _maximizedArea.Width || config.WindowHeight != _maximizedArea.Height))
+            _restoreArea = null;
+
         if (_busy)
         {
             _pending = config.Clone();
@@ -214,6 +220,7 @@ internal sealed partial class BendController : IDisposable
         _pending = null;
         _pendingMove = false;
         _abandoned = _busy;
+        _restoreArea = null;
 
         HideBusy();
         StopWindows();
@@ -838,9 +845,11 @@ internal sealed partial class BendController : IDisposable
         _floatingFrame.DragStarted += () => SetFrameDragging(true);
         _floatingFrame.DragEnded += () => SetFrameDragging(false);
         _floatingFrame.Moving += OnFloatingMoving;
-        _floatingFrame.Moved += OnFloatingMoved;
+        _floatingFrame.Moved += OnFloatingMovedByHand;
         _floatingFrame.Sizing += OnFloatingSizing;
-        _floatingFrame.Resized += OnFloatingResized;
+        _floatingFrame.Resized += OnFloatingResizedByHand;
+        _floatingFrame.MaximizeRequested += ToggleMaximize;
+        _floatingFrame.Maximized = _restoreArea != null;
         _floatingFrame.TopmostChanged += SetTopmost;
         _floatingFrame.MinimizeRequested += () => _mirrorWindow!.WindowState = FormWindowState.Minimized;
         _floatingFrame.CloseRequested += () => _floatingFrame?.BeginInvoke(Stop);
@@ -943,6 +952,66 @@ internal sealed partial class BendController : IDisposable
 
         WindowChanged?.Invoke(config.Clone());
         await ApplyAsync(config, false);
+    }
+
+    // --- Maximize: the area fills the work area of its monitor (title bar and grips inside), the size before is kept
+    // for restoring; moving or resizing by hand ends the maximized state.
+
+    private void ToggleMaximize()
+    {
+        if (_layout is not { Floating: true } || _floatingFrame == null)
+            return;
+
+        if (_restoreArea is { } restore)
+        {
+            _restoreArea = null;
+            ResizeFloating(restore);
+            return;
+        }
+
+        var current = _layout.MirrorArea;
+        var band = DisplayLayout.GetBand(DisplayLayout.GetHostScreen(current));
+        var width = (band.Width - 2 * FloatingFrameWindow.Grip) / 8 * 8;
+        var area = new Rectangle(band.Left + (band.Width - width) / 2, band.Top + FloatingFrameWindow.TitleHeight, width,
+            band.Height - FloatingFrameWindow.TitleHeight - FloatingFrameWindow.Grip);
+
+        if (area == current)
+            return;
+
+        Log.Write($"Movable window maximized: {current.Width} × {current.Height} → {area.Width} × {area.Height}.");
+        _restoreArea = current;
+        _maximizedArea = area;
+        ResizeFloating(area);
+    }
+
+    private void ResizeFloating(Rectangle area)
+    {
+        _floatingFrame!.Maximized = _restoreArea != null;
+        MoveFloatingLive(area);
+        OnFloatingResized(area);
+    }
+
+    private void OnFloatingMovedByHand(Rectangle area)
+    {
+        // A click on the title (also the first one of a double-click) reports a move to the same place.
+        if (area != _maximizedArea)
+            ForgetMaximize();
+
+        OnFloatingMoved(area);
+    }
+
+    private void OnFloatingResizedByHand(Rectangle area)
+    {
+        ForgetMaximize();
+        OnFloatingResized(area);
+    }
+
+    private void ForgetMaximize()
+    {
+        _restoreArea = null;
+
+        if (_floatingFrame != null)
+            _floatingFrame.Maximized = false;
     }
 
     public void SetTopmost(bool topmost)

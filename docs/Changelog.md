@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.15-alpha
+
+### CHANGE
+
+1. CHANGE New switch "Monitor komplett ausschalten" (Settings → "Treiber", off by default = as before): after Stop the virtual display is completely gone from Windows (its driver is switched off), Start switches it on again. Switching it on first explains that two Windows tasks with administrator rights are set up (one administrator prompt); they only switch this device and only you may start them. Switching it off removes them again.
+
 ## 0.5.14.1-alpha
 
 ### FIX

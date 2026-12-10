@@ -388,6 +388,13 @@ a3) Refresh rate in the title bar (0.5.9, 0.5.10)
    - Checked by me: builds without errors; not started.
    Result:
 
+a14) Monitor komplett ausschalten (0.5.15)
+   - Where: tab "Einstellungen" → card "Treiber", switch "Monitor komplett ausschalten"; Windows display settings; Task Scheduler (root folder).
+   - Do: switch it on, read the hint, "Einrichten", confirm the administrator prompt. Look at the display settings. Start the area, then Stop; look again. Exit the program and look again. Once cancel the hint or the prompt. Finally switch the option off.
+   - Expected: after "Einrichten" two tasks "ds.FullscreenBend - virtual monitor on/off" exist; while stopped the virtual monitor is not in the display settings at all, the driver card shows "installiert". Start switches it on (status "Virtuelle Anzeige wird eingeschaltet …") and the area runs as before; Stop and Exit make it disappear within a few seconds, without a prompt. Cancel = switch stays off, a hint says so. Switching off: the monitor is there again (disconnected, as before), the tasks are gone (one prompt).
+   - Checked by me: builds without errors and warnings; tasks not created (needs your administrator prompt), not started.
+   Result:
+
 a13) Movable window: maximize (0.5.14, 0.5.14.1)
    - Where: area running as "Verschiebbares Fenster", title bar; tab "Main", "Fenstergröße".
    - Do: double-click the title; double-click again. Click the new square button between "–" and "×", then the button again. Maximize, then drag the title bar or an edge. Once with the window on another monitor. Once with a fixed size (e.g. 1920 × 1080): look at the title bar right after Start, then maximize.

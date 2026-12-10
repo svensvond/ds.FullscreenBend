@@ -17,6 +17,7 @@ internal static class NativeSetup
     public const uint DICS_PROPCHANGE = 0x03;
     public const uint DICS_FLAG_GLOBAL = 0x01;
     public const uint INSTALLFLAG_FORCE = 0x01;
+    public const uint CM_PROB_DISABLED = 22;
     public static readonly IntPtr InvalidHandle = new(-1);
 
     [StructLayout(LayoutKind.Sequential)]
@@ -68,6 +69,10 @@ internal static class NativeSetup
 
     [DllImport("setupapi.dll", SetLastError = true)]
     public static extern bool SetupDiDestroyDeviceInfoList(IntPtr deviceInfoSet);
+
+    [DllImport("setupapi.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    public static extern bool SetupDiGetDeviceInstanceId(IntPtr deviceInfoSet, ref SP_DEVINFO_DATA deviceInfoData,
+        System.Text.StringBuilder deviceInstanceId, int deviceInstanceIdSize, out int requiredSize);
 
     [DllImport("cfgmgr32.dll")]
     public static extern int CM_Get_DevNode_Status(out uint status, out uint problemNumber, uint devInst, uint flags);

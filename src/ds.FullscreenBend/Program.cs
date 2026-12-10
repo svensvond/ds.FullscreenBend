@@ -1,7 +1,8 @@
 // Entry point. Normal start: main window (WPF) with notification area icon, applies command line options.
 // Mirror, splitter and frame windows stay WinForms and run in the same message loop.
 // Unexpected errors on the UI thread are logged as Error instead of ending the program.
-// A second start passes its arguments to the running instance. "--setup ..." / "--uninstall" run elevated driver actions.
+// A second start passes its arguments to the running instance. "--setup ..." / "--uninstall" run elevated driver actions,
+// "--device-tasks create <SID>" / "--device-tasks remove" the tasks of "Monitor komplett ausschalten".
 // Depends on: AppSettings, BendController, MainWindow, DriverSetup, CommandOptions, InstanceChannel, FileAssociation, Texts,
 // AppTheme, WindowBackdrop, PressFeedback, FocusMark.
 
@@ -14,6 +15,9 @@ internal static class Program
     {
         if ((args.Length is 3 or 4 && args[0] == "--setup") || (args.Length == 1 && args[0] == "--uninstall"))
             return DriverSetup.Run(args);
+
+        if ((args.Length == 3 && args[0] == "--device-tasks" && args[1] == "create") || (args.Length == 2 && args[0] == "--device-tasks" && args[1] == "remove"))
+            return DeviceSwitch.Run(args);
 
         using var instance = new Mutex(true, @"Local\ds.FullscreenBend", out var first);
 

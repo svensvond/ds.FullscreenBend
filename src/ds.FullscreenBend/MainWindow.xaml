@@ -306,6 +306,10 @@
                                             <TextBlock x:Name="DriverState" FontWeight="SemiBold" FontSize="12.5" />
                                         </Border>
                                     </DockPanel>
+                                    <StackPanel Style="{StaticResource Row}">
+                                        <TextBlock x:Name="MonitorOffLabel" Style="{StaticResource RowLabel}" />
+                                        <CheckBox x:Name="MonitorOffSwitch" Style="{StaticResource Switch}" />
+                                    </StackPanel>
                                 </StackPanel>
                             </Border>
 

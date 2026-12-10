@@ -56,6 +56,10 @@ internal sealed partial class BendController : IDisposable
 
     public bool RestartExplorer { get; set; } = true;
 
+    public bool TurnMonitorOff { get; set; }
+
+    private Task _deviceSwitch = Task.CompletedTask;
+
     public bool IsBusy => _busy;
 
     public FrameStyle Frame
@@ -136,7 +140,56 @@ internal sealed partial class BendController : IDisposable
         if (VirtualDisplay.FindDeviceName() != null)
             return DriverState.Installed;
 
-        return DriverSetup.IsInstalled() ? DriverState.Error : DriverState.Missing;
+        if (!DriverSetup.IsInstalled())
+            return DriverState.Missing;
+
+        return TurnMonitorOff && DriverSetup.IsDisabled() ? DriverState.Installed : DriverState.Error;
+    }
+
+
+    // --- Monitor completely off (option): device switched off after Stop, on before the next Start
+
+    private async Task SwitchMonitorOnAsync()
+    {
+        await _deviceSwitch;
+
+        if (!DriverSetup.IsDisabled())
+            return;
+
+        if (!DeviceSwitch.TasksExist())
+        {
+            Log.Warning("Virtual display device is switched off in Windows and the tasks to switch it on are missing.");
+            return;
+        }
+
+        Report("StatusMonitorOn");
+        await DeviceSwitch.SwitchAsync(true);
+    }
+
+    private void SwitchMonitorOff()
+    {
+        if (!TurnMonitorOff)
+            return;
+
+        var previous = _deviceSwitch;
+        _deviceSwitch = Task.Run(async () =>
+        {
+            await previous;
+            await DeviceSwitch.SwitchAsync(false);
+            DriverStateChanged?.Invoke();
+        });
+    }
+
+    public void SwitchMonitorOffWhileStopped()
+    {
+        if (!IsActive)
+            SwitchMonitorOff();
+    }
+
+    public async Task SwitchMonitorOnNowAsync()
+    {
+        await SwitchMonitorOnAsync();
+        DriverStateChanged?.Invoke();
     }
 
 
@@ -226,6 +279,7 @@ internal sealed partial class BendController : IDisposable
         StopWindows();
         DisconnectVirtual();
         ForgetWindows();
+        SwitchMonitorOff();
 
         Report("StatusStopped");
         ActiveChanged?.Invoke();
@@ -315,6 +369,7 @@ internal sealed partial class BendController : IDisposable
             // The virtual display runs with the refresh rate of the real monitor the area lies on: a new picture as often as
             // that monitor can show one, and games are not held to 60 frames.
             _refreshRate = DisplayLayout.GetRefreshRate(area);
+            await SwitchMonitorOnAsync();
             var deviceName = await EnsureDriverAsync(size);
 
             if (deviceName == null || generation != _generation)
@@ -694,6 +749,10 @@ internal sealed partial class BendController : IDisposable
         HideBusy();
         StopWindows();
         DisconnectVirtual();
+
+        // The task only has to be started; Windows switches the device off after the program has ended.
+        SwitchMonitorOff();
+        _deviceSwitch.Wait(3000);
     }
 
 

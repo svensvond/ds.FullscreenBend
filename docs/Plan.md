@@ -264,6 +264,8 @@
 - bh) FIX Resizing the movable window no longer throws a full-screen game out (Concept 2.1) [built – test]
 - ay) CHANGE Picture closer to real time: refresh rate of the real monitor, shorter queue, delay in the log and the title bar (Concept 2.1) [built – test]
 - at) FIX A monitor switched off in Windows no longer turns on again (Concept 2.1) [built – test]
+- bq) NEW Area over several monitors, only a local part stays free (Concept 2.1) [open] – not for now, one virtual display stays
+- br) CHANGE Optional "Monitor komplett ausschalten": virtual display completely gone after Stop, not only disconnected (Concept 2.1) [built – test]
 
 
 ## Later

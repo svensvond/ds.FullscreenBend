@@ -58,6 +58,7 @@ internal partial class MainWindow : Wpf.Window
         ShowProgramSettings();
 
         _controller.RestartExplorer = settings.RestartExplorer;
+        _controller.TurnMonitorOff = settings.TurnMonitorOff;
         MouseRouter.DragIntoArea = settings.DragIntoArea;
         _controller.Frame = settings.Frame;
 
@@ -134,6 +135,12 @@ internal partial class MainWindow : Wpf.Window
         FrameSwitch.Click += (_, _) => OnEdited();
 
         RestartDriverButton.Click += async (_, _) => await _controller.RestartDriverAsync();
+        MonitorOffSwitch.Click += async (_, _) => await SetMonitorOffAsync(MonitorOffSwitch.IsChecked == true);
+        MonitorOffLabel.MouseLeftButtonUp += async (_, _) =>
+        {
+            if (MonitorOffSwitch.IsEnabled)
+                await SetMonitorOffAsync(!_settings.TurnMonitorOff);
+        };
         UninstallButton.Click += async (_, _) => await UninstallAsync();
         InstallButton.Click += async (_, _) => await InstallAsync();
         DriverCardButton.Click += (_, _) => ShowDriverSettings();
@@ -251,6 +258,9 @@ internal partial class MainWindow : Wpf.Window
         ExplorerLabel.Text = Texts.Get("RestartExplorer");
         ExplorerLabel.ToolTip = Texts.Get("RestartExplorerTip");
         ExplorerSwitch.ToolTip = Texts.Get("RestartExplorerTip");
+        MonitorOffLabel.Text = Texts.Get("MonitorOff");
+        MonitorOffLabel.ToolTip = Texts.Get("MonitorOffTip");
+        MonitorOffSwitch.ToolTip = Texts.Get("MonitorOffTip");
         UpdatesLabel.Text = Texts.Get("CheckUpdates");
         UpdatesLabel.ToolTip = Texts.Get("CheckUpdatesTip");
         UpdatesSwitch.ToolTip = Texts.Get("CheckUpdatesTip");
@@ -426,6 +436,7 @@ internal partial class MainWindow : Wpf.Window
         LanguageEnglish.IsChecked = _settings.Language == AppLanguage.English;
         CloseSwitch.IsChecked = _settings.CloseMinimizesToTray;
         ExplorerSwitch.IsChecked = _settings.RestartExplorer;
+        MonitorOffSwitch.IsChecked = _settings.TurnMonitorOff;
         UpdatesSwitch.IsChecked = _settings.CheckUpdates;
         DragOff.IsChecked = _settings.DragIntoArea == DragMode.Off;
         DragWithCtrl.IsChecked = _settings.DragIntoArea == DragMode.WithCtrl;
@@ -884,6 +895,54 @@ internal partial class MainWindow : Wpf.Window
             return;
 
         await _controller.UninstallDriverAsync();
+
+        // The uninstall removes the tasks of "Monitor komplett ausschalten" as well.
+        if (_settings.TurnMonitorOff && !DeviceSwitch.TasksExist())
+            ApplyMonitorOff(false);
+    }
+
+    // Immediate (not with Apply): switching on sets up the tasks after a hint (one administrator prompt), switching off
+    // turns the device on again and removes them.
+    private async Task SetMonitorOffAsync(bool on)
+    {
+        MonitorOffSwitch.IsEnabled = false;
+
+        try
+        {
+            if (on)
+            {
+                var ok = ConfirmWindow.Show(this, Texts.Get("MonitorOffTitle"), Texts.Get("MonitorOffConfirm"), Texts.Get("MonitorOffSetUp"), false, Texts.Get("Cancel"))
+                    && await Task.Run(DeviceSwitch.CreateTasksElevated);
+
+                if (!ok)
+                    ShowStatus(Texts.Get("MonitorOffFailed"), ToastKind.Warning);
+
+                ApplyMonitorOff(ok);
+            }
+            else
+            {
+                await _controller.SwitchMonitorOnNowAsync();
+                await Task.Run(DeviceSwitch.RemoveTasksElevated);
+                ApplyMonitorOff(false);
+            }
+        }
+        finally
+        {
+            MonitorOffSwitch.IsChecked = _settings.TurnMonitorOff;
+            MonitorOffSwitch.IsEnabled = true;
+            UpdateDriverState();
+        }
+    }
+
+    private void ApplyMonitorOff(bool on)
+    {
+        _settings.TurnMonitorOff = on;
+        _settings.Save();
+        _controller.TurnMonitorOff = on;
+        MonitorOffSwitch.IsChecked = on;
+
+        if (on && !_controller.IsActive)
+            _controller.SwitchMonitorOffWhileStopped();
     }
 
     public void ReportError(string message)

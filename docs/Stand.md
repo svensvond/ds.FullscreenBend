@@ -2,17 +2,18 @@
 
 ## Current state
 
-0.5.14.1-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
+0.5.15-alpha – ds.FullscreenBend: any app on a virtual display of its own, mirrored onto an adjustable part of a monitor or into a movable window.
 
-- 0.5.14.1 committed on dev (09.12.): button "Maximieren" also with a fixed size, maximizing switches "Fenstergröße" to "frei"; built into publish\ without errors or warnings; not tested live.
-- 0.5.14 committed on dev (09.12.): movable window maximizes properly (double-click on the title, new button "Maximieren"), the picture follows.
+- 0.5.15 committed on dev (09.12.): switch "Monitor komplett ausschalten" – virtual display completely gone after Stop through two Windows tasks; built into publish\ without errors or warnings; tasks not created yet, not tested live. Setting the driver's display count to 0 had failed before (driver stuck).
+- 0.5.14 – 0.5.14.1 committed on dev (09.12.): movable window maximizes properly (double-click, button "Maximieren", also with a fixed size → "frei").
+- Area over several monitors (bw) put back: one virtual display stays.
 - 0.5.13.2 committed on dev (07.12.).
 - 0.5.13: a change while running = Stop + fresh Start; tab "Main" with "Erweitert" and a compact start row; hotkey Ctrl+Alt+F9 „Maus freigeben“ (0.5.13.2, F10 was taken); mouse stays in a game that holds it (0.5.13.1); game window placed exactly (0.5.13.2).
 - 0.5.12: switches "Auflösung folgt der Anwendung" and "Ultra Low Latency"; unexpected errors logged before the program ends.
 - 0.5.9 – 0.5.11: refresh rate of the real monitor; virtual display offers only the area's resolution; main monitor switched in one step; apps brought back after resizing.
 
 Next:
-- Sven tests a13, a12, a11, a10, a9, a8, a7 (newest first), then a6 – a1, xx, ww, vv, yy and the older open ones.
+- Sven tests a14, a13, a12, a11, a10, a9, a8, a7 (newest first), then a6 – a1, xx, ww, vv, yy and the older open ones.
 - Open questions: hotkeys configurable (proposal, Start/Stop hotkey), main monitor mark, Vollbildoptimierungen for Alt+Tab, and the older ones.
 - Ready to build: program stays responsive during monitor changes (bh), "Take out" disabled for exclusive full screen (bm).
 - Unclear: driver stuck after reloading (bt); program ended about 18:43 (07.12.) without a log line – Sven ended it himself?
@@ -102,6 +103,12 @@ bm) CHANGE "Take out" disabled for apps in exclusive full screen (Concept 2.1, P
 bt) FIX Driver stuck after reloading on a new window size (Concept 2.1, Plan 0.5.0 bi)
    - What: movable window resized (2048 × 1168 → 1680 × 930, 07.12., 17:12): after the driver reload Windows reported the driver device as failed (problem code 43), "Driver is stuck"; only "Restart driver" helps.
    - Note: since 0.5.10 every new size needs a reload (before, only sizes not offered yet); the more reloads, the more chances for this. Cause in the driver itself unknown.
+
+bw) NEW Area over several monitors, only a local part stays free (Concept 2.1, Plan 0.5.0 bq)
+   - Mockup: http://127.0.0.1:8779/multi-monitor.html
+   - What: a mode in which the area covers several monitors and only a local part stays free (e.g. E24q-30 fully covered plus the left part of the U32G4U; the rest of the U32G4U stays local).
+   - Decided: one virtual display per covered monitor (part), so Citrix sees several monitors like real ones; only in the area mode, not with the movable window.
+   - Decided: not built for now – it stays with one virtual display (concern: too unstable, each change needs a driver reload, see bt).
 
 bk) FIX Exclusive full screen paused on Alt+Tab (Concept 2.1, Plan 0.5.0 bn)
    - What: Alt+Tab or the Windows key in a game in exclusive full screen (Borderlands) makes all screens black for a moment; the game leaves its full screen.

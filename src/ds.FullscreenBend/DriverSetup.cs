@@ -31,6 +31,37 @@ internal static class DriverSetup
         return ForEachDevice((_, _) => true);
     }
 
+    // Switched off in Windows (device manager or the "Monitor komplett ausschalten" task).
+    public static bool IsDisabled()
+    {
+        var disabled = false;
+
+        ForEachDevice((_, data) =>
+        {
+            disabled = NativeSetup.CM_Get_DevNode_Status(out uint _, out var problem, data.DevInst, 0) == 0 && problem == NativeSetup.CM_PROB_DISABLED;
+            return true;
+        });
+
+        return disabled;
+    }
+
+    public static string? GetInstanceId()
+    {
+        string? id = null;
+
+        ForEachDevice((set, data) =>
+        {
+            var buffer = new System.Text.StringBuilder(256);
+
+            if (NativeSetup.SetupDiGetDeviceInstanceId(set, ref data, buffer, buffer.Capacity, out _))
+                id = buffer.ToString();
+
+            return true;
+        });
+
+        return id;
+    }
+
     public static string DescribeDevice()
     {
         var description = "device not present";
@@ -43,6 +74,11 @@ internal static class DriverSetup
         });
 
         return description;
+    }
+
+    public static bool RunElevatedAction(string arguments)
+    {
+        return RunElevated(arguments);
     }
 
     private static bool RunElevated(string arguments)
@@ -76,6 +112,7 @@ internal static class DriverSetup
         {
             if (args[0] == "--uninstall")
             {
+                DeviceSwitch.Run(["--device-tasks", "remove"]);
                 Uninstall();
                 return 0;
             }

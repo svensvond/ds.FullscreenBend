@@ -1,9 +1,9 @@
-// System bar on the "Operation" tab: a large ring with the power symbol, centred above the footer bar, the state in
-// bold below and the values under it. Stopped: grey ring, only "Gestoppt"; mouse-over turns the ring orange. Setting up
-// ("Initiiert …"): an orange line runs round the ring. Running: green ring and symbol with a softly pulsing green
-// glow, "Aktiv" and the values. Pressing shrinks the ring a little; letting go outside does nothing. A click starts or
-// stops. Messages appear as toasts. Without driver the ring is hidden; in its place a large dashed card "Treiber
-// erforderlich" whose button opens the driver card in the settings.
+// System row on the "Operation" tab: one compact row above the footer bar – a state dot, the state in bold with the
+// values below, and on the right a pill button. Stopped: grey dot, orange "▶ Start". Setting up ("Initiiert …"): orange
+// pulsing dot, outlined "■ Stop". Running: green softly pulsing dot, "Aktiv" and the values, outlined "■ Stop" (red on
+// mouse-over). Pressing shrinks the pill a little; letting go outside does nothing. Messages appear as toasts. Without
+// driver the row is hidden; in its place a large dashed card "Treiber erforderlich" whose button opens the driver card
+// in the settings.
 // Depends on: BendController, AppTheme, Texts, Theme.xaml, MainWindow.Toast.cs.
 
 using Wpf = System.Windows;
@@ -104,32 +104,30 @@ internal partial class MainWindow
         var running = _controller.IsRunning;
         var busy = _controller.IsActive && !running;
         var hover = SystemCard.IsMouseOver && !StartBlocked;
-        var face = new WpfMedia.SolidColorBrush(WpfMedia.Color.FromRgb(0x23, 0x24, 0x27));
 
-        if (running)
+        if (running || busy)
         {
-            PowerRing.Stroke = GreenBrush(0xFF, hover ? 0.3 : 0);
-            PowerFace.Fill = new WpfMedia.RadialGradientBrush(WpfMedia.Color.FromArgb(0x40, Green.R, Green.G, Green.B), WpfMedia.Color.FromArgb(0x0C, Green.R, Green.G, Green.B));
-            PowerIcon.Stroke = GreenBrush(0xFF, hover ? 0.45 : 0.25);
-        }
-        else if (busy)
-        {
-            PowerRing.Stroke = new WpfMedia.SolidColorBrush(WpfMedia.Color.FromRgb(0x3A, 0x3C, 0x42));
-            PowerFace.Fill = face;
-            PowerIcon.Stroke = (WpfMedia.Brush)FindResource("Accent");
-        }
-        else if (StartBlocked)
-        {
-            PowerRing.Stroke = new WpfMedia.SolidColorBrush(Red);
-            PowerFace.Fill = face;
-            PowerIcon.Stroke = new WpfMedia.SolidColorBrush(Red);
+            var red = new WpfMedia.SolidColorBrush(Red);
+            SystemCard.Background = hover ? new WpfMedia.SolidColorBrush(WpfMedia.Color.FromArgb(0x26, Red.R, Red.G, Red.B)) : WpfMedia.Brushes.Transparent;
+            SystemCard.BorderBrush = hover ? red : new WpfMedia.SolidColorBrush(WpfMedia.Color.FromRgb(0x6B, 0x72, 0x80));
+            PillGlyph.Text = "■";
+            PillText.Text = Texts.Get("PillStop");
+            PillGlyph.Foreground = PillText.Foreground = hover ? red : (WpfMedia.Brush)FindResource("Text");
         }
         else
         {
-            PowerRing.Stroke = hover ? AccentBrush(0xC0) : (WpfMedia.Brush)FindResource("Edge2");
-            PowerFace.Fill = face;
-            PowerIcon.Stroke = hover ? (WpfMedia.Brush)FindResource("Accent") : (WpfMedia.Brush)FindResource("Text");
+            var fill = StartBlocked ? new WpfMedia.SolidColorBrush(WpfMedia.Color.FromRgb(0x4B, 0x4D, 0x52)) : AccentBrush(0xFF, hover ? 0.15 : 0);
+            SystemCard.Background = fill;
+            SystemCard.BorderBrush = fill;
+            PillGlyph.Text = "▶";
+            PillText.Text = Texts.Get("PillStart");
+            PillGlyph.Foreground = PillText.Foreground = new WpfMedia.SolidColorBrush(WpfMedia.Color.FromRgb(0x1B, 0x1C, 0x1F));
         }
+
+        StateDot.Fill = running ? new WpfMedia.SolidColorBrush(Green)
+            : busy ? (WpfMedia.Brush)FindResource("Accent")
+            : StartBlocked ? new WpfMedia.SolidColorBrush(Red)
+            : new WpfMedia.SolidColorBrush(WpfMedia.Color.FromRgb(0x6B, 0x72, 0x80));
     }
 
     private static WpfMedia.SolidColorBrush AccentBrush(byte alpha, double lighten = 0)
@@ -161,7 +159,7 @@ internal partial class MainWindow
         else if (SystemCard.IsMouseCaptured)
             SystemCard.ReleaseMouseCapture();
 
-        var scale = (WpfMedia.ScaleTransform)PowerHost.RenderTransform;
+        var scale = (WpfMedia.ScaleTransform)SystemCard.RenderTransform;
         var duration = new Wpf.Duration(TimeSpan.FromMilliseconds(pressed ? 70 : 140));
 
         scale.BeginAnimation(WpfMedia.ScaleTransform.ScaleXProperty, new WpfAnimation.DoubleAnimation(pressed ? 0.92 : 1, duration));
@@ -174,25 +172,12 @@ internal partial class MainWindow
             return;
 
         _pill = state;
+        StateDot.BeginAnimation(Wpf.UIElement.OpacityProperty, null);
+        StateDot.Opacity = 1;
 
-        var spin = (WpfMedia.RotateTransform)BusyLine.RenderTransform;
-        spin.BeginAnimation(WpfMedia.RotateTransform.AngleProperty, null);
-        BusyLine.Visibility = state == PillState.Busy ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
-
-        if (state == PillState.Busy)
+        if (state is PillState.Active or PillState.Busy)
         {
-            spin.BeginAnimation(WpfMedia.RotateTransform.AngleProperty, new WpfAnimation.DoubleAnimation(0, 360, new Wpf.Duration(TimeSpan.FromSeconds(1.4)))
-            {
-                RepeatBehavior = WpfAnimation.RepeatBehavior.Forever
-            });
-        }
-
-        PowerHalo.BeginAnimation(Wpf.UIElement.OpacityProperty, null);
-        PowerHalo.Opacity = 0;
-
-        if (state == PillState.Active)
-        {
-            PowerHalo.BeginAnimation(Wpf.UIElement.OpacityProperty, new WpfAnimation.DoubleAnimation(0.25, 0.6, new Wpf.Duration(TimeSpan.FromSeconds(1.4)))
+            StateDot.BeginAnimation(Wpf.UIElement.OpacityProperty, new WpfAnimation.DoubleAnimation(1, 0.35, new Wpf.Duration(TimeSpan.FromSeconds(state == PillState.Busy ? 0.6 : 1.4)))
             {
                 AutoReverse = true,
                 RepeatBehavior = WpfAnimation.RepeatBehavior.Forever,

@@ -62,6 +62,14 @@ internal sealed class BendConfig
 
     public bool MainMonitor { get; set; }
 
+    // The resolution of the virtual display follows the app (movable window only); otherwise it is fixed to the window size.
+    public bool FollowApp { get; set; }
+
+    public bool UltraLowLatency { get; set; }
+
+    [JsonIgnore]
+    public bool FollowsApp => FollowApp && Floating;
+
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? WindowTitle
     {
@@ -137,7 +145,8 @@ internal sealed class BendConfig
 
     public bool SameGeometry(BendConfig other)
     {
-        return Floating == other.Floating && MainMonitor == other.MainMonitor && (Floating
+        return Floating == other.Floating && MainMonitor == other.MainMonitor && FollowApp == other.FollowApp
+            && UltraLowLatency == other.UltraLowLatency && (Floating
             ? WindowWidth == other.WindowWidth && WindowHeight == other.WindowHeight && MirrorOnLeft == other.MirrorOnLeft
             : Percent == other.Percent && MirrorOnLeft == other.MirrorOnLeft && string.Equals(Monitor, other.Monitor, StringComparison.OrdinalIgnoreCase));
     }

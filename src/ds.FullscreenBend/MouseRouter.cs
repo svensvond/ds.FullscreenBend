@@ -49,6 +49,7 @@ internal sealed class MouseRouter : IDisposable
     private IntPtr _hook;
     private long _forwardUntil;
     private bool _swallowUp;
+    private bool _holdLogged;
 
     public MouseRouter(DisplayLayout layout, IntPtr mirrorHandle)
     {
@@ -67,6 +68,8 @@ internal sealed class MouseRouter : IDisposable
     public event Action<IntPtr, Rectangle>? WindowDropped;
 
     public event Action<IntPtr>? WindowDraggedOut;
+
+    public event Action? AreaClicked;
 
     public void Install()
     {
@@ -139,6 +142,7 @@ internal sealed class MouseRouter : IDisposable
             return false;
 
         var target = Map(point, _layout.MirrorArea, _layout.VirtualBounds);
+        AreaClicked?.Invoke();
         _forwardUntil = Environment.TickCount64 + ForwardGraceMilliseconds;
         Jump(point, target, "click on the area without app focus, click repeated there");
 
@@ -364,7 +368,8 @@ internal sealed class MouseRouter : IDisposable
 
         var dragged = GetDraggedWindow(false);
 
-        if (onDisplay && !virtualBounds.Contains(exit) && !mirror.Contains(exit) && !IsResizing(clamped) && (dragged == IntPtr.Zero || MayCross()))
+        if (onDisplay && !virtualBounds.Contains(exit) && !mirror.Contains(exit) && !IsResizing(clamped) && (dragged == IntPtr.Zero || MayCross())
+            && (dragged != IntPtr.Zero || !AppHoldsMouse()))
         {
             if (dragged != IntPtr.Zero)
                 WindowDraggedOut?.Invoke(dragged);
@@ -377,6 +382,23 @@ internal sealed class MouseRouter : IDisposable
             Native.SetCursorPos(clamped.X, clamped.Y);
     }
 
+
+    // A game that holds the mouse limits the cursor to the virtual display (cursor clip); a cursor put outside would be
+    // pushed back by Windows to the opposite edge, and the game would pull it back again and again. Then the mouse stays
+    // in the game; "Maus freigeben" (Ctrl+Alt+F9) lets it out.
+    private bool AppHoldsMouse()
+    {
+        var holds = Native.GetClipCursor(out var clip)
+            && Rectangle.FromLTRB(clip.Left, clip.Top, clip.Right, clip.Bottom) is var rect
+            && rect != SystemInformation.VirtualScreen
+            && _layout.VirtualBounds.Contains(rect);
+
+        if (holds && !_holdLogged)
+            Log.Write("The app holds the mouse in the virtual display; it stays there – Ctrl+Alt+F9 releases it.");
+
+        _holdLogged = holds;
+        return holds;
+    }
 
     private bool HandOver(Point cursor, Point next)
     {

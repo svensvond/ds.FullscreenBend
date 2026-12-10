@@ -19,6 +19,7 @@ internal sealed class MirrorWindow : Form
     private static readonly int TaskbarCreatedMessage = (int)Native.RegisterWindowMessage("TaskbarCreated");
 
     private DesktopMirror? _mirror;
+
     private MouseRouter? _router;
     private WindowFade? _fade;
     private DropHighlightWindow? _highlight;
@@ -49,6 +50,8 @@ internal sealed class MirrorWindow : Form
     public MouseRouter? Router => _router;
 
     public event Action<IntPtr>? WindowDraggedOut;
+
+    public event Action? AreaClicked;
 
     protected override bool ShowWithoutActivation => true;
 
@@ -103,6 +106,7 @@ internal sealed class MirrorWindow : Form
             Native.SetWindowPos(window, IntPtr.Zero, bounds.X, bounds.Y, bounds.Width, bounds.Height, Native.SWP_NOZORDER);
         });
         _router.WindowDraggedOut += window => BeginInvoke(() => WindowDraggedOut?.Invoke(window));
+        _router.AreaClicked += () => BeginInvoke(() => AreaClicked?.Invoke());
         _router.Install();
 
         _fade = new WindowFade();

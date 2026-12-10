@@ -18,6 +18,7 @@ internal sealed partial class BendController
     private System.Windows.Forms.Timer? _watchTimer;
     private bool _moving;
     private bool _checkingMove;
+    private Size? _appSize;
 
     private void StartWatching()
     {
@@ -83,12 +84,51 @@ internal sealed partial class BendController
         return true;
     }
 
+    // "Auflösung folgt der Anwendung": a game switched the virtual display to another resolution; the movable window
+    // takes that size (made smaller where it does not fit) without touching the display. The new size must be seen twice
+    // in a row, since games switch back and forth while starting.
+    private bool FollowApp(DisplayLayout layout)
+    {
+        if (!_config.FollowsApp || _moving || VirtualDisplay.GetBounds(layout.VirtualDeviceName) is not { } bounds
+            || bounds.Size == layout.VirtualBounds.Size || bounds.Width < 320 || bounds.Height < 200)
+        {
+            _appSize = null;
+            return false;
+        }
+
+        if (_appSize != bounds.Size)
+        {
+            _appSize = bounds.Size;
+            return false;
+        }
+
+        _appSize = null;
+        Log.Write($"The app switched the virtual display to {bounds.Width} × {bounds.Height} (was {layout.VirtualBounds.Width} × {layout.VirtualBounds.Height}); the movable window follows.");
+
+        var config = _config.Clone();
+        config.WindowWidth = bounds.Width;
+        config.WindowHeight = bounds.Height;
+        _config = config;
+
+        var physical = layout.PhysicalBounds;
+        StopWindows();
+        ShowAreaWindows(config, physical, DisplayLayout.GetBand(physical), layout.VirtualDeviceName, bounds);
+        StartWatching();
+        return true;
+    }
+
     private async Task WatchAsync()
     {
+        if (IsRunning && _layout is { } current)
+            DisplaySetup.KeepPrimary(current.VirtualDeviceName);
+
         DisplaySetup.KeepTaskbarHidden();
 
         if (IsRunning && _layout is { Floating: true } floating)
         {
+            if (FollowApp(floating))
+                return;
+
             KeepWindowMode(floating);
             UpdateFloatingCaption();
         }

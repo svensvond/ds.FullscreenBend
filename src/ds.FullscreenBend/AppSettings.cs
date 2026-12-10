@@ -22,6 +22,8 @@ internal sealed class AppSettings
 
     public bool RestartExplorer { get; set; } = true;
 
+    public bool TurnMonitorOff { get; set; }
+
     public bool CloseMinimizesToTray { get; set; } = true;
 
     public bool LogWrap { get; set; }

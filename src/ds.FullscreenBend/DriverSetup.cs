@@ -1,5 +1,5 @@
 // Elevated driver actions:
-// "--setup <width> <height>": writes the driver settings for this resolution, installs the Virtual Display Driver if missing,
+// "--setup <width> <height> [<refresh rate>]": writes the driver settings for this resolution, installs the Virtual Display Driver if missing,
 // otherwise restarts the device (also recovers a crashed driver whose control pipe does not answer).
 // "--uninstall": removes the device "Virtual Display Driver" (driver package and settings file stay).
 // Depends on: NativeSetup, DriverConfig, Log; driver files in <exe dir>\driver\.
@@ -16,9 +16,9 @@ internal static class DriverSetup
 
     // --- Called from the normal (non-elevated) program
 
-    public static bool RunElevated(int width, int height)
+    public static bool RunElevated(int width, int height, int refreshRate = 60)
     {
-        return RunElevated($"--setup {width} {height}");
+        return RunElevated($"--setup {width} {height} {(refreshRate > 0 ? refreshRate : 60)}");
     }
 
     public static bool RunUninstallElevated()
@@ -29,6 +29,37 @@ internal static class DriverSetup
     public static bool IsInstalled()
     {
         return ForEachDevice((_, _) => true);
+    }
+
+    // Switched off in Windows (device manager or the "Monitor komplett ausschalten" task).
+    public static bool IsDisabled()
+    {
+        var disabled = false;
+
+        ForEachDevice((_, data) =>
+        {
+            disabled = NativeSetup.CM_Get_DevNode_Status(out uint _, out var problem, data.DevInst, 0) == 0 && problem == NativeSetup.CM_PROB_DISABLED;
+            return true;
+        });
+
+        return disabled;
+    }
+
+    public static string? GetInstanceId()
+    {
+        string? id = null;
+
+        ForEachDevice((set, data) =>
+        {
+            var buffer = new System.Text.StringBuilder(256);
+
+            if (NativeSetup.SetupDiGetDeviceInstanceId(set, ref data, buffer, buffer.Capacity, out _))
+                id = buffer.ToString();
+
+            return true;
+        });
+
+        return id;
     }
 
     public static string DescribeDevice()
@@ -43,6 +74,11 @@ internal static class DriverSetup
         });
 
         return description;
+    }
+
+    public static bool RunElevatedAction(string arguments)
+    {
+        return RunElevated(arguments);
     }
 
     private static bool RunElevated(string arguments)
@@ -76,14 +112,16 @@ internal static class DriverSetup
         {
             if (args[0] == "--uninstall")
             {
+                DeviceSwitch.Run(["--device-tasks", "remove"]);
                 Uninstall();
                 return 0;
             }
 
             var width = int.Parse(args[1]);
             var height = int.Parse(args[2]);
+            var refreshRate = args.Length > 3 && int.TryParse(args[3], out var rate) ? rate : 60;
 
-            DriverConfig.Write(width, height, Path.Combine(DriverDirectory, "vdd_settings.xml"));
+            DriverConfig.Write(width, height, refreshRate, true, Path.Combine(DriverDirectory, "vdd_settings.xml"));
 
             if (!IsInstalled())
                 Install();

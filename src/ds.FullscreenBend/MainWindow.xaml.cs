@@ -2,7 +2,7 @@
 // saved and applied to the running area at once (when letting go after a drag); changes in the settings (colours,
 // language, close button, frame, Explorer option, dragging) take effect only with "OK" and can be discarded; close button (to the notification area or exit), exit, driver actions, .fb configurations
 // (recently used list), app card refreshed every 2 s, log tab (coloured parts, level chips with counts, search, clear),
-// window size remembered, hotkeys (Ctrl+Alt+F11 show, Ctrl+Alt+F12 exit), command line options from start and later starts.
+// window size remembered, hotkeys (Ctrl+Alt+F9 release mouse, Ctrl+Alt+F11 show, Ctrl+Alt+F12 exit), command line options from start and later starts.
 // Look (tabs, colours, icon) in MainWindow.Look.cs, logo wiggle in LogoAnimation.cs, monitor picture in MainWindow.Diagram.cs,
 // card "App" in MainWindow.AppCard.cs, system state with start/stop in MainWindow.SystemState.cs.
 // Depends on: AppSettings, BendConfig, BendController, CommandOptions, TrayIcon, AppPickerWindow, InfoWindows, Texts,
@@ -22,6 +22,7 @@ internal partial class MainWindow : Wpf.Window
 {
     private const int ShowHotkeyId = 911;
     private const int ExitHotkeyId = 912;
+    private const int ReleaseHotkeyId = 910;
 
     private readonly AppSettings _settings;
     private readonly BendController _controller;
@@ -57,6 +58,7 @@ internal partial class MainWindow : Wpf.Window
         ShowProgramSettings();
 
         _controller.RestartExplorer = settings.RestartExplorer;
+        _controller.TurnMonitorOff = settings.TurnMonitorOff;
         MouseRouter.DragIntoArea = settings.DragIntoArea;
         _controller.Frame = settings.Frame;
 
@@ -100,6 +102,15 @@ internal partial class MainWindow : Wpf.Window
         WindowSizeBox.SelectionChanged += (_, _) => OnWindowSizePicked();
         MainMonitorSwitch.Click += (_, _) => SetMainMonitor(MainMonitorSwitch.IsChecked == true);
         MainMonitorLabel.MouseLeftButtonUp += (_, _) => SetMainMonitor(!_edit.MainMonitor);
+        AdvancedToggle.MouseLeftButtonUp += (_, _) =>
+        {
+            AdvancedPanel.Visibility = AdvancedPanel.Visibility == System.Windows.Visibility.Visible ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
+            ShowWindowMode();
+        };
+        FollowAppSwitch.Click += (_, _) => SetFollowApp(FollowAppSwitch.IsChecked == true);
+        FollowAppLabel.MouseLeftButtonUp += (_, _) => SetFollowApp(!_edit.FollowApp);
+        UltraLowLatencySwitch.Click += (_, _) => SetUltraLowLatency(UltraLowLatencySwitch.IsChecked == true);
+        UltraLowLatencyLabel.MouseLeftButtonUp += (_, _) => SetUltraLowLatency(!_edit.UltraLowLatency);
         MinimizeButton.Click += (_, _) => WindowState = Wpf.WindowState.Minimized;
         CloseButton.Click += (_, _) => CloseOrHide();
         QuitButton.Click += (_, _) => Exit();
@@ -124,6 +135,12 @@ internal partial class MainWindow : Wpf.Window
         FrameSwitch.Click += (_, _) => OnEdited();
 
         RestartDriverButton.Click += async (_, _) => await _controller.RestartDriverAsync();
+        MonitorOffSwitch.Click += async (_, _) => await SetMonitorOffAsync(MonitorOffSwitch.IsChecked == true);
+        MonitorOffLabel.MouseLeftButtonUp += async (_, _) =>
+        {
+            if (MonitorOffSwitch.IsEnabled)
+                await SetMonitorOffAsync(!_settings.TurnMonitorOff);
+        };
         UninstallButton.Click += async (_, _) => await UninstallAsync();
         InstallButton.Click += async (_, _) => await InstallAsync();
         DriverCardButton.Click += (_, _) => ShowDriverSettings();
@@ -214,6 +231,12 @@ internal partial class MainWindow : Wpf.Window
         MainMonitorLabel.Text = Texts.Get("MainMonitor");
         MainMonitorLabel.ToolTip = Texts.Get("MainMonitorTip");
         MainMonitorSwitch.ToolTip = Texts.Get("MainMonitorTip");
+        FollowAppLabel.Text = Texts.Get("FollowApp");
+        FollowAppLabel.ToolTip = Texts.Get("FollowAppTip");
+        FollowAppSwitch.ToolTip = Texts.Get("FollowAppTip");
+        UltraLowLatencyLabel.Text = Texts.Get("UltraLowLatency");
+        UltraLowLatencyLabel.ToolTip = Texts.Get("UltraLowLatencyTip");
+        UltraLowLatencySwitch.ToolTip = Texts.Get("UltraLowLatencyTip");
         FillWindowSizes();
         AppTitle.Text = Texts.Get("App");
         SendWindowText.Text = Texts.Get("SendNow");
@@ -235,6 +258,9 @@ internal partial class MainWindow : Wpf.Window
         ExplorerLabel.Text = Texts.Get("RestartExplorer");
         ExplorerLabel.ToolTip = Texts.Get("RestartExplorerTip");
         ExplorerSwitch.ToolTip = Texts.Get("RestartExplorerTip");
+        MonitorOffLabel.Text = Texts.Get("MonitorOff");
+        MonitorOffLabel.ToolTip = Texts.Get("MonitorOffTip");
+        MonitorOffSwitch.ToolTip = Texts.Get("MonitorOffTip");
         UpdatesLabel.Text = Texts.Get("CheckUpdates");
         UpdatesLabel.ToolTip = Texts.Get("CheckUpdatesTip");
         UpdatesSwitch.ToolTip = Texts.Get("CheckUpdatesTip");
@@ -266,6 +292,8 @@ internal partial class MainWindow : Wpf.Window
         HotkeysTitle.Text = Texts.Get("Hotkeys");
         ShowKeys.Text = german ? "Strg+Alt+F11" : "Ctrl+Alt+F11";
         QuitKeys.Text = german ? "Strg+Alt+F12" : "Ctrl+Alt+F12";
+        ReleaseKeys.Text = german ? "Strg+Alt+F9" : "Ctrl+Alt+F9";
+        HotkeyReleaseText.Text = Texts.Get("HotkeyRelease");
         HotkeyShowText.Text = Texts.Get("HotkeyShow");
         HotkeyQuitText.Text = Texts.Get("HotkeyQuit");
 
@@ -303,6 +331,15 @@ internal partial class MainWindow : Wpf.Window
 
         FloatingSwitch.IsChecked = _edit.Floating;
         MainMonitorSwitch.IsChecked = _edit.MainMonitor;
+        FollowAppSwitch.IsChecked = _edit.FollowApp;
+        FollowAppSwitch.IsEnabled = _edit.Floating;
+        FollowAppLabel.Opacity = _edit.Floating ? 1 : 0.4;
+        UltraLowLatencySwitch.IsChecked = _edit.UltraLowLatency;
+
+        // Folded: a hint which of the advanced switches is on.
+        var open = AdvancedPanel.Visibility == System.Windows.Visibility.Visible;
+        var on = new[] { (_edit.FollowsApp, "FollowApp"), (_edit.UltraLowLatency, "UltraLowLatency") }.Where(item => item.Item1).Select(item => Texts.Get(item.Item2)).ToList();
+        AdvancedToggle.Text = (open ? "▾ " : "▸ ") + Texts.Get("Advanced") + (!open && on.Count > 0 ? "  ·  " + string.Join(", ", on) + " " + Texts.Get("AdvancedOn") : "");
         WindowSizeBox.IsEnabled = _edit.Floating;
         WindowSizeBox.Opacity = _edit.Floating ? 1 : 0.4;
         WindowSizeBox.SelectedItem = WindowSizeBox.Items.OfType<WpfControls.ComboBoxItem>().FirstOrDefault(item => (string?)item.Tag == _edit.WindowSize);
@@ -337,6 +374,23 @@ internal partial class MainWindow : Wpf.Window
         OnEdited();
     }
 
+    private void SetFollowApp(bool followApp)
+    {
+        if (!_edit.Floating)
+            return;
+
+        _edit.FollowApp = followApp;
+        ShowWindowMode();
+        OnEdited();
+    }
+
+    private void SetUltraLowLatency(bool ultraLowLatency)
+    {
+        _edit.UltraLowLatency = ultraLowLatency;
+        ShowWindowMode();
+        OnEdited();
+    }
+
     private void SetMainMonitor(bool mainMonitor)
     {
         _edit.MainMonitor = mainMonitor;
@@ -362,10 +416,12 @@ internal partial class MainWindow : Wpf.Window
             target.WindowY = config.WindowY;
             target.WindowWidth = config.WindowWidth;
             target.WindowHeight = config.WindowHeight;
+            target.WindowSize = config.WindowSize;
             target.Topmost = config.Topmost;
         }
 
         _settings.Save();
+        ShowWindowMode();
         UpdatePicture();
         UpdateSystemState();
         UpdateEditState();
@@ -380,6 +436,7 @@ internal partial class MainWindow : Wpf.Window
         LanguageEnglish.IsChecked = _settings.Language == AppLanguage.English;
         CloseSwitch.IsChecked = _settings.CloseMinimizesToTray;
         ExplorerSwitch.IsChecked = _settings.RestartExplorer;
+        MonitorOffSwitch.IsChecked = _settings.TurnMonitorOff;
         UpdatesSwitch.IsChecked = _settings.CheckUpdates;
         DragOff.IsChecked = _settings.DragIntoArea == DragMode.Off;
         DragWithCtrl.IsChecked = _settings.DragIntoArea == DragMode.WithCtrl;
@@ -838,6 +895,54 @@ internal partial class MainWindow : Wpf.Window
             return;
 
         await _controller.UninstallDriverAsync();
+
+        // The uninstall removes the tasks of "Monitor komplett ausschalten" as well.
+        if (_settings.TurnMonitorOff && !DeviceSwitch.TasksExist())
+            ApplyMonitorOff(false);
+    }
+
+    // Immediate (not with Apply): switching on sets up the tasks after a hint (one administrator prompt), switching off
+    // turns the device on again and removes them.
+    private async Task SetMonitorOffAsync(bool on)
+    {
+        MonitorOffSwitch.IsEnabled = false;
+
+        try
+        {
+            if (on)
+            {
+                var ok = ConfirmWindow.Show(this, Texts.Get("MonitorOffTitle"), Texts.Get("MonitorOffConfirm"), Texts.Get("MonitorOffSetUp"), false, Texts.Get("Cancel"))
+                    && await Task.Run(DeviceSwitch.CreateTasksElevated);
+
+                if (!ok)
+                    ShowStatus(Texts.Get("MonitorOffFailed"), ToastKind.Warning);
+
+                ApplyMonitorOff(ok);
+            }
+            else
+            {
+                await _controller.SwitchMonitorOnNowAsync();
+                await Task.Run(DeviceSwitch.RemoveTasksElevated);
+                ApplyMonitorOff(false);
+            }
+        }
+        finally
+        {
+            MonitorOffSwitch.IsChecked = _settings.TurnMonitorOff;
+            MonitorOffSwitch.IsEnabled = true;
+            UpdateDriverState();
+        }
+    }
+
+    private void ApplyMonitorOff(bool on)
+    {
+        _settings.TurnMonitorOff = on;
+        _settings.Save();
+        _controller.TurnMonitorOff = on;
+        MonitorOffSwitch.IsChecked = on;
+
+        if (on && !_controller.IsActive)
+            _controller.SwitchMonitorOffWhileStopped();
     }
 
     public void ReportError(string message)
@@ -1158,6 +1263,9 @@ internal partial class MainWindow : Wpf.Window
         var handle = new WindowInteropHelper(this).Handle;
         Native.RegisterHotKey(handle, ShowHotkeyId, Native.MOD_CONTROL | Native.MOD_ALT | Native.MOD_NOREPEAT, Native.VK_F11);
         Native.RegisterHotKey(handle, ExitHotkeyId, Native.MOD_CONTROL | Native.MOD_ALT | Native.MOD_NOREPEAT, Native.VK_F12);
+
+        if (!Native.RegisterHotKey(handle, ReleaseHotkeyId, Native.MOD_CONTROL | Native.MOD_ALT | Native.MOD_NOREPEAT, Native.VK_F9))
+            Log.Warning("Ctrl+Alt+F9 (release mouse) is already used by another program.");
     }
 
     protected override void OnContentRendered(EventArgs e)
@@ -1179,6 +1287,7 @@ internal partial class MainWindow : Wpf.Window
         var handle = new WindowInteropHelper(this).Handle;
         Native.UnregisterHotKey(handle, ShowHotkeyId);
         Native.UnregisterHotKey(handle, ExitHotkeyId);
+        Native.UnregisterHotKey(handle, ReleaseHotkeyId);
     }
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -1187,7 +1296,9 @@ internal partial class MainWindow : Wpf.Window
         {
             var id = wParam.ToInt32();
 
-            if (id == ShowHotkeyId)
+            if (id == ReleaseHotkeyId)
+                _controller.ReleaseMouse();
+            else if (id == ShowHotkeyId)
                 ShowFromTray();
             else if (id == ExitHotkeyId)
             {

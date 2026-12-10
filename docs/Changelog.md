@@ -1,5 +1,137 @@
 # Changelog
 
+## 0.5.15-alpha
+
+### CHANGE
+
+1. CHANGE New switch "Monitor komplett ausschalten" (Settings → "Treiber", off by default = as before): after Stop the virtual display is completely gone from Windows (its driver is switched off), Start switches it on again. Switching it on first explains that two Windows tasks with administrator rights are set up (one administrator prompt); they only switch this device and only you may start them. Switching it off removes them again.
+
+## 0.5.14.1-alpha
+
+### FIX
+
+1. FIX Movable window with a fixed size ("Fenstergröße" e.g. 1920 × 1080) could not be maximized and had no button "Maximieren": now the button is always there; maximizing switches "Fenstergröße" to "frei" and the virtual display takes the monitor size.
+
+## 0.5.14-alpha
+
+### FIX
+
+1. FIX Double-click on the title of the movable window enlarged only the frame, the picture kept its old size: now the window is maximized properly – it fills the monitor (taskbar left free) and the virtual display takes the new size; double-click again goes back to the size before.
+
+### NEW
+
+1. NEW Button "Maximieren" in the title bar of the movable window (between "–" and "×"), with the usual square symbol; while maximized it shows two squares and restores. Not shown with a fixed size.
+
+## 0.5.13.2-alpha
+
+### FIX
+
+1. FIX „Maus freigeben“ did nothing: Ctrl+Alt+F10 is taken by another program on this PC; the hotkey is now Ctrl+Alt+F9 (also under Settings → Hotkeys).
+2. FIX Game window shifted down in the movable window: a window maximized at the wrong place (47 px too low) counted as placed; now every edge of the virtual display must be covered, otherwise the window is placed again (at most three times).
+
+## 0.5.13.1-alpha
+
+### FIX
+
+1. FIX Mouse leaving a game at the left edge came back in at the right edge (and ran in circles at the edges): while a game holds the mouse in the virtual display, the program no longer pushes it out at the edge – it stays in the game; Ctrl+Alt+F10 „Maus freigeben“ lets it out. The log says once when a game holds the mouse.
+
+## 0.5.13.0-alpha
+
+### CHANGE
+
+1. CHANGE Changing a setting while the area runs (size, "Auflösung folgt der Anwendung", "Ultra Low Latency", main monitor …) now does exactly what Stop and a fresh Start do: everything is put back, then set up again and the app caught like at the first Start. Before, a separate path broke apps often.
+2. CHANGE Tab "Main" without scroll bar: "Auflösung folgt der Anwendung" and "Ultra Low Latency" lie under "Erweitert" (folded it says which one is on); the start area is one compact row – state dot, state and values, and a pill button "▶ Start" / "■ Stop" on the right.
+
+### NEW
+
+1. NEW Hotkey Ctrl+Alt+F10 „Maus freigeben“: puts the mouse just beside the area on the real monitor, also while a game holds it (the desktop gets the focus; a click into the window gives it back to the game). Shown under Settings → Hotkeys.
+
+## 0.5.12.1-alpha
+
+### FIX
+
+1. FIX Program ended right after the start (0.5.12.0): the new error logging was switched on too late; now it comes first.
+
+## 0.5.12.0-alpha
+
+### FIX
+
+1. FIX Program ended without a word in the log (07.12., Borderlands in the movable window): errors outside the main window are now written into the log before the program ends.
+
+### NEW
+
+1. NEW "Auflösung folgt der Anwendung" (tab "Start", only with "Verschiebbares Fenster", off by default): off – the virtual display offers only the window size, a full-screen game cannot choose another resolution; on – the game chooses its resolution and the movable window takes that size (made smaller if it does not fit on the monitor), without reloading the driver.
+2. NEW "Ultra Low Latency" (tab "Start", off by default): the picture goes to the monitor at once without waiting for its next refresh – up to one refresh less delay, tears possible. The log says whether Windows allows it and how the picture is shown ("Composed" = Windows waits anyway, "Overlay"/"None" = straight to the monitor).
+
+## 0.5.11.4-alpha
+
+### FIX
+
+1. FIX Movable window jumped mostly onto the virtual display after resizing with "Virtuelle Anzeige als Hauptmonitor": the place was worked out while Windows still reported the old monitor list; the program now waits for the new one.
+
+## 0.5.11.3-alpha
+
+### FIX
+
+1. FIX Resizing the movable window threw the app out: a new size reloads the driver, and Windows moves the windows of the virtual display to the main monitor meanwhile. The program now remembers the windows in the area and brings exactly these back onto the new virtual display (before, it searched by name and did not find the game again). The log says where each window was and whether it still exists. A game in exclusive full screen may still not survive the change.
+
+## 0.5.11.2-alpha
+
+### FIX
+
+1. FIX Movable window lay on the virtual display while it was set up (0.5.11.1, main monitor in one step): the frame and the busy display now move along with the monitors.
+2. FIX Main monitor in one step: Windows chooses the refresh rate of the virtual display itself there; the driver now offers only the refresh rate of the monitor the window lies on, so Windows always takes that one.
+
+## 0.5.11.1-alpha
+
+### FIX
+
+1. FIX Main monitor in one step was refused by Windows (0.5.11, still two flickers): the program now checks several variants first and uses the first one Windows accepts; the log names it (or that every variant was refused).
+
+## 0.5.11.0-alpha
+
+### FIX
+
+1. FIX Movable window showed only its frame and the main monitor was not switched (0.5.10): after reloading the driver Windows creates the virtual display anew, sometimes under a new name; the program used the old one and switched the new one off as an unknown monitor. It now waits until the reload is done, and a virtual display is never switched off.
+
+### CHANGE
+
+1. CHANGE "Virtuelle Anzeige als Hauptmonitor": the virtual display is switched on and made main monitor in one step – the screen flickers once instead of twice. If Windows refuses that, the two steps as before (note in the log).
+
+## 0.5.10.0-alpha
+
+### FIX
+
+1. FIX Game in exclusive full screen with a higher resolution than the virtual display: while the area runs, the virtual display offers only its own resolution, so the game can no longer switch to another one and break picture, mouse and window places. (Games list just this one resolution in their settings.)
+
+### CHANGE
+
+1. CHANGE Delay measurement removed: it showed only the program's own part (below 1 ms) and said little. The title bar of the movable window keeps the refresh rate ("… · 144 Hz"); the once-a-minute delay line in the log is gone.
+
+## 0.5.9.0-alpha
+
+### CHANGE
+
+1. CHANGE Picture closer to real time: the virtual display runs with the refresh rate of the real monitor the area lies on (e.g. 144 Hz instead of 60) – new pictures more often, games no longer held to 60 frames; at most one picture waits on the way to the screen. The delay is measured: the title bar of the movable window shows refresh rate and delay ("… · 144 Hz · 8 ms"), the log the average and maximum once a minute. If the driver does not offer the refresh rate, its own is used (warning in the log).
+
+## 0.5.8.3-alpha
+
+### FIX
+
+1. FIX "Virtuelle Anzeige als Hauptmonitor": Windows no longer brings back the old main monitor while the area runs (e.g. when a game leaves its full screen) – the switched layout is now also saved in the Windows monitor settings, and if the old main monitor comes back anyway the program switches again within seconds. At Stop the old layout is saved back as before.
+
+## 0.5.8.2-alpha
+
+### FIX
+
+1. FIX Alt+Tab out of a full-screen game in the movable window: the game no longer comes back at once and jumps onto another monitor. It stays minimized while another program has the focus and comes back on the virtual display with a click into the movable window. A window minimized with its own button still comes back at once.
+
+## 0.5.8.1-alpha
+
+### FIX
+
+1. FIX Movable window jumped into the corner of the screen with "Virtuelle Anzeige als Hauptmonitor": it now stays where it appears (or where it was let go during the setup). The screen still flickers twice (connecting the virtual display and the main monitor switch).
+
 ## 0.5.8.0-alpha
 
 ### FIX

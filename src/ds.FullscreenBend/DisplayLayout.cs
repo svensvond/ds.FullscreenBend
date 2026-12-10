@@ -31,6 +31,8 @@ internal sealed class DisplayLayout
 
     public bool Floating { get; init; }
 
+    public bool UltraLowLatency { get; init; }
+
     public static Rectangle GetPhysicalBounds()
     {
         var primary = (DisplaySetup.HostDevice is { } host ? Screen.AllScreens.FirstOrDefault(screen => string.Equals(screen.DeviceName, host, StringComparison.OrdinalIgnoreCase)) : null)
@@ -47,6 +49,17 @@ internal sealed class DisplayLayout
         return GetHostScreens().FirstOrDefault(screen => string.Equals(screen.Name, config.Monitor, StringComparison.OrdinalIgnoreCase)).Bounds is { IsEmpty: false } bounds
             ? bounds
             : GetPhysicalBounds();
+    }
+
+    // Refresh rate of the real monitor the area lies on (60 if unknown).
+    public static int GetRefreshRate(Rectangle area)
+    {
+        var centre = new Point(area.Left + area.Width / 2, area.Top + area.Height / 2);
+        var screens = GetHostScreens();
+        var (name, _) = screens.FirstOrDefault(screen => screen.Bounds.Contains(centre));
+        var rate = VirtualDisplay.GetRefreshRate(name ?? screens.FirstOrDefault().Name ?? "");
+
+        return rate is >= 30 and <= 500 ? rate : 60;
     }
 
     public static Point Origin => GetPhysicalBounds().Location;
@@ -214,7 +227,8 @@ internal sealed class DisplayLayout
             VirtualBounds = virtualBounds,
             MirrorArea = area,
             MirrorOnLeft = mirrorOnLeft,
-            Floating = config.Floating
+            Floating = config.Floating,
+            UltraLowLatency = config.UltraLowLatency
         };
     }
 }

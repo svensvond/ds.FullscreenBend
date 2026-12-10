@@ -143,9 +143,11 @@ internal static class WindowFinder
         if (!Native.GetWindowRect(handle, out var rect))
             return true;
 
+        // Maximized: the frame lies a little outside the display, but every edge of the display must be covered (a
+        // window maximized 47 px too low passed before).
         if (Native.IsZoomed(handle))
-            return bounds.Contains(new Point((rect.Left + rect.Right) / 2, (rect.Top + rect.Bottom) / 2))
-                && Math.Abs(rect.Right - rect.Left - bounds.Width) <= 32 && Math.Abs(rect.Bottom - rect.Top - bounds.Height) <= 32;
+            return rect.Left <= bounds.Left && rect.Top <= bounds.Top && rect.Right >= bounds.Right && rect.Bottom >= bounds.Bottom
+                && rect.Right - rect.Left - bounds.Width <= 32 && rect.Bottom - rect.Top - bounds.Height <= 32;
 
         return rect.Left == bounds.Left && rect.Top == bounds.Top && rect.Right == bounds.Right && rect.Bottom == bounds.Bottom;
     }

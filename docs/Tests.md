@@ -346,10 +346,10 @@ ww) Game window jumping back (0.5.5)
    - Checked by me: builds without errors; not live.
    Result:
 
-xx) Virtual display as main monitor, monitor setup kept (0.5.5, 0.5.7)
+xx) Virtual display as main monitor, monitor setup kept (0.5.5, 0.5.7, 0.5.8.1, 0.5.8.3)
    - Where: tab "Start", switch "Virtuelle Anzeige als Hauptmonitor" (below "Verschiebbares Fenster"); one monitor switched off in the Windows display settings.
    - Do: switch it on, start the area (once at the side, once as movable window); start Borderlands in full screen; look at the Windows display settings; move the movable window; stop; switch off while running; save as .fb and load again.
-   - Expected: while running the virtual display is monitor "main display" in the Windows settings, the game opens in the area, no taskbar in the area; the movable window and the monitor picture stay where they were; after Stop (and after switching off) the 4K monitor is the main monitor again with its taskbar, all monitors at their old places; the switched-off monitor stays off the whole time (in the log at most "switched on by connecting … switching it off again"); the switch is stored in the .fb.
+   - Expected: while running the virtual display is monitor "main display" in the Windows settings, the game opens in the area, no taskbar in the area; the movable window appears where it belongs and stays there (no jump into a corner; two flickers while setting up are normal), the monitor picture shows the same place; after Stop (and after switching off) the 4K monitor is the main monitor again with its taskbar, all monitors at their old places; the virtual display stays main monitor the whole run, also after Alt+Tab out of a full-screen game (if Windows switches back, the log shows "switching back" and it is main monitor again within seconds); the switched-off monitor stays off the whole time (in the log at most "switched on by connecting … switching it off again"); the switch is stored in the .fb.
    - Checked by me: builds without errors; reading the monitor setup checked on the PC (layout of the data matches); switching not live (changes the Windows monitor layout).
    Result:
 
@@ -372,4 +372,96 @@ a1) Monitor picture with monitor names (0.5.8)
    - Do: look at the picture, stopped and running; switch "Verschiebbares Fenster" on and off.
    - Expected: each real monitor shows its name ("U32G4U", "E24q-30"), the virtual display "Virtuell" in the accent colour; on small monitors the name is smaller, never cut off; "4K" still bottom right.
    - Checked by me: builds without errors; names read on the PC (E24q-30, U32G4U); picture not looked at.
+   Result:
+
+a2) Alt+Tab out of a full-screen game in the movable window (0.5.8.2)
+   - Where: tab "Start", "Verschiebbares Fenster" and "Virtuelle Anzeige als Hauptmonitor" on, target Borderlands in full screen.
+   - Do: start the area and the game; Alt+Tab to a local program, work there; click into the movable window; then minimize another app in the area with its own button.
+   - Expected: after Alt+Tab you are in the local program, the game stays minimized (the window shows the dark surface, no jumping onto the 4K monitor); the click into the window brings the game back in the area with focus; an app minimized with its button comes back at once.
+   - Checked by me: builds without errors; not live.
+   Result:
+
+a3) Refresh rate in the title bar (0.5.9, 0.5.10)
+   - Where: tab "Start", "Verschiebbares Fenster" on; tab "Log".
+   - Do: start the area (the first start may reload the driver once); look at the title bar of the movable window.
+   - Expected: the title bar shows e.g. "FullscreenBend: 1920 × 1080 (Borderlands) · 144 Hz" – the refresh rate of the monitor the window lies on, no ms value; the picture feels more direct than before; in the log "connected at …, 144 Hz", no "Picture delay" lines.
+   - Checked by me: builds without errors; not started.
+   Result:
+
+a14) Monitor komplett ausschalten (0.5.15)
+   - Where: tab "Einstellungen" → card "Treiber", switch "Monitor komplett ausschalten"; Windows display settings; Task Scheduler (root folder).
+   - Do: switch it on, read the hint, "Einrichten", confirm the administrator prompt. Look at the display settings. Start the area, then Stop; look again. Exit the program and look again. Once cancel the hint or the prompt. Finally switch the option off.
+   - Expected: after "Einrichten" two tasks "ds.FullscreenBend - virtual monitor on/off" exist; while stopped the virtual monitor is not in the display settings at all, the driver card shows "installiert". Start switches it on (status "Virtuelle Anzeige wird eingeschaltet …") and the area runs as before; Stop and Exit make it disappear within a few seconds, without a prompt. Cancel = switch stays off, a hint says so. Switching off: the monitor is there again (disconnected, as before), the tasks are gone (one prompt).
+   - Checked by me: builds without errors and warnings; tasks not created (needs your administrator prompt), not started.
+   Result:
+
+a13) Movable window: maximize (0.5.14, 0.5.14.1)
+   - Where: area running as "Verschiebbares Fenster", title bar; tab "Main", "Fenstergröße".
+   - Do: double-click the title; double-click again. Click the new square button between "–" and "×", then the button again. Maximize, then drag the title bar or an edge. Once with the window on another monitor. Once with a fixed size (e.g. 1920 × 1080): look at the title bar right after Start, then maximize.
+   - Expected: maximizing fills the work area of the monitor the window is on (taskbar stays free) and the picture inside follows – the virtual display takes the new size like after dragging an edge (some seconds, busy animation); the button shows two squares; double-click or button again returns to the size and place before. Dragging after maximizing ends the maximized state (button back to one square). With a fixed size the button is there from Start on; maximizing switches "Fenstergröße" to "frei" (seen in the tab at once), restoring keeps "frei".
+   - Checked by me: builds without errors and warnings; not started.
+   Result:
+
+a12) Game window placed exactly (0.5.13.2)
+   - Where: movable window; Borderlands in window mode (with title bar).
+   - Do: start the area so that the game is caught.
+   - Expected: the game fills the window from the top edge (not shifted down); if Windows maximizes it at the wrong place, in the log "maximized at the wrong place … placing it again" and then it fits.
+   - Checked by me: builds without errors; not started.
+   Result:
+
+a11) Hotkey „Maus freigeben“; mouse stays in the game (0.5.13 – 0.5.13.2)
+   - Where: area running with a game that holds the mouse (Borderlands); Settings → Hotkeys.
+   - Do: press Ctrl+Alt+F9 while playing; then click into the window.
+   - Also: in the game move the mouse hard to the left and right edge – it stays in the game (no coming back in on the other side); in the log once "The app holds the mouse …".
+   - Expected: the mouse is just beside the window/area on the real monitor and moves freely; the game stays in the area (in exclusive full screen it may minimize itself); the click brings it back. Settings → Hotkeys lists "Strg+Alt+F9 Maus freigeben"; no warning "already used" in the log at the start. In the log "Release mouse: cursor put at …".
+   - Checked by me: builds without errors; not started.
+   Result:
+
+a10) Tab "Main": "Erweitert" and start row (0.5.13)
+   - Where: tab "Main", window at its usual size.
+   - Do: look at the tab stopped and running; open and close "Erweitert"; switch one of the two advanced switches on and fold it again; start and stop with the pill.
+   - Expected: no scroll bar, card "Target" fully visible (also with "Erweitert" open); folded: "▸ Erweitert · Ultra Low Latency an"; start row: grey dot "Gestoppt" with orange "▶ Start"; while setting up orange pulsing dot; running: green pulsing dot, "Aktiv" with the values, outlined "■ Stop" (red on mouse-over).
+   - Checked by me: builds without errors; not started.
+   Result:
+
+a9) Changing settings while running (0.5.13)
+   - Where: tab "Main", area running with Borderlands in the movable window.
+   - Do: change the window size, then switch "Ultra Low Latency", then "Auflösung folgt der Anwendung" while it runs.
+   - Expected: each time the same as Stop and Start: the virtual display goes away, comes back, the game is caught again in the window; in the log "Settings changed while running: stopping and starting again."
+   - Checked by me: builds without errors; not started.
+   Result:
+
+a8) Ultra Low Latency (0.5.12)
+   - Where: tab "Start", switch "Ultra Low Latency"; once with "Verschiebbares Fenster", once without (area at the edge).
+   - Do: switch it on, start the area, play for some seconds; look into the log.
+   - Expected: in the log "Ultra low latency: pictures go out without waiting …" and after a few seconds "Picture output: …" – with "Composed" it changes nothing, with "Overlay" or "None" the picture should feel more direct (tears possible). Off: as before.
+   - Checked by me: builds without errors; not started.
+   Result:
+
+a7) Resolution follows the app (0.5.12)
+   - Where: tab "Start", "Verschiebbares Fenster" on, switch "Auflösung folgt der Anwendung" (greyed out without movable window).
+   - Do: off: start, open the game's video settings – only the window size is offered. On: start (driver reloads once), choose a higher resolution in the game in exclusive full screen.
+   - Expected: on – the movable window takes the game's size within about two seconds (smaller if it does not fit on the monitor), picture and mouse fit; in the log "The app switched the virtual display to … the movable window follows".
+   - Checked by me: builds without errors; not started.
+   Result:
+
+a6) Resizing the movable window with a game in it (0.5.11.3, 0.5.11.4)
+   - Where: tab "Start", "Verschiebbares Fenster" on; Borderlands running in the area (once in exclusive full screen, once windowed).
+   - Do: drag the window larger and let go; wait until it is set up again.
+   - Expected: the window stays on the real monitor where it was let go (also with "Virtuelle Anzeige als Hauptmonitor"); the game comes back into the window at the new size; in the log "Bringing window … back onto the new virtual display" with its place and state. If it does not come back: the log line tells whether the game was gone (crashed) or where it was.
+   - Checked by me: builds without errors; not started.
+   Result:
+
+a5) Main monitor in one step (0.5.11 – 0.5.11.2)
+   - Where: tab "Start", "Verschiebbares Fenster" and "Virtuelle Anzeige als Hauptmonitor" on.
+   - Do: start the area; watch the screens; look into the log.
+   - Expected: the screen flickers once; while it is set up the frame stays on the real monitor (not on the virtual display); the virtual display runs at the refresh rate of the monitor the window lies on at Start (title bar e.g. "· 100 Hz" on the side monitor, "· 120 Hz" on the main monitor); the movable window shows the picture of the virtual display (not only its frame) and stays where it appeared; the virtual display is main monitor; in the log "connected as primary monitor in one step (variant …)"; no "switching it off again". If it still flickers twice: the log lines "Main monitor in one step …" tell why.
+   - Checked by me: builds without errors; not started.
+   Result:
+
+a4) Game cannot choose another resolution (0.5.10)
+   - Where: tab "Start", area e.g. 1600 × 900; Borderlands in exclusive full screen.
+   - Do: start the area (the driver is reloaded once); open the game's video settings and look at the resolution list.
+   - Expected: the game offers only 1600 × 900 (or keeps it); picture, mouse and window place stay right; in the log no "still offers other sizes" warning.
+   - Checked by me: builds without errors; not started.
    Result:

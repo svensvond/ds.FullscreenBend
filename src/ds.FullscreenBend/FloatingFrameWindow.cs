@@ -1,7 +1,8 @@
 // Frame of the area as a movable window: a thin title bar above the area (program name and size, switch "Immer oben")
 // and grips at the edges and corners; the area itself shows through (window region with a hole), so clicks reach the
 // mirror window. Moving at the title bar moves the area along at once (Moving); a new size is reported on letting go
-// (Resized, width rounded to a multiple of 8); while the edge is dragged, Sizing lets the stretched picture follow at once. With a fixed size the edges do not resize. Owned by the mirror window.
+// (Resized, width rounded to a multiple of 8); while the edge is dragged, Sizing lets the stretched picture follow at once. With a fixed size the edges do not resize.
+// Maximize (button, double-click on the title, Win+Up) is only requested (MaximizeRequested); the controller sets the size. Owned by the mirror window.
 // Depends on: Native, DisplayLayout, BendConfig (minimum size), AppTheme (accent), Texts.
 
 using System.Drawing.Drawing2D;
@@ -19,6 +20,10 @@ internal sealed class FloatingFrameWindow : Form
     private const int WM_ENTERSIZEMOVE = 0x0231;
     private const int WM_EXITSIZEMOVE = 0x0232;
     private const int WM_MOVE = 0x0003;
+    private const int WM_SYSCOMMAND = 0x0112;
+    private const int WM_NCLBUTTONDBLCLK = 0x00A3;
+    private const int SC_MAXIMIZE = 0xF030;
+    private const int SC_RESTORE = 0xF120;
     private const int HTCLIENT = 1;
     private const int HTCAPTION = 2;
     private const int HTNOWHERE = 0;
@@ -72,7 +77,11 @@ internal sealed class FloatingFrameWindow : Form
 
     public event Action? MinimizeRequested;
 
-    private enum TitleButton { None, Pin, Minimize, Close }
+    public event Action? MaximizeRequested;
+
+    private enum TitleButton { None, Pin, Minimize, Maximize, Close }
+
+    private bool _maximized;
 
     private TitleButton _hover;
     private TitleButton _pressed;
@@ -87,6 +96,16 @@ internal sealed class FloatingFrameWindow : Form
         set
         {
             _caption = value;
+            Invalidate();
+        }
+    }
+
+    public bool Maximized
+    {
+        get => _maximized;
+        set
+        {
+            _maximized = value;
             Invalidate();
         }
     }
@@ -136,6 +155,15 @@ internal sealed class FloatingFrameWindow : Form
 
         if (_inSizeMove && Area.Size != _startSize)
             Sizing?.Invoke(Area);
+
+        // Maximized by Windows itself (a way not caught below): back to normal, then maximized the own way, so the
+        // virtual display follows.
+        if (WindowState == FormWindowState.Maximized)
+            BeginInvoke(() =>
+            {
+                WindowState = FormWindowState.Normal;
+                RequestMaximize(true);
+            });
     }
 
     private Rectangle PinRectangle
@@ -149,7 +177,9 @@ internal sealed class FloatingFrameWindow : Form
 
     private Rectangle CloseRectangle => new(Width - Grip - 30, 2, 30, TitleHeight - 4);
 
-    private Rectangle MinimizeRectangle => new(CloseRectangle.Left - 30, 2, 30, TitleHeight - 4);
+    private Rectangle MaximizeRectangle => new(CloseRectangle.Left - 30, 2, 30, TitleHeight - 4);
+
+    private Rectangle MinimizeRectangle => new(MaximizeRectangle.Left - 30, 2, 30, TitleHeight - 4);
 
     protected override void OnPaint(PaintEventArgs e)
     {
@@ -212,8 +242,36 @@ internal sealed class FloatingFrameWindow : Form
             close.Offset(0, 1);
 
         graphics.DrawLine(minimizeGlyph, minimize.Left + 10, middle + minimize.Top - 2, minimize.Right - 10, middle + minimize.Top - 2);
+
+        PaintMaximize(graphics, minimizeGlyph);
+
         graphics.DrawLine(glyph, close.Left + 10, middle - 5 + close.Top - 2, close.Right - 10, middle + 5 + close.Top - 2);
         graphics.DrawLine(glyph, close.Left + 10, middle + 5 + close.Top - 2, close.Right - 10, middle - 5 + close.Top - 2);
+    }
+
+    // Maximize: one square; restore (while maximized): a smaller square with a second one behind it.
+    private void PaintMaximize(Graphics graphics, Pen pen)
+    {
+        var maximize = MaximizeRectangle;
+
+        using (var path = RoundedRectangle(Rectangle.Inflate(maximize, -2, -3), 4))
+            PaintButtonSurface(graphics, TitleButton.Maximize, path);
+
+        if (_pressed == TitleButton.Maximize && _hover == TitleButton.Maximize)
+            maximize.Offset(0, 1);
+
+        var x = maximize.Left + maximize.Width / 2;
+        var y = TitleHeight / 2 + maximize.Top - 2;
+
+        if (!_maximized)
+        {
+            graphics.DrawRectangle(pen, x - 5, y - 5, 10, 10);
+            return;
+        }
+
+        graphics.DrawRectangle(pen, x - 5, y - 3, 8, 8);
+        graphics.DrawLine(pen, x - 3, y - 5, x + 5, y - 5);
+        graphics.DrawLine(pen, x + 5, y - 5, x + 5, y + 3);
     }
 
     private void PaintButtonSurface(Graphics graphics, TitleButton button, GraphicsPath path)
@@ -234,6 +292,7 @@ internal sealed class FloatingFrameWindow : Form
     {
         return PinRectangle.Contains(point) ? TitleButton.Pin
             : MinimizeRectangle.Contains(point) ? TitleButton.Minimize
+            : MaximizeRectangle.Contains(point) ? TitleButton.Maximize
             : CloseRectangle.Contains(point) ? TitleButton.Close
             : TitleButton.None;
     }
@@ -299,6 +358,9 @@ internal sealed class FloatingFrameWindow : Form
                 SetHover(TitleButton.None);
                 MinimizeRequested?.Invoke();
                 break;
+            case TitleButton.Maximize:
+                RequestMaximize(!_maximized);
+                break;
             case TitleButton.Close:
                 CloseRequested?.Invoke();
                 break;
@@ -312,6 +374,16 @@ internal sealed class FloatingFrameWindow : Form
 
         _hover = button;
         Invalidate();
+    }
+
+    // Maximizing is done by the controller (new size of the virtual display, a fixed size becomes free); a request for
+    // the state the window is already in does nothing.
+    private void RequestMaximize(bool maximize)
+    {
+        if (Locked || maximize == _maximized)
+            return;
+
+        MaximizeRequested?.Invoke();
     }
 
 
@@ -330,6 +402,19 @@ internal sealed class FloatingFrameWindow : Form
                 var info = Marshal.PtrToStructure<MinMaxInfo>(m.LParam);
                 info.MinTrackSize = new Native.POINT { X = BendConfig.MinWindowWidth + 2 * Grip, Y = BendConfig.MinWindowHeight + TitleHeight + Grip };
                 Marshal.StructureToPtr(info, m.LParam, false);
+                return;
+
+            // Double-click on the title and Win+Up/Down: Windows would only enlarge the frame.
+            case WM_NCLBUTTONDBLCLK when (int)m.WParam == HTCAPTION:
+                RequestMaximize(!_maximized);
+                return;
+
+            case WM_SYSCOMMAND when ((int)m.WParam & 0xFFF0) == SC_MAXIMIZE:
+                RequestMaximize(true);
+                return;
+
+            case WM_SYSCOMMAND when ((int)m.WParam & 0xFFF0) == SC_RESTORE && _maximized:
+                RequestMaximize(false);
                 return;
 
             case WM_ENTERSIZEMOVE:
@@ -368,7 +453,7 @@ internal sealed class FloatingFrameWindow : Form
         if (Locked)
             return HTNOWHERE;
 
-        if (PinRectangle.Contains(point) || MinimizeRectangle.Contains(point) || CloseRectangle.Contains(point))
+        if (ButtonAt(point) != TitleButton.None)
             return HTCLIENT;
 
         if (!_fixedSize)

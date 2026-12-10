@@ -1,5 +1,8 @@
 // Driver settings file (vdd_settings.xml) and reload through the driver's control pipe.
-// Writes the original resolutions plus exactly one resolution for the current share: the driver fails with long lists.
+// Writes exactly one resolution, the one of the current area: a game in exclusive full screen can then only choose that
+// size (with more sizes offered it switched the virtual display to another one and the area no longer fitted).
+// Likewise only the refresh rate of the real monitor is offered (global refresh rates, the driver offers them for every
+// resolution), so Windows takes it also when it chooses the mode itself.
 // The original file is kept as vdd_settings.xml.before-fullscreenbend and is the base for every write.
 // Depends on: Log. Works without admin when the file is writable (default ACL of C:\ subfolders).
 
@@ -19,7 +22,8 @@ internal static class DriverConfig
 
     public static string FilePath => Path.Combine(GetDirectory(), FileName);
 
-    public static void Write(int width, int height, string defaultTemplate)
+    // onlyThis: only this resolution; otherwise the original ones plus this one (the app may choose another one).
+    public static void Write(int width, int height, int refreshRate, bool onlyThis, string defaultTemplate)
     {
         var path = FilePath;
         var backup = path + BackupSuffix;
@@ -38,6 +42,23 @@ internal static class DriverConfig
             root.Add(resolutions);
         }
 
+        var global = root.Element("global");
+
+        if (global == null)
+        {
+            global = new XElement("global");
+            root.Add(global);
+        }
+
+        if (refreshRate > 0)
+        {
+            global.Elements("g_refresh_rate").Remove();
+            global.Add(new XElement("g_refresh_rate", refreshRate));
+        }
+
+        if (onlyThis)
+            resolutions.RemoveNodes();
+
         var exists = resolutions.Elements("resolution")
             .Any(r => (int?)r.Element("width") == width && (int?)r.Element("height") == height);
 
@@ -46,11 +67,11 @@ internal static class DriverConfig
             resolutions.Add(new XElement("resolution",
                 new XElement("width", width),
                 new XElement("height", height),
-                new XElement("refresh_rate", 60)));
+                new XElement("refresh_rate", refreshRate)));
         }
 
         document.Save(path);
-        Log.Verbose($"{FileName}: original resolutions plus {width}x{height} ({path}).");
+        Log.Verbose($"{FileName}: {(onlyThis ? "only" : "original resolutions plus")} {width}x{height}, refresh rate {refreshRate} Hz ({path}).");
     }
 
     public static bool TryReload()

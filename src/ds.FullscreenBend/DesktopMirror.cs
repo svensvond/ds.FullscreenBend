@@ -1,7 +1,8 @@
 // Captures the virtual display with DXGI desktop duplication and draws it into the mirror window
 // through a flip-model swap chain. The frame stays on the GPU; only changed frames are presented. The buffers keep the
 // size the area had at start; a window resized meanwhile gets the picture stretched until the new size is applied.
-// The pointer is drawn as a separate alpha-blended quad.
+// The pointer is drawn as a separate alpha-blended quad. At most one picture waits for the screen (frame latency 1, two
+// buffers).
 // Depends on: Vortice.Direct3D11 / DXGI / D3DCompiler, DisplayLayout, PointerShape.
 
 using System.Runtime.InteropServices;
@@ -48,6 +49,8 @@ internal sealed class DesktopMirror : IDisposable
     private IDXGISwapChain1? _swapChain;
     private ID3D11RenderTargetView? _backBufferView;
     private Size _bufferSize;
+    private bool _tearing;
+    private int _presents;
 
     private ID3D11VertexShader? _vertexShader;
     private ID3D11PixelShader? _desktopShader;
@@ -115,6 +118,20 @@ internal sealed class DesktopMirror : IDisposable
             [FeatureLevel.Level_11_0], out _device, out _context).CheckError();
         adapter.Dispose();
 
+        using (var dxgiDevice = _device!.QueryInterface<IDXGIDevice1>())
+            dxgiDevice.MaximumFrameLatency = 1;
+
+        // Ultra low latency: pictures go out without waiting for the monitor's refresh (tears possible); only where
+        // Windows and the graphics driver allow it.
+        _tearing = false;
+
+        if (_layout.UltraLowLatency)
+        {
+            using var factory5 = _factory!.QueryInterfaceOrNull<IDXGIFactory5>();
+            _tearing = factory5?.PresentAllowTearing == true;
+            Log.Write(_tearing ? "Ultra low latency: pictures go out without waiting for the monitor." : "Ultra low latency: not supported by Windows or the graphics driver.");
+        }
+
         // Full size of the virtual display: a smaller window (smaller monitor, resizing) only scales the picture down.
         _bufferSize = _layout.VirtualBounds.Size;
         _swapChain = _factory!.CreateSwapChainForHwnd(_device, _windowHandle, new SwapChainDescription1
@@ -122,12 +139,13 @@ internal sealed class DesktopMirror : IDisposable
             Width = (uint)_bufferSize.Width,
             Height = (uint)_bufferSize.Height,
             Format = Format.B8G8R8A8_UNorm,
-            BufferCount = 3,
+            BufferCount = 2,
             BufferUsage = Usage.RenderTargetOutput,
             SampleDescription = new SampleDescription(1, 0),
             SwapEffect = SwapEffect.FlipDiscard,
             Scaling = Scaling.Stretch,
-            AlphaMode = AlphaMode.Ignore
+            AlphaMode = AlphaMode.Ignore,
+            Flags = _tearing ? SwapChainFlags.AllowTearing : SwapChainFlags.None
         });
         _factory.MakeWindowAssociation(_windowHandle, WindowAssociationFlags.IgnoreAll);
 
@@ -393,7 +411,30 @@ internal sealed class DesktopMirror : IDisposable
             context.Draw(4, 0);
         }
 
-        _swapChain!.Present(0, PresentFlags.None);
+        _swapChain!.Present(0, _tearing ? PresentFlags.AllowTearing : PresentFlags.None);
+
+        if (++_presents == 300)
+            LogPresentationMode();
+    }
+
+    // How Windows shows the pictures: "composed" waits for the desktop composition, "independent flip" or "overlay" goes
+    // straight to the monitor (only then ultra low latency takes effect).
+    private void LogPresentationMode()
+    {
+        try
+        {
+            using var media = _swapChain!.QueryInterfaceOrNull<IDXGISwapChainMedia>();
+
+            if (media == null)
+                return;
+
+            var statistics = media.FrameStatisticsMedia;
+            Log.Write($"Picture output: {statistics.CompositionMode} (ultra low latency {(_layout.UltraLowLatency ? (_tearing ? "on" : "not supported") : "off")}).");
+        }
+        catch (Exception ex)
+        {
+            Log.Verbose($"Picture output mode unknown: {ex.Message}");
+        }
     }
 
     private unsafe void SetQuad(float left, float top, float right, float bottom)

@@ -1,6 +1,6 @@
 # ds.FullscreenBend
 
-Version 0.5.13.2-alpha – Deep Subsystem
+Version 0.5.15-alpha – Deep Subsystem
 
 Runs any app on a virtual display mirrored onto the current desktop: on an adjustable part of a monitor or in a movable window. Next to it there is room for local programs; the mouse moves seamlessly between both.
 
